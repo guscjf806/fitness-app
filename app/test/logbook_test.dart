@@ -570,6 +570,18 @@ void main() {
     final videos = demo.sentLogs['박서연']!.single.videos;
     expect(videos.map((v) => v.daysLeft), [12, 30]);
   });
+  testWidgets('디자인 리뷰 11/28 #1 일지를 고칠 때 영상이 맞는 종목 칸에 붙는다 (\' 영상\'이 없는 이름도)', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    addTearDown(tester.view.reset);
+    demo.sentLogs['박서연'] = [
+      const WorkoutLog('10월 11일', '하체', [LogItem('바벨 스쿼트', '60kg', '8개', 4), LogItem('루마니안 데드리프트', '50kg', '10개', 3)],
+          [LogVideo('루마니안 데드리프트 · 0:09', 12)], '좋아요', '꾸준해요')
+    ];
+    await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));
+    final video = findText('루마니안 데드리프트 · 0:09');
+    expect(video, findsOneWidget);
+    expect(tester.getTopLeft(video).dy, greaterThan(tester.getTopLeft(findText('종목 2')).dy));
+  });
   testWidgets('결정 d1107-4 선생님 탭은 홈·운동·회원 관리·내 정보, 운동 탭은 종목 찾아보기', (tester) async {
     await openRoute(tester, Routes.logWrite, args: '김지아');
     demoNavigatorKey.currentState!.pop();

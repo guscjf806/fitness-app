@@ -74,6 +74,14 @@ class _LogRow {
     return at < 0 ? v : '$name${v.substring(at)}';
   }
 
+  /// 영상 이름에서 종목 이름만 ('바벨 스쿼트 영상 · 0:12' → '바벨 스쿼트'). ' 영상'이 없는 이름도 맞게 (디자인 리뷰 11/28 #1)
+  static String videoExercise(String v) {
+    final at = v.indexOf(' 영상');
+    if (at >= 0) return v.substring(0, at);
+    final dot = v.indexOf(' · ');
+    return dot < 0 ? v : v.substring(0, dot);
+  }
+
   /// 이 종목에 붙인 영상 (결정 d1106-1)
   final List<String> videos = [];
 
@@ -422,7 +430,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
           ..clear()
           ..addAll(arg.log.items.map(_LogRow.fromItem));
         for (final v in arg.log.videos) {
-          rows.firstWhere((r) => v.name.startsWith('${r.name} 영상'), orElse: () => rows.first).videos.add(v.name);
+          rows.firstWhere((r) => _LogRow.videoExercise(v.name) == r.name, orElse: () => rows.first).videos.add(v.name);
         }
         stamp = arg.log.stamp;
         comment = arg.log.comment;
