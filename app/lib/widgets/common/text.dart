@@ -11,6 +11,12 @@ import '../../theme/app_theme.dart';
 String keepWords(String text) =>
     text.split('\n').map((line) => line.split(' ').map((w) => w.characters.join('\u2060')).join(' ')).join('\n');
 
+/// 글씨 크기를 따라 커지는 아이콘 크기. [max]가 있으면 그 크기까지만 (디자인 리뷰 11/28 #2)
+double scaledIcon(BuildContext context, double base, {double? max}) {
+  final size = MediaQuery.textScalerOf(context).scale(base);
+  return max == null ? size : size.clamp(base, max).toDouble();
+}
+
 /// 단어 중간에서 줄이 바뀌지 않는 글 (디자인 리뷰 11/06 #3). 화면 낭독은 원문으로 읽는다
 class WordText extends StatelessWidget {
   const WordText(this.text, {super.key, this.style, this.textAlign});

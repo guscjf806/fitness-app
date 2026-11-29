@@ -60,7 +60,7 @@ class TimeSlotButton extends StatelessWidget {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(time, style: AppText.bodyStrong.copyWith(color: c.fg)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (selected) Icon(Icons.check, size: MediaQuery.textScalerOf(context).scale(14), color: c.fg),
+                  if (selected) Icon(Icons.check, size: scaledIcon(context, 14), color: c.fg),
                   Flexible(child: WordText(label, textAlign: TextAlign.center, style: AppText.small.copyWith(color: c.fg))),
                 ]),
               ]),
@@ -108,7 +108,7 @@ class SlotLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.textScalerOf(context).scale(12);
+    final size = scaledIcon(context, 12);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.l),
       child: Wrap(spacing: AppSpace.m, runSpacing: AppSpace.xs, children: [

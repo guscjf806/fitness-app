@@ -107,7 +107,7 @@ class WarningBox extends StatelessWidget {
         // 글씨 크기를 따라 커지되 40px까지 (디자인 리뷰 11/27 #3)
         Icon(caution ? Icons.info_outline_rounded : Icons.warning_amber_rounded,
             color: caution ? AppColors.caution : AppColors.warning,
-            size: MediaQuery.textScalerOf(context).scale(26).clamp(26, 40).toDouble()),
+            size: scaledIcon(context, 26, max: 40)),
         const SizedBox(width: AppSpace.sPlus),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

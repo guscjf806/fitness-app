@@ -360,7 +360,7 @@ class _ExerciseFiltersState extends State<_ExerciseFilters> {
           decoration: InputDecoration(
             hintText: '운동 이름 검색',
             // 글씨 크기를 따라 커지되 32px까지 (디자인 리뷰 11/13 #5)
-            prefixIcon: Icon(Icons.search, size: MediaQuery.textScalerOf(context).scale(20).clamp(20, 32).toDouble()),
+            prefixIcon: Icon(Icons.search, size: scaledIcon(context, 20, max: 32)),
             // 검색어를 한 번에 지운다 (리뷰 11/11 #6)
             suffixIcon: widget.query.isEmpty
                 ? null

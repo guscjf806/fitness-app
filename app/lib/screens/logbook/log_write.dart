@@ -353,7 +353,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
                   )
                 : PickerField(
                     label: '종목',
-                    icon: const Icon(Icons.chevron_right, color: AppColors.textSub),
+                    icon: Icon(Icons.chevron_right, size: scaledIcon(context, 24, max: 40), color: AppColors.textSub),
                     // 운동 추가하기(S21)에서 1개를 고른다
                     onTap: () async {
                       final picked = await Navigator.pushNamed(context, Routes.exercisePick, arguments: 1);
@@ -395,7 +395,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: TextButton.icon(
-            icon: const Icon(Icons.videocam_outlined, size: 18),
+            icon: Icon(Icons.videocam_outlined, size: scaledIcon(context, 18, max: 32)),
             label: const Text('영상 추가'),
             onPressed: () => _chooseVideo(r),
           ),
@@ -469,7 +469,8 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       const SizedBox(height: AppSpace.m),
       PickerField(
         label: '수업 날짜',
-        icon: const Icon(Icons.calendar_today_outlined, size: 18, color: AppColors.textSub),
+        // 글씨 크기를 따라 아이콘도 커지게 (디자인 리뷰 11/28 #2)
+        icon: Icon(Icons.calendar_today_outlined, size: scaledIcon(context, 18, max: 32), color: AppColors.textSub),
         onTap: _pickDate,
         child: Text('$dateLabel (${dayLabels[date.weekday - 1]})${date == demoTodayDate ? ' · 오늘' : ''}'),
       ),

@@ -46,7 +46,7 @@ class AppButton extends StatelessWidget {
             : Semantics(
                 selected: true,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.check, size: MediaQuery.textScalerOf(context).scale(18)),
+                  Icon(Icons.check, size: scaledIcon(context, 18)),
                   const SizedBox(width: AppSpace.xsPlus),
                   Flexible(child: WordText(label, textAlign: TextAlign.center)),
                 ]),
