@@ -34,7 +34,10 @@ class AppButton extends StatelessWidget {
         onPressed: onPressed,
         style: switch (kind) {
           ButtonKind.primary => null,
-          ButtonKind.soft => AppButtonStyle.soft(),
+          // 고른 연한 버튼은 고르기(Seg)처럼 청록 테두리로 구분한다 (디자인 리뷰 11/29 #2)
+          ButtonKind.soft => selected
+              ? AppButtonStyle.soft().copyWith(side: const WidgetStatePropertyAll(BorderSide(color: AppColors.primary, width: 2)))
+              : AppButtonStyle.soft(),
           ButtonKind.quiet => FilledButton.styleFrom(
               backgroundColor: AppColors.background,
               foregroundColor: AppColors.textSub,
