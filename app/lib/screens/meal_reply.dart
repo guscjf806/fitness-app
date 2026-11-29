@@ -188,6 +188,9 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
         ),
         const Muted('홈의 오늘 먹은 칼로리에 더해져요.', top: AppSpace.xs),
       ],
+      // AI가 만든 답변임과 의료 조언이 아님을 알린다. 문구는 약관 검토 대기라 동의 화면 것 그대로 (리뷰 11/29 #1, 인공지능기본법)
+      if (!waiting && !failed)
+        const Disclaimer(text: '이 앱은 AI로 식단·운동 루틴과 답변을 만들어요. AI가 만든 내용은 의료 조언이 아닙니다.'),
     ]);
   }
 }
