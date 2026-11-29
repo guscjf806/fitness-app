@@ -15,9 +15,20 @@ class ConditionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SetupPage(title: '운동 강도와 조건', step: 2, onNext: () => Navigator.pushNamed(context, Routes.condition2), children: [
       // 고르기 전에 기준을 먼저 보게 맨 위에, 본문 글씨로 (리뷰 10/29 #5)
-      const AppCard(
-        child: WordText('안 함: 거의 앉아서 지내요 · 하: 주 1~3회 가볍게 · 중: 주 3~5회 · 상: 주 6회 이상 또는 고강도',
-            style: AppText.body),
+      // 강도마다 한 줄로 나눠, 이름은 굵게 (디자인 리뷰 11/29 #4)
+      AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final (name, text) in const [
+            ('안 함', '거의 앉아서 지내요'),
+            ('하', '주 1~3회 가볍게'),
+            ('중', '주 3~5회'),
+            ('상', '주 6회 이상 또는 고강도'),
+          ])
+            Text.rich(TextSpan(style: AppText.body, children: [
+              TextSpan(text: '$name  ', style: AppText.bodyStrong),
+              TextSpan(text: keepWords(text)),
+            ]), semanticsLabel: '$name: $text'),
+        ]),
       ),
       const FieldLabel('지금 하고 있는 강도', sub: '칼로리 계산에 쓰여요'),
       Seg(options: const ['안 함', '하', '중', '상'], value: demo.currentIntensity, onChanged: (v) => demo.update(() => demo.currentIntensity = v)),
