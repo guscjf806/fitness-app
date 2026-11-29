@@ -582,6 +582,19 @@ void main() {
     expect(video, findsOneWidget);
     expect(tester.getTopLeft(video).dy, greaterThan(tester.getTopLeft(findText('종목 2')).dy));
   });
+  testWidgets('리뷰 11/29 #2 같은 종목을 두 줄로 적어도 영상이 원래 줄에 붙는다', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    addTearDown(tester.view.reset);
+    demo.sentLogs['박서연'] = [
+      const WorkoutLog('10월 11일', '하체', [LogItem('바벨 스쿼트', '40kg', '10개', 2), LogItem('바벨 스쿼트', '60kg', '8개', 4)],
+          [LogVideo('바벨 스쿼트 영상 · 0:12', 12, row: 1)], '좋아요', '꾸준해요')
+    ];
+    await openRoute(tester, Routes.logWrite, args: LogEditArgs('박서연', demo.sentLogs['박서연']!.single));
+    final video = findText('바벨 스쿼트 영상 · 0:12');
+    expect(tester.getTopLeft(video).dy, greaterThan(tester.getTopLeft(findText('종목 2')).dy));
+    await tap(tester, findText('고친 내용 저장'));
+    expect(demo.sentLogs['박서연']!.single.videos.single.row, 1);
+  });
   testWidgets('결정 d1107-4 선생님 탭은 홈·운동·회원 관리·내 정보, 운동 탭은 종목 찾아보기', (tester) async {
     await openRoute(tester, Routes.logWrite, args: '김지아');
     demoNavigatorKey.currentState!.pop();

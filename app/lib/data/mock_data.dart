@@ -241,9 +241,12 @@ class LogItem {
 }
 
 class LogVideo {
-  const LogVideo(this.name, this.daysLeft);
+  const LogVideo(this.name, this.daysLeft, {this.row});
   final String name;
   final int daysLeft;
+
+  /// 일지의 몇 번째 줄(0부터)에 붙은 영상인지. 같은 종목을 두 줄로 적어도 제자리에 붙게 (리뷰 11/29 #2)
+  final int? row;
 }
 
 class WorkoutLog {

@@ -183,8 +183,9 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       // 영상별 남은 날(목업 값). 실제 보관은 PT 중 계속, PT가 끝난 날부터 30일 (demo.videoDaysLeft, 2026-11-19).
       // 고친 일지에 원래 있던 영상은 처음 값 그대로 (결정 d1108-3)
       [
-        for (final r in rows)
-          for (final v in r.videos) LogVideo(r.videoLabel(v), editing?.videos.where((x) => x.name == v).firstOrNull?.daysLeft ?? AppConfig.videoKeepDays),
+        for (var i = 0; i < rows.length; i++)
+          for (final v in rows[i].videos)
+            LogVideo(rows[i].videoLabel(v), editing?.videos.where((x) => x.name == v).firstOrNull?.daysLeft ?? AppConfig.videoKeepDays, row: i),
       ],
       comment.trim(),
       stamp,
@@ -286,7 +287,13 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
           ..clear()
           ..addAll(arg.log.items.map(LogRow.fromItem));
         for (final v in arg.log.videos) {
-          rows.firstWhere((r) => LogRow.videoExercise(v.name) == r.name, orElse: () => rows.first).videos.add(v.name);
+          // 저장할 때 남긴 줄 순서가 있으면 그 줄에, 없으면 이름이 같은 줄에 (리뷰 11/29 #2)
+          final at = v.row;
+          (at != null && at < rows.length
+                  ? rows[at]
+                  : rows.firstWhere((r) => LogRow.videoExercise(v.name) == r.name, orElse: () => rows.first))
+              .videos
+              .add(v.name);
         }
         stamp = arg.log.stamp;
         comment = arg.log.comment;
