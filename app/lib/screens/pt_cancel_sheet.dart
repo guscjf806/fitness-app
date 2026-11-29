@@ -44,7 +44,8 @@ class _TrainerCancelSheetState extends State<TrainerCancelSheet> {
         decoration: const InputDecoration(labelText: '직접 쓰기', hintText: '예: 다음 주에 보강할게요'),
         onChanged: (v) => setState(() => reason = v.trim()),
       ),
-      AppButton('취소하고 알리기', onPressed: reason.isEmpty ? null : () => Navigator.pop(context, reason)),
+      // 여는 버튼(빨간 '이 수업 취소하기')과 색 뜻을 맞춘다 (디자인 리뷰 11/29 #3)
+      AppButton('취소하고 알리기', kind: ButtonKind.danger, onPressed: reason.isEmpty ? null : () => Navigator.pop(context, reason)),
     ]);
   }
 }

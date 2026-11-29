@@ -13,7 +13,8 @@ abstract final class AppButtonStyle {
 }
 
 /// primary: 진한 주 버튼, soft: 연한 보조 버튼, quiet: 흰 바탕·회색 테두리의 조용한 버튼 (디자인 리뷰 11/10 #1)
-enum ButtonKind { primary, soft, quiet }
+/// danger: 되돌리기 어려운 일(수업 취소 등)을 마무리하는 빨간 버튼 (디자인 리뷰 11/29 #3)
+enum ButtonKind { primary, soft, quiet, danger }
 
 class AppButton extends StatelessWidget {
   const AppButton(this.label,
@@ -42,6 +43,7 @@ class AppButton extends StatelessWidget {
               backgroundColor: AppColors.background,
               foregroundColor: AppColors.textSub,
               side: const BorderSide(color: AppColors.line)),
+          ButtonKind.danger => FilledButton.styleFrom(backgroundColor: AppColors.warningText, foregroundColor: Colors.white),
         },
         // 큰 글씨에서 단어 중간에 끊기지 않게 (디자인 리뷰 11/07 #3)
         child: !selected
