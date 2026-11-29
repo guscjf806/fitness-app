@@ -3,93 +3,19 @@ import 'package:flutter/material.dart';
 import '../../config.dart';
 import '../../data/exercise_lookup.dart';
 import '../../data/mock_data.dart';
-import '../../routes.dart';
 import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import 'log_row_card.dart';
+import 'log_write_model.dart';
+
+export 'log_write_model.dart' show hasLogDraft, clearLogDraft, clearLogDrafts;
 
 /// 보낸 일지를 고칠 때 일지 작성 화면에 넘기는 값
 class LogEditArgs {
   const LogEditArgs(this.member, this.log);
   final String member;
   final WorkoutLog log;
-}
-
-/// 회원에게 아직 보내지 않은 일지 (결정 d1102-2). 목업이라 메모리에만 둔다
-class _LogDraft {
-  const _LogDraft(this.date, this.rows, this.stamp, this.comment);
-  final DateTime date;
-  final List<_LogRow> rows;
-  final String stamp;
-  final String comment;
-}
-
-final Map<String, _LogDraft> _logDrafts = {};
-bool hasLogDraft(String member) => _logDrafts.containsKey(member);
-void clearLogDraft(String member) => _logDrafts.remove(member);
-void clearLogDrafts() => _logDrafts.clear();
-
-/// 일지의 종목 한 줄 (결정 dd1101-logwrite: '+ 종목 추가'로 줄을 늘린다)
-class _LogRow {
-  /// 고른 종목. 미리 채워 두면 다른 운동을 그대로 저장하기 쉬워서 비워 둔다 (리뷰 11/06 #1)
-  String? exercise;
-  bool custom = false;
-
-  // 적은 값을 상태에 남긴다 (리뷰 11/02 #2). 직접 입력한 종목 이름은 칩을 껐다 켜도 남는다 (#7)
-  String customName = '';
-  String kg = '';
-  String reps = '';
-  String sets = '';
-
-  /// 보낸 일지의 한 줄에서 만든다 (지난 수업 불러오기, 일지 고치기)
-  _LogRow.fromItem(LogItem item) {
-    if (exerciseByName(item.name) != null) {
-      exercise = item.name;
-    } else {
-      custom = true;
-      customName = item.name;
-    }
-    kg = item.weight == '체중' ? '' : item.weight.replaceAll('kg', '');
-    reps = item.reps.replaceAll(RegExp(r'[^0-9]'), '');
-    sets = '${item.sets}';
-  }
-  _LogRow();
-
-  /// 임시 저장과 화면이 같은 줄을 쓰지 않게 복사한다 (리뷰 11/07 #4)
-  _LogRow copy() => _LogRow()
-    ..exercise = exercise
-    ..custom = custom
-    ..customName = customName
-    ..kg = kg
-    ..reps = reps
-    ..sets = sets
-    ..videos.addAll(videos);
-
-  /// 바뀌었는지 비교할 값
-  String get fingerprint => [exercise, custom, customName, kg, reps, sets, ...videos].join('|');
-
-  /// 종목을 바꾸면 영상 이름도 따라 바뀐다 (리뷰 11/07 #7)
-  String videoLabel(String v) {
-    final at = v.indexOf(' 영상');
-    return at < 0 ? v : '$name${v.substring(at)}';
-  }
-
-  /// 영상 이름에서 종목 이름만 ('바벨 스쿼트 영상 · 0:12' → '바벨 스쿼트'). ' 영상'이 없는 이름도 맞게 (디자인 리뷰 11/28 #1)
-  static String videoExercise(String v) {
-    final at = v.indexOf(' 영상');
-    if (at >= 0) return v.substring(0, at);
-    final dot = v.indexOf(' · ');
-    return dot < 0 ? v : v.substring(0, dot);
-  }
-
-  /// 이 종목에 붙인 영상 (결정 d1106-1)
-  final List<String> videos = [];
-
-  String get name => custom ? customName.trim() : (exercise ?? '');
-
-  /// 플랭크처럼 시간으로 하는 운동이면 칸 이름과 단위가 바뀐다 (결정 d1106-2)
-  bool get isHold => !custom && exercise != null && exerciseByName(exercise!)?.kind == 'hold';
-  bool get hasInput => exercise != null || videos.isNotEmpty || [customName, kg, reps, sets].any((v) => v.trim().isNotEmpty);
 }
 
 /// S19 일지 작성 (선생님)
@@ -105,7 +31,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
 
   /// 수업 날짜. 다음 날 몰아서 써도 그날 일지·출석 도장이 되게 고른다 (리뷰 11/04 #4)
   DateTime date = demoTodayDate;
-  final List<_LogRow> rows = [_LogRow()];
+  final List<LogRow> rows = [LogRow()];
   String stamp = stamps.first;
   String comment = '';
 
@@ -123,7 +49,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     date = demoTodayDate;
     rows
       ..clear()
-      ..add(_LogRow());
+      ..add(LogRow());
     stamp = stamps.first;
     comment = '';
     formVersion++;
@@ -156,7 +82,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     }
     setState(() {
       member = next;
-      final draft = _logDrafts[next];
+      final draft = logDrafts[next];
       if (draft != null) {
         date = draft.date;
         rows
@@ -178,7 +104,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     final ok = await confirmDialog(context,
         title: '임시 저장을 지울까요?', body: '지우면 되돌릴 수 없어요.', keepLabel: '그대로 두기', okLabel: '지우기', danger: true);
     if (!ok || !mounted) return;
-    demo.update(() => _logDrafts.remove(member));
+    demo.update(() => logDrafts.remove(member));
     // 바로 새로 쓸 수 있게 화면은 닫지 않는다 (리뷰 11/08 #6)
     setState(_startBlank);
     toast(context, '임시 저장을 지웠어요. 새로 쓸 수 있어요');
@@ -209,7 +135,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     setState(() {
       rows
         ..clear()
-        ..addAll(logs.first.items.map(_LogRow.fromItem));
+        ..addAll(logs.first.items.map(LogRow.fromItem));
     });
     toast(context, '${logs.first.date} 수업을 불러왔어요. 오늘 값으로 고쳐 주세요');
   }
@@ -220,7 +146,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       toast(context, '적은 내용이 없어요');
       return;
     }
-    demo.update(() => _logDrafts[member!] = _LogDraft(date, [for (final r in rows) r.copy()], stamp, comment));
+    demo.update(() => logDrafts[member!] = LogDraft(date, [for (final r in rows) r.copy()], stamp, comment));
     toast(context, '임시 저장했어요. 회원님께는 아직 가지 않았어요');
     Navigator.pop(context);
   }
@@ -265,7 +191,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
       edited: editing != null,
     );
     demo.update(() {
-      if (editing == null) _logDrafts.remove(member);
+      if (editing == null) logDrafts.remove(member);
       final sent = demo.sentLogs[member!] ??= [];
       if (editing != null) {
         // 알리지 않으면 '새 일지'로 다시 띄우지 않는다. 아직 안 본 일지였다면 그대로 둔다
@@ -292,7 +218,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
   }
 
   /// 영상은 어느 종목인지 알 수 있게 줄마다 올린다 (결정 d1106-1)
-  void _addVideo(_LogRow r, String source) {
+  void _addVideo(LogRow r, String source) {
     if (videoCount >= 5) {
       toast(context, '영상은 일지당 최대 5개까지 올릴 수 있어요');
       return;
@@ -305,7 +231,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     toast(context, source == '촬영' ? '15초가 되면 촬영이 자동으로 끝나요' : '15초보다 긴 영상은 앞 15초만 올라가요');
   }
 
-  void _chooseVideo(_LogRow r) {
+  void _chooseVideo(LogRow r) {
     showAppSheet<void>(
       context,
       builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -334,78 +260,8 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
     });
   }
 
-  Widget _rowEditor(int i) {
-    final r = rows[i];
-    return AppCard(
-      key: ObjectKey(r),
-      child: Column(children: [
-        if (rows.length > 1)
-          Row(children: [
-            Expanded(child: Text('종목 ${i + 1}', style: AppText.bodyStrong)),
-            DangerTextButton('빼기', onPressed: () => _removeRow(i)),
-          ]),
-        // 카드 안은 좁아서 글자가 잘리지 않게 종목 칸과 '직접 입력'을 두 줄로
-        r.custom
-                ? TextFormField(
-                    initialValue: r.customName,
-                    decoration: const InputDecoration(labelText: '종목 이름', hintText: '예: TRX 로우'),
-                    onChanged: (v) => setState(() => r.customName = v),
-                  )
-                : PickerField(
-                    label: '종목',
-                    icon: Icon(Icons.chevron_right, size: scaledIcon(context, 24, max: 40), color: AppColors.textSub),
-                    // 운동 추가하기(S21)에서 1개를 고른다
-                    onTap: () async {
-                      final picked = await Navigator.pushNamed(context, Routes.exercisePick, arguments: 1);
-                      if (picked is List<String> && picked.isNotEmpty) setState(() => r.exercise = picked.first);
-                    },
-                    child: Row(children: [
-                      if (r.exercise != null) ...[
-                        ExerciseThumb(r.exercise!, size: 32),
-                        const SizedBox(width: AppSpace.sPlus),
-                      ],
-                      Expanded(
-                        child: WordText(r.exercise ?? '종목을 골라 주세요',
-                            style: r.exercise == null ? const TextStyle(color: AppColors.textSub) : null),
-                      ),
-                    ]),
-                  ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: SelectChip('직접 입력', selected: r.custom, onSelected: (v) => setState(() => r.custom = v)),
-        ),
-        const SizedBox(height: AppSpace.m),
-        // 휴대폰에서 숫자 자판이 뜨게 공용 숫자 칸으로 (디자인 리뷰 11/01 #2)
-        Row(children: [
-          Expanded(child: NumField(label: '무게', suffix: 'kg', hint: '60', value: r.kg, onChanged: (v) => setState(() => r.kg = v))),
-          const SizedBox(width: AppSpace.s),
-          Expanded(child: NumField(key: ValueKey('${r.hashCode}-${r.isHold}'), label: r.isHold ? '시간(초)' : '횟수', hint: r.isHold ? '30' : '8', decimal: false, value: r.reps, onChanged: (v) => setState(() => r.reps = v))),
-          const SizedBox(width: AppSpace.s),
-          Expanded(child: NumField(label: '세트', hint: '4', decimal: false, value: r.sets, onChanged: (v) => setState(() => r.sets = v))),
-        ]),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: Muted('맨몸이면 무게 칸을 비워 두세요', top: AppSpace.xs, bottom: 0),
-        ),
-        for (var j = 0; j < r.videos.length; j++)
-          LineRow(
-            left: WordText(r.videoLabel(r.videos[j])),
-            right: DangerTextButton('빼기', onPressed: () => _removeVideo(r, j)),
-          ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            icon: Icon(Icons.videocam_outlined, size: scaledIcon(context, 18, max: 32)),
-            label: const Text('영상 추가'),
-            onPressed: () => _chooseVideo(r),
-          ),
-        ),
-      ]),
-    );
-  }
-
   /// 영상을 빼고, 지운 자리에 되돌릴 수 있게 한다 (디자인 리뷰 11/01 #3)
-  void _removeVideo(_LogRow r, int i) {
+  void _removeVideo(LogRow r, int i) {
     final removed = r.videos[i];
     setState(() => r.videos.removeAt(i));
     toast(context, '영상을 뺐어요', actionLabel: '되돌리기', onAction: () {
@@ -428,9 +284,9 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         }
         rows
           ..clear()
-          ..addAll(arg.log.items.map(_LogRow.fromItem));
+          ..addAll(arg.log.items.map(LogRow.fromItem));
         for (final v in arg.log.videos) {
-          rows.firstWhere((r) => _LogRow.videoExercise(v.name) == r.name, orElse: () => rows.first).videos.add(v.name);
+          rows.firstWhere((r) => LogRow.videoExercise(v.name) == r.name, orElse: () => rows.first).videos.add(v.name);
         }
         stamp = arg.log.stamp;
         comment = arg.log.comment;
@@ -438,7 +294,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         member = arg as String? ?? members.first;
       }
       // 임시 저장한 일지가 있으면 이어서 쓴다. 보낸 일지를 고칠 때는 건드리지 않는다 (리뷰 11/08 #1)
-      final draft = editing == null ? _logDrafts[member] : null;
+      final draft = editing == null ? logDrafts[member] : null;
       if (draft != null) {
         date = draft.date;
         rows
@@ -485,8 +341,18 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
           if (demo.logsOf(member!).isNotEmpty) TextButton(onPressed: _loadLast, child: const Text('지난 수업 불러오기')),
         ]),
       ),
-      for (var i = 0; i < rows.length; i++) _rowEditor(i),
-      AppButton('+ 종목 추가', kind: ButtonKind.soft, top: 0, onPressed: () => setState(() => rows.add(_LogRow()))),
+      for (var i = 0; i < rows.length; i++)
+        LogRowCard(
+          key: ObjectKey(rows[i]),
+          row: rows[i],
+          index: i,
+          showHeader: rows.length > 1,
+          onChanged: () => setState(() {}),
+          onRemove: () => _removeRow(i),
+          onAddVideo: () => _chooseVideo(rows[i]),
+          onRemoveVideo: (j) => _removeVideo(rows[i], j),
+        ),
+      AppButton('+ 종목 추가', kind: ButtonKind.soft, top: 0, onPressed: () => setState(() => rows.add(LogRow()))),
       const SizedBox(height: AppSpace.m),
       TextFormField(
         key: ValueKey('comment-$formVersion'),
