@@ -168,7 +168,8 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
       if (waiting)
         const Padding(
           padding: EdgeInsets.only(top: AppSpace.xl),
-          child: LoadingView('AI가 식단을 확인하는 중이에요'),
+          // 나가도 계속 받아진다는 걸 알려 화면을 붙잡고 기다리지 않게. 푸시 전이라 '앱 안에서' (리뷰 11/29 #4)
+          child: LoadingView('AI가 식단을 확인하는 중이에요', sub: '다른 화면에 가 있어도 돼요. 답이 오면 앱 안에서 알려 드려요'),
         )
       else if (failed)
         FailureView(title: 'AI 답변을 받지 못했어요', onRetry: _ask)
