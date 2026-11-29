@@ -92,7 +92,7 @@ class AppCard extends StatelessWidget {
                 ? Row(children: [
                     Expanded(child: child),
                     const SizedBox(width: AppSpace.xs),
-                    const Icon(Icons.chevron_right, size: 20, color: AppColors.textSub),
+                    Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
                   ])
                 : child,
           ),
@@ -161,7 +161,7 @@ class HighlightCard extends StatelessWidget {
               // 누를 곳이 없는 알림 카드에는 화살표를 붙이지 않는다
               if (onTap != null) ...[
                 const SizedBox(width: AppSpace.xs),
-                const Icon(Icons.chevron_right, size: 20, color: AppColors.textSub),
+                Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
               ],
             ]),
           ),

@@ -77,7 +77,7 @@ class LineRow extends StatelessWidget {
             if (right != null && !below) ...[const SizedBox(width: AppSpace.sPlus), right!],
             if (showArrow) ...[
               const SizedBox(width: AppSpace.xs),
-              const Icon(Icons.chevron_right, size: 20, color: AppColors.textSub),
+              Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
             ],
           ],
         ),

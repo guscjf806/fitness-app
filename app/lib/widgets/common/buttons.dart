@@ -105,7 +105,7 @@ class MoreLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Text(text, style: AppText.bodyStrong.copyWith(color: color)),
-        Icon(Icons.chevron_right, size: 18, color: color),
+        Icon(Icons.chevron_right, size: scaledIcon(context, 18, max: 32), color: color),
       ]);
 }
 
