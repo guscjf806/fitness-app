@@ -142,8 +142,12 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
       ),
     );
     if (value == null || !mounted) return;
-    demo.update(() => demo.mealPosts[index] = demo.mealPosts[index].withKcal(value));
-    toast(context, '$value kcal로 고쳤어요. 홈 칼로리에도 반영돼요');
+    final before = demo.mealPosts[index];
+    demo.update(() => demo.mealPosts[index] = before.withKcal(value));
+    // 잘못 고쳐도 원래 값(AI 값)으로 돌아갈 수 있게 (리뷰 11/29 #5)
+    toast(context, '$value kcal로 고쳤어요. 홈 칼로리에도 반영돼요', actionLabel: '되돌리기', onAction: () {
+      if (index < demo.mealPosts.length && demo.mealPosts[index].date == before.date) demo.update(() => demo.mealPosts[index] = before);
+    });
   }
 
   @override
