@@ -179,9 +179,13 @@ class DemoState extends ChangeNotifier {
     return left > 0 && left <= AppConfig.ptLowLeft;
   }
 
-  /// 선생님이 취소한 앞으로의 수업. 수업 시간이 지날 때까지 회원 화면 맨 위에 알린다 (리뷰 11/23 #1)
+  /// 선생님이 취소해서 회원에게 알릴 수업 (리뷰 11/23 #1). 수업 시간이 지나도 보강을 잡을 때까지 남긴다 (결정 d1126-1).
+  /// 보강을 잡았으면 원래 수업 시간까지만, 보강 수업까지 취소됐으면 그 보강 쪽 알림이 이어받는다
   List<PtBooking> ptTrainerCancelledAhead(String member, DateTime now) => ptBookings
-      .where((b) => b.member == member && b.status == PtStatus.trainerCancelled && b.start.isAfter(now))
+      .where((b) =>
+          b.member == member &&
+          b.status == PtStatus.trainerCancelled &&
+          (b.start.isAfter(now) || (ptMakeupOf(b, now) == null && ptMakeupRedone(b, now) == null)))
       .toList()
     ..sort((a, b) => a.start.compareTo(b.start));
 
@@ -199,7 +203,8 @@ class DemoState extends ChangeNotifier {
   /// 선생님이 보강 수업까지 취소했으면 그 보강. 빠진 수업은 하나라 버튼은 새 취소 알림에만 둔다 (리뷰 11/26 #3)
   PtBooking? ptMakeupRedone(PtBooking cancelled, DateTime now) {
     final last = ptMakeupLatest(cancelled);
-    return last != null && last.status == PtStatus.trainerCancelled && last.start.isAfter(now) ? last : null;
+    // 보강 쪽 알림도 보강을 잡을 때까지 남으니 시간과 상관없이 넘긴다 (결정 d1126-1)
+    return last != null && last.status == PtStatus.trainerCancelled ? last : null;
   }
 
   /// 가장 최근 보강이 거절되거나 답이 없어 정리됐으면 그 이유. 버튼이 왜 다시 생겼는지 알린다 (리뷰 11/26 #1)

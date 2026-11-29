@@ -146,6 +146,18 @@ void main() {
     });
   });
 
+  test('결정 d1126-1 취소된 수업 시간이 지나도 보강을 잡을 때까지 알린다', () {
+    final b = demo.ptBookings.firstWhere((b) => b.member == '김지아');
+    final later = b.start.add(const Duration(hours: 1));
+    b.status = PtStatus.trainerCancelled;
+    expect(demo.ptTrainerCancelledAhead('김지아', later), [b], reason: '시간이 지나도 남는다');
+    final m = PtBooking(member: '김지아', start: later.add(const Duration(days: 1)), requestedAt: later, makeupFor: b);
+    demo.ptBookings.add(m);
+    expect(demo.ptTrainerCancelledAhead('김지아', later), isEmpty, reason: '보강을 신청했으면 정리');
+    m.status = PtStatus.trainerCancelled;
+    expect(demo.ptTrainerCancelledAhead('김지아', later), [m], reason: '보강까지 취소되면 보강 쪽 알림 하나만');
+  });
+
   group('화면', () {
     Future<void> open(WidgetTester tester, String role, String route) async {
       tester.view.physicalSize = const Size(1200, 2400);
