@@ -2,6 +2,7 @@ import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/screens/logbook.dart';
+import 'package:fitness_app/screens/logbook/log_write_model.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/widgets/common.dart';
@@ -594,6 +595,14 @@ void main() {
     expect(tester.getTopLeft(video).dy, greaterThan(tester.getTopLeft(findText('종목 2')).dy));
     await tap(tester, findText('고친 내용 저장'));
     expect(demo.sentLogs['박서연']!.single.videos.single.row, 1);
+  });
+  test('리뷰 11/29 #3 직접 입력으로 바꿔 종목 이름이 비어도 영상 이름은 그대로', () {
+    final r = LogRow()
+      ..exercise = '바벨 스쿼트'
+      ..custom = true;
+    expect(r.videoLabel('바벨 스쿼트 영상 · 0:11'), '바벨 스쿼트 영상 · 0:11');
+    r.customName = '스쿼트 워밍업';
+    expect(r.videoLabel('바벨 스쿼트 영상 · 0:11'), '스쿼트 워밍업 영상 · 0:11');
   });
   testWidgets('결정 d1107-4 선생님 탭은 홈·운동·회원 관리·내 정보, 운동 탭은 종목 찾아보기', (tester) async {
     await openRoute(tester, Routes.logWrite, args: '김지아');

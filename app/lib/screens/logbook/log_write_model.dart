@@ -60,7 +60,8 @@ class LogRow {
   /// 종목을 바꾸면 영상 이름도 따라 바뀐다 (리뷰 11/07 #7)
   String videoLabel(String v) {
     final at = v.indexOf(' 영상');
-    return at < 0 ? v : '$name${v.substring(at)}';
+    // 종목 이름이 비었으면 ' 영상 · 0:11'처럼 보이지 않게 원래 이름 그대로 (리뷰 11/29 #3)
+    return at < 0 || name.isEmpty ? v : '$name${v.substring(at)}';
   }
 
   /// 영상 이름에서 종목 이름만 ('바벨 스쿼트 영상 · 0:12' → '바벨 스쿼트'). ' 영상'이 없는 이름도 맞게 (디자인 리뷰 11/28 #1)

@@ -72,7 +72,11 @@ class LogRowCard extends StatelessWidget {
               ),
         Align(
           alignment: Alignment.centerRight,
-          child: SelectChip('직접 입력', selected: r.custom, onSelected: (v) => _set(() => r.custom = v)),
+          child: SelectChip('직접 입력', selected: r.custom, onSelected: (v) => _set(() {
+            // 고른 종목 이름을 미리 채워 영상 이름이 비지 않게 (리뷰 11/29 #3)
+            if (v && r.customName.trim().isEmpty && r.exercise != null) r.customName = r.exercise!;
+            r.custom = v;
+          })),
         ),
         const SizedBox(height: AppSpace.m),
         // 휴대폰에서 숫자 자판이 뜨게 공용 숫자 칸으로 (디자인 리뷰 11/01 #2)
