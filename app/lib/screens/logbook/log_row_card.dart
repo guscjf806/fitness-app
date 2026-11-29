@@ -37,6 +37,10 @@ class LogRowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = row;
+    final big = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    final weight = NumField(label: '무게', suffix: 'kg', hint: '60', value: r.kg, onChanged: (v) => _set(() => r.kg = v));
+    final reps = NumField(key: ValueKey('${r.hashCode}-${r.isHold}'), label: r.isHold ? '시간(초)' : '횟수', hint: r.isHold ? '30' : '8', decimal: false, value: r.reps, onChanged: (v) => _set(() => r.reps = v));
+    final sets = NumField(label: '세트', hint: '4', decimal: false, value: r.sets, onChanged: (v) => _set(() => r.sets = v));
     return AppCard(
       child: Column(children: [
         if (showHeader)
@@ -80,13 +84,19 @@ class LogRowCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.m),
         // 휴대폰에서 숫자 자판이 뜨게 공용 숫자 칸으로 (디자인 리뷰 11/01 #2)
-        Row(children: [
-          Expanded(child: NumField(label: '무게', suffix: 'kg', hint: '60', value: r.kg, onChanged: (v) => _set(() => r.kg = v))),
-          const SizedBox(width: AppSpace.s),
-          Expanded(child: NumField(key: ValueKey('${r.hashCode}-${r.isHold}'), label: r.isHold ? '시간(초)' : '횟수', hint: r.isHold ? '30' : '8', decimal: false, value: r.reps, onChanged: (v) => _set(() => r.reps = v))),
-          const SizedBox(width: AppSpace.s),
-          Expanded(child: NumField(label: '세트', hint: '4', decimal: false, value: r.sets, onChanged: (v) => _set(() => r.sets = v))),
-        ]),
+        // 아주 큰 글씨에서는 무게 칸이 잘리지 않게 한 줄을 다 쓰고, 횟수·세트는 아래 줄로 (디자인 리뷰 11/29 #1)
+        if (big) ...[
+          weight,
+          const SizedBox(height: AppSpace.s),
+          Row(children: [Expanded(child: reps), const SizedBox(width: AppSpace.s), Expanded(child: sets)]),
+        ] else
+          Row(children: [
+            Expanded(child: weight),
+            const SizedBox(width: AppSpace.s),
+            Expanded(child: reps),
+            const SizedBox(width: AppSpace.s),
+            Expanded(child: sets),
+          ]),
         const Align(
           alignment: Alignment.centerLeft,
           child: Muted('맨몸이면 무게 칸을 비워 두세요', top: AppSpace.xs, bottom: 0),
