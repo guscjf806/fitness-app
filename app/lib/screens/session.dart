@@ -127,14 +127,12 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpace.sheet, AppSpace.xl, AppSpace.sheet, AppSpace.xs),
-                child: Row(children: [
-                  const Expanded(child: SheetTitle('오늘 운동 순서')),
-                  Muted('총 ${session.items.length}개 · ${session.doneSets}/${session.totalSets}세트', bottom: 0),
-                ]),
+                // 큰 글씨에서 제목이 끊기지 않게 개수는 아래 줄로 (디자인 리뷰 11/30 #1)
+                child: const SheetTitle('오늘 운동 순서'),
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpace.sheet),
-                child: Muted('오른쪽 손잡이를 끌어 순서를 바꿔요.'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.sheet),
+                child: Muted('총 ${session.items.length}개 · ${session.doneSets}/${session.totalSets}세트 · 오른쪽 손잡이를 끌어 순서를 바꿔요.'),
               ),
               Flexible(
                 child: ReorderableListView(
@@ -151,6 +149,8 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                         key: ValueKey(session.items[i]),
                         selected: i == index,
                         selectedTileColor: AppColors.primarySoft,
+                        // 제목과 왼쪽 시작선을 맞춘다 (디자인 리뷰 11/30 #1)
+                        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.sheet),
                         leading: ExerciseThumb(session.items[i].name),
                         title: Text(session.items[i].name),
                         subtitle: Text('${session.items[i].sets.where((s) => s.done).length}/${session.items[i].sets.length}세트'),
