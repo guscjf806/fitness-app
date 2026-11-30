@@ -95,6 +95,18 @@ void showMemberSheet(BuildContext context, String member) {
             ),
           ]),
         ),
+      // PT 회원의 식단 기록을 선생님도 본다 (결정 d1129-1). 목업은 데모 회원 것만 있다
+      const H2('식단 기록'),
+      if (member != demo.memberName || demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요.'),
+      if (member == demo.memberName)
+        for (final p in demo.mealPosts)
+          LineRow(
+            left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              WordText('${p.date} · ${p.note}'),
+              if (p.replied) Muted(p.reply, bottom: 0),
+            ]),
+            right: p.kcal == null ? null : Text('${p.kcal} kcal${p.kcalEdited ? ' (회원이 고침)' : ''}', style: AppText.smallSub),
+          ),
       const SizedBox(height: AppSpace.m),
       LineRow(
         left: const Text('연결 끊기', style: TextStyle(color: AppColors.warningText)),

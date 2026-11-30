@@ -66,8 +66,10 @@ class _MealPostScreenState extends State<MealPostScreen> {
       keepLabel: '계속 쓰기',
       okLabel: '지우고 나가기',
       child: AppPage(title: '식단 올리기', children: [
-      // 올린 식단은 선생님에게 보이지 않는다 (결정 d1101-1)
-      const Muted('나만 볼 수 있어요. 선생님에게는 보이지 않고, 답변을 위해 AI만 확인해요.'),
+      // PT로 연결돼 있으면 선생님도 본다 (결정 d1129-1, d1101-1을 바꿈). 문구는 약관 검토 대기
+      Muted(demo.role == 'member' && !demo.ptEnded
+          ? '나와 선생님이 볼 수 있어요. 답변을 위해 AI도 확인해요.'
+          : '나만 볼 수 있어요. 답변을 위해 AI만 확인해요.'),
       // 사진을 고르기 전에 오늘 한도가 찼다는 걸 먼저 알린다 (리뷰 11/21 #3)
       // 글만 올린 것도 세니 '장' 대신 '번'으로 (리뷰 11/22 #5)
       if (limit)

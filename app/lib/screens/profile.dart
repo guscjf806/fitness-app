@@ -270,6 +270,9 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
   Widget build(BuildContext context) {
     return AppPage(title: 'PT 코드 입력', children: [
       const Muted('선생님께 받은 6자리 코드를 입력하면 운동일지가 열려요.'),
+      // 모르는 사이에 식단이 공유되지 않게 연결 전에 알린다 (결정 d1129-1). 문구는 약관 검토 대기
+      const WarningBox('연결하면 선생님이 내 식단 기록(사진·메모·AI 답변·칼로리)을 볼 수 있어요', top: 0, caution: true),
+      const SizedBox(height: AppSpace.m),
       // 진짜 코드처럼 보이는 예시 대신 '숫자 6자리', 붙여 넣은 공백·하이픈은 빼고 숫자만 남긴다 (리뷰 11/03 #7)
       TextField(
         maxLength: 6,
@@ -302,7 +305,7 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
         });
         demo.openPtTab('운동일지');
         Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false);
-        toast(context, 'PT 회원으로 연결됐어요. 운동일지가 열렸어요');
+        toast(context, 'PT 회원으로 연결됐어요. 운동일지가 열렸고, 선생님이 내 식단 기록을 볼 수 있어요');
       }),
     ]);
   }

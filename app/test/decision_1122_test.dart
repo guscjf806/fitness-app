@@ -163,6 +163,14 @@ void main() {
     expect(demo.ptDisconnectLine('김지아', now), '남은 PT ${demo.ptLeft['김지아']}회 · 잡힌 수업 ${demo.ptBookedOf('김지아', now)}개');
   });
 
+  testWidgets('결정 d1129-1 PT 코드 화면에서 선생님이 식단 기록을 본다고 미리 알린다', (tester) async {
+    demo.switchRole('user');
+    await tester.pumpWidget(const FitnessApp());
+    demoNavigatorKey.currentState!.pushNamed(Routes.ptCode);
+    await tester.pumpAndSettle();
+    expect(findTextContaining('선생님이 내 식단 기록'), findsOneWidget);
+  });
+
   group('화면', () {
     Future<void> open(WidgetTester tester, String role, String route) async {
       tester.view.physicalSize = const Size(1200, 2400);
