@@ -2,6 +2,7 @@ import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/screens/meal.dart';
+import 'package:fitness_app/widgets/common.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/state/workout_session.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +53,20 @@ void main() {
       }
     });
   }
+  testWidgets('디자인 리뷰 11/30 #1 글씨 2배에서 운동 순서 시트 제목이 한 줄이고 목록 시작선이 제목과 같다', (tester) async {
+    demo.session = WorkoutSession([SessionExercise('벤치프레스', '8~12개', 3), SessionExercise('바벨 스쿼트', '8~12개', 3)], atHome: false);
+    addTearDown(() => demo.session = null);
+    await open(tester, 2.0, Routes.session);
+    await tester.tap(findText('목록·순서'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final title = tester.getRect(findText('오늘 운동 순서'));
+    final tile = tester.getRect(find.byType(ListTile).first);
+    final thumbLeft = tester.getRect(find.descendant(of: find.byType(ListTile).first, matching: find.byType(ExerciseThumb))).left;
+    expect(title.height, lessThan(80), reason: '제목이 한 줄');
+    expect(thumbLeft - tile.left, closeTo(title.left - tile.left, 1));
+  });
+
   testWidgets('리뷰 11/11 #6 결과가 없으면 검색·필터를 한 번에 지운다', (tester) async {
     await open(tester, 1.0, Routes.exercisePick, arguments: 3);
     await tester.enterText(find.byType(TextField).first, '없는운동이름');
