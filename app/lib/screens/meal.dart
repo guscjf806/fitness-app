@@ -143,7 +143,7 @@ class _MealCard extends StatelessWidget {
                     child: WordText(_checkLabel(meal.title), textAlign: TextAlign.end),
                   ),
                   // 누르면 화면이 열리는 줄이라 화살표로 알린다
-                  if (demo.postedToday(meal.title)) const Icon(Icons.chevron_right, size: 20, color: AppColors.textSub),
+                  if (demo.postedToday(meal.title)) Icon(Icons.chevron_right, size: scaledIcon(context, 20, max: 32), color: AppColors.textSub),
                 ]),
               ),
             ),

@@ -74,7 +74,7 @@ class HomeTab extends StatelessWidget {
       LineRow(
         onTap: () => Navigator.pushNamed(context, Routes.records),
         left: Row(children: [
-          const Icon(Icons.local_fire_department, size: 20, color: AppColors.streakFire),
+          Icon(Icons.local_fire_department, size: scaledIcon(context, 20, max: 32), color: AppColors.streakFire),
           const SizedBox(width: AppSpace.xsPlus),
           Text('연속 ${demo.streak}일째', style: AppText.bodyStrong),
           const SizedBox(width: AppSpace.s),

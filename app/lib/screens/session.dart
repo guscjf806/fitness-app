@@ -157,7 +157,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                         trailing: ReorderableDragStartListener(
                           index: i,
                           // 잡는 자리를 48px로 (디자인 리뷰 11/04 #5)
-                          child: const SizedBox(width: 48, height: 48, child: Center(child: Icon(Icons.drag_handle))),
+                          child: SizedBox(width: 48, height: 48, child: Center(child: Icon(Icons.drag_handle, size: scaledIcon(sheet, 24, max: 40)))),
                         ),
                         onTap: () {
                           setState(() => index = i);
@@ -237,7 +237,8 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
-          const Icon(Icons.timer_outlined, size: 20, color: AppColors.primaryDark),
+          // 글씨 크기를 따라 아이콘도 커지게 (디자인 리뷰 11/30 #2)
+          Icon(Icons.timer_outlined, size: scaledIcon(context, 20, max: 32), color: AppColors.primaryDark),
           const SizedBox(width: AppSpace.xsPlus),
           Flexible(child: Text(elapsed, softWrap: false)),
         ]),
@@ -270,11 +271,11 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ),
         Wrap(spacing: 6, runSpacing: 6, children: [
           ActionChip(
-            avatar: const Icon(Icons.menu_book_outlined, size: 18),
+            avatar: Icon(Icons.menu_book_outlined, size: scaledIcon(context, 18, max: 32)),
             label: const Text('운동 방법'),
             onPressed: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: ex.name),
           ),
-          ActionChip(avatar: const Icon(Icons.swap_horiz, size: 18), label: const Text('운동 대체'), onPressed: _swap),
+          ActionChip(avatar: Icon(Icons.swap_horiz, size: scaledIcon(context, 18, max: 32)), label: const Text('운동 대체'), onPressed: _swap),
         ]),
         const SizedBox(height: AppSpace.sPlus),
         // 세트 칸이 화면 위쪽에 오도록 그림을 줄이고, 무게 고르는 법은 쉬운 말과 본문 글씨로 (리뷰 10/28 #7)
@@ -341,7 +342,7 @@ class _SetRow extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       onPressed: onToggle,
       icon: Icon(entry.done ? Icons.check_circle : Icons.check_circle_outline,
-          color: entry.done ? AppColors.primary : AppColors.textSub, size: 30),
+          color: entry.done ? AppColors.primary : AppColors.textSub, size: scaledIcon(context, 30, max: 44)),
     );
     final fields = <Widget>[
       if (bodyweight)
