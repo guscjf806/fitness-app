@@ -87,6 +87,9 @@ void main() {
     });
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(findText('이도현').last, 100, scrollable: find.byType(Scrollable).first);
+    // 회원 줄에 남은 PT 줄이 생겨 아래 탭 막대에 가리지 않게 위로 올린다 (리뷰 11/30 #4)
+    await tester.ensureVisible(findText('이도현').last);
+    await tester.pumpAndSettle();
     await tester.tap(findText('이도현').last);
     await tester.pumpAndSettle();
     expect(demo.tab, 3);
