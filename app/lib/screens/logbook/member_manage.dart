@@ -23,6 +23,11 @@ class MemberLogRow extends StatelessWidget {
         left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(member, style: AppText.bodyStrong),
           Muted(demo.lastLogOf(member) == null ? '아직 쓴 일지가 없어요' : '마지막 일지 ${demo.lastLogOf(member)}', bottom: 0),
+          // 회원 줄만 봐도 남은 횟수를 알게. 0회·곧 끝남은 주의 색 (리뷰 11/30 #4)
+          if ((demo.ptLeft[member] ?? 0) <= 0 || demo.ptLowOf(member))
+            WordText('PT ${demo.ptLeft[member] ?? 0}회 남음', style: AppText.captionCaution)
+          else
+            Muted('PT ${demo.ptLeft[member]}회 남음', bottom: 0),
           if (hasLogDraft(member)) const Muted('임시 저장한 일지가 있어요', bottom: 0),
         ]),
         right: Row(mainAxisSize: MainAxisSize.min, children: [
