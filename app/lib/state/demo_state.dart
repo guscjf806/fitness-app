@@ -173,6 +173,9 @@ class DemoState extends ChangeNotifier {
           ((b.start.isAfter(now) && ptHoldsSlot(ptStatusAt(b, now))) || (b.status == PtStatus.approved && !b.start.isAfter(now))))
       .length;
 
+  /// 연결 끊기 확인 창 맨 앞 줄. 수업이 남은 줄 모르고 끊지 않게 (리뷰 11/30 #1)
+  String ptDisconnectLine(String member, DateTime now) => '남은 PT ${ptLeft[member] ?? 0}회 · 잡힌 수업 ${ptBookedOf(member, now)}개';
+
   /// 남은 PT가 얼마 안 남았는지 (1~2회). 0회는 따로 '재등록 문의'로 안내한다 (결정 d1121-2)
   bool ptLowOf(String member) {
     final left = ptLeft[member] ?? 0;

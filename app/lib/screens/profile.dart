@@ -152,7 +152,7 @@ class ProfileTab extends StatelessWidget {
           onTap: () async {
             final ok = await confirmDialog(context,
                 title: '선생님과 연결을 끊을까요?',
-                body: '받은 일지는 계속 볼 수 있어요. 수업 영상은 ${AppConfig.videoKeepDays}일 뒤 사라지니, 남기려면 미리 내 폰에 저장하세요. 선생님은 더 이상 내 일지를 볼 수 없고, 선생님께 알림이 가요. 다시 이으려면 선생님께 새 PT 코드를 받아야 해요.',
+                body: '${demo.ptDisconnectLine(demo.memberName, DateTime.now())}\n\n받은 일지는 계속 볼 수 있어요. 수업 영상은 ${AppConfig.videoKeepDays}일 뒤 사라지니, 남기려면 미리 내 폰에 저장하세요. 선생님은 더 이상 내 일지를 볼 수 없고, 선생님께 알림이 가요. 다시 이으려면 선생님께 새 PT 코드를 받아야 해요.',
                 keepLabel: '그대로 두기',
                 okLabel: '연결 끊기',
                 danger: true);

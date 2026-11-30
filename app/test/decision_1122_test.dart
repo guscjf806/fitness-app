@@ -158,6 +158,11 @@ void main() {
     expect(demo.ptTrainerCancelledAhead('김지아', later), [m], reason: '보강까지 취소되면 보강 쪽 알림 하나만');
   });
 
+  test('리뷰 11/30 #1 연결 끊기 창 첫 줄에 남은 PT와 잡힌 수업', () {
+    final now = DateTime.now();
+    expect(demo.ptDisconnectLine('김지아', now), '남은 PT ${demo.ptLeft['김지아']}회 · 잡힌 수업 ${demo.ptBookedOf('김지아', now)}개');
+  });
+
   group('화면', () {
     Future<void> open(WidgetTester tester, String role, String route) async {
       tester.view.physicalSize = const Size(1200, 2400);
