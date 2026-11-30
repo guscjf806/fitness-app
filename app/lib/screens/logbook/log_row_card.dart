@@ -37,7 +37,7 @@ class LogRowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = row;
-    final big = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    final big = isLargeText(context);
     final weight = NumField(label: '무게', suffix: 'kg', hint: '60', value: r.kg, onChanged: (v) => _set(() => r.kg = v));
     final reps = NumField(key: ValueKey('${r.hashCode}-${r.isHold}'), label: r.isHold ? '시간(초)' : '횟수', hint: r.isHold ? '30' : '8', decimal: false, value: r.reps, onChanged: (v) => _set(() => r.reps = v));
     final sets = NumField(label: '세트', hint: '4', decimal: false, value: r.sets, onChanged: (v) => _set(() => r.sets = v));

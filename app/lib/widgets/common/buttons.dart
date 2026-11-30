@@ -120,7 +120,7 @@ class Seg extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget button(int i) => _SegButton(label: options[i], selected: options[i] == value, onTap: () => onChanged(options[i]));
     // 아주 큰 글씨에서 3개 이상이면 위아래로 쌓는다 (디자인 리뷰 11/13 #3, 세트 버튼과 같은 기준)
-    final stack = options.length >= 3 && MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    final stack = options.length >= 3 && isLargeText(context);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.m),
       child: stack

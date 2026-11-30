@@ -11,6 +11,9 @@ import '../../theme/app_theme.dart';
 String keepWords(String text) =>
     text.split('\n').map((line) => line.split(' ').map((w) => w.characters.join('\u2060')).join(' ')).join('\n');
 
+/// 아주 큰 글씨(1.6배 이상)인지. 칸을 위아래로 쌓는 기준을 한곳에서 정한다 (디자인 리뷰 11/30 #5)
+bool isLargeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+
 /// 글씨 크기를 따라 커지는 아이콘 크기. [max]가 있으면 그 크기까지만 (디자인 리뷰 11/28 #2)
 double scaledIcon(BuildContext context, double base, {double? max}) {
   final size = MediaQuery.textScalerOf(context).scale(base);

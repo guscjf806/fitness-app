@@ -19,7 +19,7 @@ class FoodBodyScreen extends StatelessWidget {
     void toggle(List<String> list, String v) => demo.update(() => list.contains(v) ? list.remove(v) : list.add(v));
     Widget chips(List<String> options, List<String> selected, {String? noneLabel}) => Padding(
           padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.m),
-          child: Wrap(spacing: 6, runSpacing: 6, children: [
+          child: Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [
             if (noneLabel != null)
               SelectChip(noneLabel, selected: selected.isEmpty, onSelected: (_) => demo.update(selected.clear)),
             for (final o in options)

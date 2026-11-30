@@ -233,7 +233,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     }));
     final deleteButton = AppButton('세트 삭제', kind: ButtonKind.quiet, onPressed: ex.sets.length <= 1 ? null : deleteSet);
     // 아주 큰 글씨에서는 세트 줄처럼 위아래로 쌓아 높이가 어긋나지 않게 (디자인 리뷰 11/10 #1)
-    final stackButtons = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    final stackButtons = isLargeText(context);
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
@@ -269,7 +269,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
             padding: const EdgeInsets.only(top: AppSpace.m),
             child: AppCard(child: WordText(info.caution, textAlign: TextAlign.center)),
           ),
-        Wrap(spacing: 6, runSpacing: 6, children: [
+        Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [
           ActionChip(
             avatar: Icon(Icons.menu_book_outlined, size: scaledIcon(context, 18, max: 32)),
             label: const Text('운동 방법'),
@@ -361,7 +361,7 @@ class _SetRow extends StatelessWidget {
         border: Border.all(color: entry.done ? AppColors.primary : Colors.transparent),
       ),
       // 아주 큰 글씨에서는 한 줄에 다 넣으면 숫자가 잘려서 두 줄로 나눈다
-      child: scaler.scale(1) >= 1.6
+      child: isLargeText(context)
           ? Column(children: [
               Row(children: [Expanded(child: label), check]),
               Row(children: fields),

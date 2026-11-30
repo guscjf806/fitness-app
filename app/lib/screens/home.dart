@@ -255,7 +255,7 @@ class _TodayWorkoutCard extends StatelessWidget {
                 '${today.items.length}종목 · ${today.items.take(2).map((e) => e.name).join(', ')}${today.items.length > 2 ? ' 외' : ''}',
                 bottom: AppSpace.s),
             // 좁은 폰에서 줄이 넘어가도 그림끼리 붙지 않게
-            Wrap(spacing: 6, runSpacing: 6, children: [for (final e in today.items) ExerciseThumb(e.name)]),
+            Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [for (final e in today.items) ExerciseThumb(e.name)]),
           ],
         ]),
       );

@@ -212,7 +212,7 @@ class ExerciseDetailScreen extends StatelessWidget {
       // 내 아픈 부위와 겹치면 그림 바로 아래에 크게 경고한다 (리뷰 10/27 #1)
       if (painHit.isNotEmpty) WarningBox(painPhrase(painHit)),
       const SizedBox(height: AppSpace.mPlus),
-      Wrap(spacing: 6, runSpacing: 6, children: [
+      Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [
         for (final t in [e.part, e.equipment, _placeLabel[e.place]!, _levelLabel[e.level]!]) InfoTag(t),
         if (e.impact == 'high') const InfoTag('점프·고충격', caution: true),
         if (e.noise == 'loud') const InfoTag('소음 큼', caution: true),

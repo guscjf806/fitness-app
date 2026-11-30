@@ -25,8 +25,8 @@ class DemoBar extends StatelessWidget {
         builder: (context, _) => Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpace.s, horizontal: AppSpace.m),
           child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: AppSpace.xsPlus,
+            runSpacing: AppSpace.xsPlus,
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
