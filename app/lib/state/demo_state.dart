@@ -124,6 +124,15 @@ class DemoState extends ChangeNotifier {
   // PT
   final Map<String, String> missions = {'김지아': '이번 주 운동 3회 + 단백질 챙기기'};
 
+  /// 미션을 보낸 날. 몇 주 지난 미션이 '이번 주'로 보이지 않게 함께 보여 준다 (리뷰 11/30 #2)
+  final Map<String, DateTime> missionSentAt = {'김지아': demoTodayDate};
+
+  /// '11/29 보냄'
+  String? missionSentText(String member) => switch (missionSentAt[member]) {
+        final d? => '${d.month}/${d.day} 보냄',
+        null => null,
+      };
+
   /// 회원 관리의 미션 칸에 미리 고를 회원 (리뷰 11/07 #6)
   String? missionMember;
 
@@ -543,6 +552,7 @@ class DemoState extends ChangeNotifier {
     freezesLeft = 1;
     aiUsed = 2;
     missions.clear();
+    missionSentAt.clear();
     sentLogs.clear();
     inviteCodes.clear();
     removedMembers.clear();

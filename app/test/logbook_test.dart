@@ -382,6 +382,14 @@ void main() {
     await tap(tester, findText('김지아 회원님 미션 바꾸기'));
     await tap(tester, findText('바꾸기').last);
     expect(demo.missions['김지아'], '새 미션');
+    // 리뷰 11/30 #2 보낸 날이 남고, 지운 뒤 되돌릴 수 있다
+    expect(demo.missionSentText('김지아'), isNotNull);
+    await tap(tester, findText('미션 지우기'));
+    await tap(tester, findText('지우기').last);
+    expect(demo.missions['김지아'], isNull);
+    await tester.tap(find.widgetWithText(SnackBarAction, '되돌리기'));
+    await tester.pumpAndSettle();
+    expect(demo.missions['김지아'], '새 미션');
   });
 
   testWidgets('결정 d1102-3 회원 메모를 적어야 코드가 만들어지고, 목록에 남은 기간과 복사가 있다', (tester) async {

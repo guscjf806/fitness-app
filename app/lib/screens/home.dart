@@ -116,6 +116,8 @@ class HomeTab extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Muted('선생님이 준 이번 주 미션', bottom: AppSpace.xxs),
             WordText(demo.missions[demo.memberName] ?? '아직 미션이 없어요'),
+            if (demo.missions[demo.memberName] != null)
+              if (demo.missionSentText(demo.memberName) case final sent?) Muted(sent, top: AppSpace.xxs, bottom: 0),
           ]),
         ),
       AppCard(

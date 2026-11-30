@@ -105,6 +105,7 @@ void showMemberSheet(BuildContext context, String member) {
           demo.update(() {
             demo.removedMembers.add(member);
             demo.missions.remove(member);
+            demo.missionSentAt.remove(member);
             // 다시 이어졌을 때 옛 임시 저장이 뜨지 않게 (리뷰 11/08 #4)
             clearLogDraft(member);
           });
@@ -176,8 +177,33 @@ class _MemberManageTabState extends State<MemberManageTab> {
           // 고른 회원에게 지금 보낸 미션을 보여 준다 (리뷰 11/02 #4)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.s),
-            child: Muted(demo.missions[member] == null ? '아직 보낸 미션이 없어요' : '지금 미션: ${demo.missions[member]}', bottom: 0),
+            child: Muted(
+                demo.missions[member] == null
+                    ? '아직 보낸 미션이 없어요'
+                    : ['지금 미션: ${demo.missions[member]}', ?demo.missionSentText(member)].join(' · '),
+                bottom: 0),
           ),
+          // 지난 미션을 지울 수 있게. 잘못 눌러도 되돌릴 수 있다 (리뷰 11/30 #2)
+          if (demo.missions[member] case final old?)
+            Align(
+              alignment: Alignment.centerRight,
+              child: DangerTextButton('미션 지우기', onPressed: () async {
+                final ok = await confirmDialog(context,
+                    title: '$member 회원님 미션을 지울까요?', body: '지금 미션: $old', keepLabel: '그대로 두기', okLabel: '지우기', danger: true);
+                if (!ok || !context.mounted) return;
+                final sentAt = demo.missionSentAt[member];
+                demo.update(() {
+                  demo.missions.remove(member);
+                  demo.missionSentAt.remove(member);
+                });
+                toast(context, '$member 회원님 미션을 지웠어요', actionLabel: '되돌리기', onAction: () {
+                  demo.update(() {
+                    demo.missions[member] = old;
+                    if (sentAt != null) demo.missionSentAt[member] = sentAt;
+                  });
+                });
+              }),
+            ),
           const SizedBox(height: AppSpace.s),
           TextField(
             controller: missionController,
@@ -201,7 +227,10 @@ class _MemberManageTabState extends State<MemberManageTab> {
                   okLabel: '바꾸기');
               if (!ok || !context.mounted) return;
             }
-            demo.update(() => demo.missions[member] = text);
+            demo.update(() {
+              demo.missions[member] = text;
+              demo.missionSentAt[member] = DateTime.now();
+            });
             missionController.clear();
             toast(context, '$member 회원님께 이번 주 미션을 보냈어요');
           }),
