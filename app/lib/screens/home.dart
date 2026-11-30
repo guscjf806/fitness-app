@@ -159,6 +159,7 @@ class HomeTab extends StatelessWidget {
           // 누른 회원을 미리 골라 다른 회원의 미션을 바꾸지 않게 (리뷰 11/07 #6)
           onTap: () {
             demo.missionMember = m;
+            demo.missionScroll = true;
             demo.openTrainerTab('회원·일지');
           },
           // 화살표가 같은 줄에 서게 미션 글은 왼쪽 칸 안에서 오른쪽으로 붙인다

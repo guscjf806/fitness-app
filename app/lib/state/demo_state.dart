@@ -136,6 +136,9 @@ class DemoState extends ChangeNotifier {
   /// 회원 관리의 미션 칸에 미리 고를 회원 (리뷰 11/07 #6)
   String? missionMember;
 
+  /// 홈의 미션 줄에서 왔으면 회원·일지 탭을 열 때 미션 카드로 바로 내린다. 쓰고 비운다 (리뷰 11/30 #3)
+  bool missionScroll = false;
+
   /// 선생님이 연결을 끊은 회원 (결정 d1104-2, 목업)
   final Set<String> removedMembers = {};
   List<String> get activeMembers => [for (final m in members) if (!removedMembers.contains(m)) m];

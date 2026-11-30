@@ -392,6 +392,22 @@ void main() {
     expect(demo.missions['김지아'], '새 미션');
   });
 
+  testWidgets('리뷰 11/30 #3 홈의 미션 줄을 누르면 미션 카드가 화면에 보인다', (tester) async {
+    tester.view.physicalSize = const Size(400, 500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    demo.missions['김지아'] = '홈에서 온 미션';
+    demo.update(() => demo.tab = 0);
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pumpAndSettle();
+    await tap(tester, findText('홈에서 온 미션'));
+    final card = findTextContaining('지금 미션: 홈에서 온 미션');
+    expect(card, findsOneWidget);
+    final y = tester.getTopLeft(card).dy;
+    expect(y, inInclusiveRange(0, 500));
+    expect(demo.missionScroll, isFalse);
+  });
+
   testWidgets('결정 d1102-3 회원 메모를 적어야 코드가 만들어지고, 목록에 남은 기간과 복사가 있다', (tester) async {
     demo.inviteCodes.clear();
     String? copied;

@@ -134,6 +134,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
   }
   final missionController = TextEditingController();
   final inviteMemoController = TextEditingController();
+  final _missionCard = GlobalKey();
 
   @override
   void dispose() {
@@ -145,6 +146,14 @@ class _MemberManageTabState extends State<MemberManageTab> {
   @override
   Widget build(BuildContext context) {
     final member = this.member;
+    // 홈의 미션 줄에서 왔으면 미션 카드로 바로 내린다 (리뷰 11/30 #3)
+    if (demo.missionScroll && demo.trainerView == '회원·일지') {
+      demo.missionScroll = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final c = _missionCard.currentContext;
+        if (c != null && c.mounted) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300));
+      });
+    }
     // 일정과 회원·일지를 한 화면에 섞지 않고 위에서 골라 본다 (PT 탭 나누기, 결정 A)
     final seg = ViewTabs(
         options: const ['수업 일정', '회원·일지'],
@@ -163,6 +172,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
       for (final m in demo.activeMembers) MemberLogRow(m),
       const SizedBox(height: AppSpace.l),
       if (member != null) AppCard(
+        key: _missionCard,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // 아래 '새 회원 초대' 카드와 같은 제목 모양 (디자인 리뷰 11/08 #3)
           const FieldLabel('이번 주 미션', sub: '회원을 고르고 이번 주 목표를 적어 주세요'),
