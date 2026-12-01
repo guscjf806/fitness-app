@@ -137,6 +137,8 @@ class ProfileTab extends StatelessWidget {
       LineRow(
         left: const Text('연속 기록 · 배지'),
         right: Muted('${demo.streak}일 · 기록 지키기권 ${demo.freezesLeft}회', bottom: 0),
+        // 큰 글씨에서 이름이 한 글자씩 쪼개지지 않게 오른쪽 글을 아래로 (디자인 리뷰 12/02 #1)
+        rightBelowOnLargeText: true,
         showArrow: true,
         onTap: () => Navigator.pushNamed(context, Routes.records),
       ),
