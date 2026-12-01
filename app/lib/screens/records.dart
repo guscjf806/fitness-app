@@ -194,13 +194,16 @@ class _BadgeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (name, earned, how) = badge;
+    // 글씨 크기를 따라 동그라미와 아이콘도 커지게 (디자인 리뷰 12/02 #3)
+    final circle = scaledIcon(context, 36, max: 56);
     return LineRow(
       left: Row(children: [
         Container(
-          width: 36,
-          height: 36,
+          width: circle,
+          height: circle,
           decoration: BoxDecoration(shape: BoxShape.circle, color: earned ? AppColors.primary : AppColors.track),
-          child: Icon(earned ? Icons.check : Icons.lock_outline, size: 20, color: earned ? Colors.white : AppColors.textSub),
+          child: Icon(earned ? Icons.check : Icons.lock_outline,
+              size: scaledIcon(context, 20, max: 32), color: earned ? Colors.white : AppColors.textSub),
         ),
         const SizedBox(width: AppSpace.m),
         Expanded(

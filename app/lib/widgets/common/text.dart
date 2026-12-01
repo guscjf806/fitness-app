@@ -143,9 +143,10 @@ class BulletList extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpace.xsPlus),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Padding(
-                padding: EdgeInsets.only(top: AppSpace.xxs),
-                child: Icon(Icons.check_circle, size: 18, color: AppColors.primary),
+              // 글씨 크기를 따라 체크도 커지게 (디자인 리뷰 12/02 #3)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.xxs),
+                child: Icon(Icons.check_circle, size: scaledIcon(context, 18, max: 32), color: AppColors.primary),
               ),
               const SizedBox(width: AppSpace.s),
               Expanded(child: Text(keepWords(items[i]), semanticsLabel: items[i])),
