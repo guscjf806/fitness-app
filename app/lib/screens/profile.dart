@@ -17,22 +17,7 @@ class ProfileTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final role = demo.role;
-    if (demo.isGuest) {
-      return TabBody(children: [
-        const H1('내 정보'),
-        const Muted('로그인 없이 둘러보는 중'),
-        AppCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('로그인하면 이런 걸 쓸 수 있어요', style: AppText.bodyStrong),
-            const SizedBox(height: AppSpace.xsPlus),
-            const BulletList(['내 몸에 맞춘 AI 식단·운동 루틴 (월 5회 무료)', '식단 사진 올리고 AI 답변 받기', '연속 기록, 배지, 운동 달력', AppConfig.trainerFeatures ? '매일 알림, PT 운동일지' : '매일 알림']),
-            AppButton('로그인하기', onPressed: () => Navigator.pushNamed(context, Routes.login)),
-          ]),
-        ),
-        const _ConditionRows(),
-        const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', bottom: 0),
-      ]);
-    }
+    if (demo.isGuest) return const _GuestProfile();
     return TabBody(children: [
       const H1('내 정보'),
       Muted(role == 'trainer'
@@ -42,48 +27,48 @@ class ProfileTab extends StatelessWidget {
               : '일반 회원'),
       // 선생님 계정에는 회원용 항목을 숨기고 회원 관리·초대 코드·알림만 (결정 d1103-4)
       if (role != 'trainer') ...[
-      // PT 회원은 무료. PT가 끝나면 유예 기간이 끝나는 날을 알린다 (사용자 결정 2026-11-19)
-      if (demo.ptFree)
-        AppCard(
-          accent: true,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('PT 회원 무료 이용 중', style: AppText.bodyStrong),
-            Muted(
-              demo.ptFreeUntil == null
-                  ? 'PT를 받는 동안 AI 기능을 횟수 걱정 없이 쓸 수 있어요. 식단 올리기는 하루 ${AppConfig.ptDailyPhotoLimit}번까지예요.'
-                  : 'PT가 끝났어요. ${demo.ptFreeUntil!.month}월 ${demo.ptFreeUntil!.day}일까지는 무료로 쓸 수 있어요. 그 뒤에는 AI 기능을 한 달 ${AppConfig.freeMonthlyAiLimit}회까지 무료로 쓰고, 더 쓰려면 구독해요.',
-              bottom: 0,
-            ),
-            if (demo.ptFreeUntil != null)
-              AppButton('구독 알아보기',
-                  kind: ButtonKind.soft, top: AppSpace.s, onPressed: () => Navigator.pushNamed(context, Routes.subscribe)),
+        // PT 회원은 무료. PT가 끝나면 유예 기간이 끝나는 날을 알린다 (사용자 결정 2026-11-19)
+        if (demo.ptFree)
+          AppCard(
+            accent: true,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('PT 회원 무료 이용 중', style: AppText.bodyStrong),
+              Muted(
+                demo.ptFreeUntil == null
+                    ? 'PT를 받는 동안 AI 기능을 횟수 걱정 없이 쓸 수 있어요. 식단 올리기는 하루 ${AppConfig.ptDailyPhotoLimit}번까지예요.'
+                    : 'PT가 끝났어요. ${demo.ptFreeUntil!.month}월 ${demo.ptFreeUntil!.day}일까지는 무료로 쓸 수 있어요. 그 뒤에는 AI 기능을 한 달 ${AppConfig.freeMonthlyAiLimit}회까지 무료로 쓰고, 더 쓰려면 구독해요.',
+                bottom: 0,
+              ),
+              if (demo.ptFreeUntil != null)
+                AppButton('구독 알아보기',
+                    kind: ButtonKind.soft, top: AppSpace.s, onPressed: () => Navigator.pushNamed(context, Routes.subscribe)),
+            ]),
+          )
+        else
+          AppCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Expanded(child: Text('이번 달 AI 사용', style: AppText.bodyStrong)),
+                Muted('${demo.aiUsedShown} / ${AppConfig.freeMonthlyAiLimit}회', bottom: 0),
+              ]),
+              ProgressBar(demo.aiUsedShown / AppConfig.freeMonthlyAiLimit),
+              AppButton('더 많이 쓰기',
+                  kind: ButtonKind.soft, top: AppSpace.xs, onPressed: () => Navigator.pushNamed(context, Routes.subscribe)),
+            ]),
+          ),
+        // 묶음 제목으로 나눠 찾기 쉽게 (결정 dd1029-profile-head)
+        const H2('내 몸·조건'),
+        const _ConditionRows(),
+        // 로그인한 회원 화면에 둔다. 둘러보기는 위 로그인 카드가 같은 역할 (디자인 리뷰 11/12 #1)
+        // 조건을 고친 뒤 '나중에'를 눌렀거나 횟수를 다 썼을 때 다시 만들 곳 (리뷰 11/11 #2)
+        LineRow(
+          left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const WordText('식단·루틴 새로 만들기'),
+            Muted(demo.aiUsageText, bottom: 0),
           ]),
-        )
-      else
-      AppCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Expanded(child: Text('이번 달 AI 사용', style: AppText.bodyStrong)),
-            Muted('${demo.aiUsedShown} / ${AppConfig.freeMonthlyAiLimit}회', bottom: 0),
-          ]),
-          ProgressBar(demo.aiUsedShown / AppConfig.freeMonthlyAiLimit),
-          AppButton('더 많이 쓰기',
-              kind: ButtonKind.soft, top: AppSpace.xs, onPressed: () => Navigator.pushNamed(context, Routes.subscribe)),
-        ]),
-      ),
-      // 묶음 제목으로 나눠 찾기 쉽게 (결정 dd1029-profile-head)
-      const H2('내 몸·조건'),
-      const _ConditionRows(),
-      // 로그인한 회원 화면에 둔다. 둘러보기는 위 로그인 카드가 같은 역할 (디자인 리뷰 11/12 #1)
-      // 조건을 고친 뒤 '나중에'를 눌렀거나 횟수를 다 썼을 때 다시 만들 곳 (리뷰 11/11 #2)
-      LineRow(
-        left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const WordText('식단·루틴 새로 만들기'),
-          Muted(demo.aiUsageText, bottom: 0),
-        ]),
-        showArrow: true,
-        onTap: () => openPlanMaker(context),
-      ),
+          showArrow: true,
+          onTap: () => openPlanMaker(context),
+        ),
       ],
       const H2('알림'),
       SwitchRow(
@@ -132,16 +117,16 @@ class ProfileTab extends StatelessWidget {
       if (role != 'trainer' && demo.restMode && demo.pushOn)
         const Muted('쉬기 모드 중이라 알림이 잠시 멈췄어요', top: AppSpace.s, bottom: 0),
       if (role != 'trainer') ...[
-      const H2('기록'),
-      const RestModeSwitch(),
-      LineRow(
-        left: const Text('연속 기록 · 배지'),
-        right: Muted('${demo.streak}일 · 기록 지키기권 ${demo.freezesLeft}회', bottom: 0),
-        // 큰 글씨에서 이름이 한 글자씩 쪼개지지 않게 오른쪽 글을 아래로 (디자인 리뷰 12/02 #1)
-        rightBelowOnLargeText: true,
-        showArrow: true,
-        onTap: () => Navigator.pushNamed(context, Routes.records),
-      ),
+        const H2('기록'),
+        const RestModeSwitch(),
+        LineRow(
+          left: const Text('연속 기록 · 배지'),
+          right: Muted('${demo.streak}일 · 기록 지키기권 ${demo.freezesLeft}회', bottom: 0),
+          // 큰 글씨에서 이름이 한 글자씩 쪼개지지 않게 오른쪽 글을 아래로 (디자인 리뷰 12/02 #1)
+          rightBelowOnLargeText: true,
+          showArrow: true,
+          onTap: () => Navigator.pushNamed(context, Routes.records),
+        ),
       ],
       const H2('계정'),
       // 1차는 트레이너 기능을 숨긴다 (리뷰 12/01 #1)
@@ -175,6 +160,41 @@ class ProfileTab extends StatelessWidget {
         LineRow(left: const Text('구독'), showArrow: true, onTap: () => Navigator.pushNamed(context, Routes.subscribe)),
       // 위험한 줄은 실수로 누르지 않게 떼어서 맨 아래에 (디자인 리뷰 10/29 #6)
       const SizedBox(height: AppSpace.m),
+      const _AccountDangerRows(),
+    ]);
+  }
+}
+
+/// 둘러보기(로그인 전) 내 정보: 로그인하면 쓸 수 있는 것과 조건 수정 (디자인 리뷰 12/02 #4)
+class _GuestProfile extends StatelessWidget {
+  const _GuestProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    return TabBody(children: [
+      const H1('내 정보'),
+      const Muted('로그인 없이 둘러보는 중'),
+      AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('로그인하면 이런 걸 쓸 수 있어요', style: AppText.bodyStrong),
+          const SizedBox(height: AppSpace.xsPlus),
+          const BulletList(['내 몸에 맞춘 AI 식단·운동 루틴 (월 5회 무료)', '식단 사진 올리고 AI 답변 받기', '연속 기록, 배지, 운동 달력', AppConfig.trainerFeatures ? '매일 알림, PT 운동일지' : '매일 알림']),
+          AppButton('로그인하기', onPressed: () => Navigator.pushNamed(context, Routes.login)),
+        ]),
+      ),
+      const _ConditionRows(),
+      const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', bottom: 0),
+    ]);
+  }
+}
+
+/// 로그아웃·계정 삭제. 둘 다 한 번 묻고 실행한다 (디자인 리뷰 12/02 #4)
+class _AccountDangerRows extends StatelessWidget {
+  const _AccountDangerRows();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
       // 잘못 눌러 다시 로그인하는 일이 없게 한 번 묻는다 (리뷰 11/03 #2)
       LineRow(
         left: const Text('로그아웃'),
