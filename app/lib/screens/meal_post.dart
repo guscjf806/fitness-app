@@ -105,7 +105,11 @@ class _MealPostScreenState extends State<MealPostScreen> {
         const SizedBox.shrink()
       else if (demo.quotaExhausted)
         // 빨강은 통증 같은 위험 안내에만. 횟수 한도는 주황 (디자인 리뷰 11/22 #2)
-        const WarningBox('이번 달 무료 횟수를 다 썼어요', top: 0, caution: true)
+        // 언제 다시 생기는지도 함께. 횟수 소진 시트와 같은 말 (리뷰 12/01 #2)
+        WarningBox('이번 달 무료 횟수를 다 썼어요',
+            detail: '${AppConfig.nextQuotaReset(DateTime.now()).month}월 1일에 다시 ${AppConfig.freeMonthlyAiLimit}회가 생겨요',
+            top: 0,
+            caution: true)
       else
         Muted(demo.ptFree
             ? '올리면 AI가 확인해서 답변해요 · PT 회원은 무료예요 (오늘 ${demo.photosToday} / ${AppConfig.ptDailyPhotoLimit}번)'

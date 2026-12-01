@@ -135,6 +135,8 @@ void main() {
     demo.aiUsed = 5;
     await openPost(tester);
     expect(findText('이번 달 무료 횟수를 다 썼어요'), findsOneWidget);
+    // 리뷰 12/01 #2 언제 다시 생기는지도 보인다
+    expect(findTextContaining('1일에 다시 5회가 생겨요'), findsOneWidget);
   });
   testWidgets('결정 d1101-2 사진이나 글 하나만 있어도 올리고, 글만이면 사진 안내', (tester) async {
     await openPost(tester);
