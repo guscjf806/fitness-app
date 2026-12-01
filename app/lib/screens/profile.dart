@@ -25,7 +25,7 @@ class ProfileTab extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('로그인하면 이런 걸 쓸 수 있어요', style: AppText.bodyStrong),
             const SizedBox(height: AppSpace.xsPlus),
-            const BulletList(['내 몸에 맞춘 AI 식단·운동 루틴 (월 5회 무료)', '식단 사진 올리고 AI 답변 받기', '연속 기록, 배지, 운동 달력', '매일 알림, PT 운동일지']),
+            const BulletList(['내 몸에 맞춘 AI 식단·운동 루틴 (월 5회 무료)', '식단 사진 올리고 AI 답변 받기', '연속 기록, 배지, 운동 달력', AppConfig.trainerFeatures ? '매일 알림, PT 운동일지' : '매일 알림']),
             AppButton('로그인하기', onPressed: () => Navigator.pushNamed(context, Routes.login)),
           ]),
         ),
@@ -142,7 +142,8 @@ class ProfileTab extends StatelessWidget {
       ),
       ],
       const H2('계정'),
-      if (role == 'user')
+      // 1차는 트레이너 기능을 숨긴다 (리뷰 12/01 #1)
+      if (role == 'user' && AppConfig.trainerFeatures)
         LineRow(left: const Text('PT 코드 입력'), showArrow: true, onTap: () => Navigator.pushNamed(context, Routes.ptCode)),
       // 회원도 끊을 수 있고 선생님께 알린다 (결정 d1104-2). 받은 일지는 남는다 (결정 d1104-1)
       if (role == 'member')

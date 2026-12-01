@@ -171,6 +171,17 @@ void main() {
     expect(findTextContaining('선생님이 내 식단 기록'), findsOneWidget);
   });
 
+  testWidgets('리뷰 12/01 #1 트레이너 기능이 꺼져 있으면 일반 회원 내 정보에 PT 코드 입력이 없다', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3000);
+    addTearDown(tester.view.reset);
+    demo.switchRole('user');
+    demo.update(() => demo.tab = 4);
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pumpAndSettle();
+    expect(AppConfig.trainerFeatures, isFalse);
+    expect(findText('PT 코드 입력'), findsNothing);
+  });
+
   group('화면', () {
     Future<void> open(WidgetTester tester, String role, String route) async {
       tester.view.physicalSize = const Size(1200, 2400);

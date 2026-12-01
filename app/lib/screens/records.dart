@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../config.dart';
 import '../data/mock_data.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
@@ -33,7 +34,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final badges = [
       ('첫 식단', demo.mealPosts.isNotEmpty, '식단을 처음 올리면 받아요'),
       ('7일 연속', demo.streak >= 7, '연속 7일을 기록하면 받아요'),
-      ('첫 PT 일지 확인', demo.firstLogSeen, 'PT 일지를 처음 열어 보면 받아요'),
+      // 1차 일반 회원은 받을 수 없는 배지라 숨긴다. 데모의 PT 회원 화면에는 그대로 (리뷰 12/01 #1)
+      if (AppConfig.trainerFeatures || demo.role == 'member') ('첫 PT 일지 확인', demo.firstLogSeen, 'PT 일지를 처음 열어 보면 받아요'),
       ('한 달 운동 20회', monthCount >= 20, '이번 달 $monthCount / 20회'),
     ];
     return [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../config.dart';
 import '../../routes.dart';
 import '../../state/demo_state.dart';
 import '../../theme/app_theme.dart';
@@ -19,7 +20,8 @@ class StartScreen extends StatelessWidget {
       const Muted('몸 정보로 하루에 쓰는 칼로리를 계산하고, 일주일 또는 한 달치 식단과 운동 루틴을 만들어요.'),
       const SizedBox(height: AppSpace.m),
       // 내 정보·구독 화면과 같은 체크 아이콘 목록으로 (디자인 리뷰 11/03 #5)
-      const AppCard(child: BulletList(['식단과 운동 루틴을 한 번에 생성', '올린 식단에 AI가 답변', 'PT 회원님은 운동일지까지'])),
+      const AppCard(
+          child: BulletList(['식단과 운동 루틴을 한 번에 생성', '올린 식단에 AI가 답변', if (AppConfig.trainerFeatures) 'PT 회원님은 운동일지까지'])),
       AppButton('내 칼로리 계산하기',
           onPressed: () => Navigator.pushNamed(context, Routes.body)),
       AppButton('로그인',
