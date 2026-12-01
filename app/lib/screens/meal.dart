@@ -51,6 +51,8 @@ class _MealTabState extends State<MealTab> {
         left: const Text('합계', style: AppText.bodyStrong),
         // 목표와 비교할 수 있게 (리뷰 11/01 #7)
         right: Text('${formatNumber(total)} / 목표 ${formatNumber(demo.tdee.target)} kcal', style: AppText.bodyStrong),
+        // 큰 글씨에서 '합계'가 쪼개지지 않게 숫자를 아래로 (디자인 리뷰 12/02 #2)
+        rightBelowOnLargeText: true,
       ),
       const H2('내가 올린 식단'),
       if (demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요. 아래 버튼으로 첫 끼니를 올려 보세요.'),

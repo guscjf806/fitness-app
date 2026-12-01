@@ -34,6 +34,20 @@ void main() {
 
   Finder page() => find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
 
+  // 디자인 리뷰 12/02 #1·#2: 글씨 2배에서 줄 이름이 한 글자씩 쪼개지지 않는다 (한 줄이면 폭이 높이보다 크다)
+  for (final (tab, label) in [(4, '연속 기록 · 배지'), (1, '합계')]) {
+    testWidgets('디자인 리뷰 12/02 글씨 2배에서 \'$label\'이 한 줄로 보인다', (tester) async {
+      demo.switchRole('user');
+      demo.update(() => demo.tab = tab);
+      await open(tester, 2.0, Routes.main);
+      await tester.scrollUntilVisible(findText(label), 200, scrollable: page());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final size = tester.getSize(findText(label));
+      expect(size.width, greaterThan(size.height), reason: '$label이 한 줄');
+    });
+  }
+
   for (final scale in [1.0, 2.0]) {
     testWidgets('#1 글씨 $scale배에서 세트 추가·삭제 버튼 높이가 같다', (tester) async {
       demo.session = WorkoutSession([SessionExercise('벤치프레스', '8~12개', 3)], atHome: false);
