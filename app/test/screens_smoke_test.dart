@@ -222,6 +222,18 @@ void main() {
     expect(demo.addedExercises, contains('버피'));
   });
 
+  testWidgets('리뷰 12/02 #3 처음 만들 때는 무료 횟수를 쓰지 않는다고 알린다', (tester) async {
+    await start(tester);
+    demo.switchRole('user');
+    demo.update(() {
+      demo.planMade = false;
+      demo.planOutdated = false;
+    });
+    demoNavigatorKey.currentState!.pushNamed(Routes.generate);
+    await tester.pumpAndSettle();
+    expect(findText('처음 만드는 건 무료 횟수를 쓰지 않아요.'), findsOneWidget);
+  });
+
   testWidgets('7번: 실패하면 다시 시도, 횟수를 다 쓰면 구독·기다리기 안내', (tester) async {
     await start(tester);
     demo.switchRole('user');

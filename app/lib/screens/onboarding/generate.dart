@@ -93,7 +93,10 @@ class _GenerateScreenState extends State<GenerateScreen> {
       else if (demo.ptFree)
         const Muted('PT 회원은 무료라 횟수를 쓰지 않아요.', top: AppSpace.s)
       else if (demo.planMade)
-        Muted('무료 횟수 1회를 써요. 이번 달 ${demo.aiUsedShown} / ${AppConfig.freeMonthlyAiLimit}회 썼어요.', top: AppSpace.s),
+        Muted('무료 횟수 1회를 써요. 이번 달 ${demo.aiUsedShown} / ${AppConfig.freeMonthlyAiLimit}회 썼어요.', top: AppSpace.s)
+      // 처음 만드는 건 세지 않는다는 걸 알려 망설이지 않게 (리뷰 12/02 #3)
+      else
+        const Muted('처음 만드는 건 무료 횟수를 쓰지 않아요.', top: AppSpace.s),
       AppButton('식단·운동 루틴 생성하기', onPressed: _generate),
     ]);
   }
