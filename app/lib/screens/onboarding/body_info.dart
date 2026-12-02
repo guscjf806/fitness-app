@@ -65,6 +65,11 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
         onChanged: (v) => demo.update(() => demo.muscle = v),
         onUnknown: () => demo.update(() => demo.muscleUnknown = !demo.muscleUnknown),
       ),
+      // 설명 → 단위 → 칸을 한 질문으로 묶는다 (디자인 리뷰 12/02-2 #3)
+      const FieldLabel('체지방', sub: '인바디 결과지에 적힌 단위대로 골라 주세요. 알면 더 정확한 공식으로 계산해요.'),
+      // 인바디 결과지에 따라 kg이나 %로 적는다 (결정 d1029-bodyfat-unit)
+      if (!demo.bodyFatUnknown)
+        Seg(options: const ['kg', '%'], value: demo.bodyFatUnit, onChanged: (v) => demo.update(() => demo.bodyFatUnit = v)),
       _OptionalField(
         label: demo.bodyFatUnit == '%' ? '체지방률 (%, 선택)' : '체지방량 (kg, 선택)',
         value: demo.bodyFat,
@@ -73,10 +78,6 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
         onChanged: (v) => demo.update(() => demo.bodyFat = v),
         onUnknown: () => demo.update(() => demo.bodyFatUnknown = !demo.bodyFatUnknown),
       ),
-      // 인바디 결과지에 따라 kg이나 %로 적는다 (결정 d1029-bodyfat-unit)
-      if (!demo.bodyFatUnknown)
-        Seg(options: const ['kg', '%'], value: demo.bodyFatUnit, onChanged: (v) => demo.update(() => demo.bodyFatUnit = v)),
-      const Muted("체지방을 알면 더 정확한 공식으로 계산해요. 모르면 '잘 모르겠음'을 눌러 주세요."),
       const FieldLabel('목표'),
       Seg(options: const ['감량', '유지', '증량'], value: demo.goal, onChanged: (v) => demo.update(() => demo.goal = v)),
       if (teen && demo.goal == '감량')
