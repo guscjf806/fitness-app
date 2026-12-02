@@ -22,22 +22,16 @@ class ResultScreen extends StatelessWidget {
           BigNumber('${formatNumber(r.tdee)} kcal'),
           if (hasMuscle) const Muted('근육량은 AI가 식단·운동 루틴을 짤 때 참고해요', bottom: 0),
           // 영어 공식 이름은 궁금한 사람만 펼쳐 보게 접어 둔다 (리뷰 10/29 #4)
-          Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              title: Text('어떻게 계산했나요?', style: AppText.body.copyWith(color: AppColors.primaryDark)),
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: EdgeInsets.zero,
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Muted(
-                  '가만히 있어도 쓰는 칼로리(기초대사량) ${formatNumber(r.bmr)} kcal에 '
-                  '지금 운동 강도(${demo.currentIntensity})를 곱했어요.\n'
-                  '${r.usedKatchMcArdle ? '체지방량을 반영한 Katch-McArdle 공식' : '키·나이·몸무게로 계산하는 Mifflin-St Jeor 공식'}을 썼어요.',
-                  bottom: 0,
-                ),
-              ],
-            ),
+          FoldTile(
+            title: const Text('어떻게 계산했나요?', style: AppText.bodyAccent),
+            children: [
+              Muted(
+                '가만히 있어도 쓰는 칼로리(기초대사량) ${formatNumber(r.bmr)} kcal에 '
+                '지금 운동 강도(${demo.currentIntensity})를 곱했어요.\n'
+                '${r.usedKatchMcArdle ? '체지방량을 반영한 Katch-McArdle 공식' : '키·나이·몸무게로 계산하는 Mifflin-St Jeor 공식'}을 썼어요.',
+                bottom: 0,
+              ),
+            ],
           ),
         ]),
       ),

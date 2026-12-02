@@ -100,7 +100,13 @@ class AppText {
   /// 보조 설명용 회색 작은 글 (디자인 리뷰 11/21 #3)
   static const smallSub = TextStyle(fontFamily: fontFamily, fontSize: 12, color: AppColors.textSub);
   static const captionSub = TextStyle(fontFamily: fontFamily, fontSize: 13, color: AppColors.textSub);
+
+  /// 누를 수 있는 작은 글 (식단 사진 자리 등) (디자인 리뷰 12/02-2 #5)
+  static const captionLink = TextStyle(fontFamily: fontFamily, fontSize: 13, color: AppColors.primaryDark);
   static const body = TextStyle(fontFamily: fontFamily, fontSize: 14);
+
+  /// 누르면 펼쳐지는 본문 글 ('어떻게 계산했나요?') (디자인 리뷰 12/02-2 #5)
+  static const bodyAccent = TextStyle(fontFamily: fontFamily, fontSize: 14, color: AppColors.primaryDark);
   static const bodyStrong = TextStyle(fontFamily: fontFamily, fontSize: 14, fontWeight: FontWeight.w700);
 
   /// 남은 횟수·'고치기'처럼 청록으로 강조하는 굵은 본문 (디자인 리뷰 11/21 #2)

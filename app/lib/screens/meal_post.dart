@@ -155,7 +155,7 @@ class MealPhotoBox extends StatelessWidget {
                         : Icons.image_outlined,
                 color: tappable ? AppColors.primaryDark : AppColors.textSub),
             const SizedBox(height: AppSpace.xs),
-            Text(label, style: tappable ? AppText.caption.copyWith(color: AppColors.primaryDark) : AppText.captionSub),
+            Text(label, style: tappable ? AppText.captionLink : AppText.captionSub),
           ]),
           ),
         ),

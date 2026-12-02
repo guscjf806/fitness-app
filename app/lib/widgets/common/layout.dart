@@ -102,6 +102,27 @@ class AppCard extends StatelessWidget {
   }
 }
 
+/// 카드 안에서 한 줄로 접어 두고 누르면 펼치는 칸. 구분선·안쪽 여백 없이 (디자인 리뷰 12/02-2 #5)
+class FoldTile extends StatelessWidget {
+  const FoldTile({super.key, required this.title, this.subtitle, required this.children});
+  final Widget title;
+  final Widget? subtitle;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          title: title,
+          subtitle: subtitle,
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: EdgeInsets.zero,
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: children,
+        ),
+      );
+}
+
 enum HighlightTone { primary, caution }
 
 /// 홈 맨 위에 띄우는 눈에 띄는 카드 (다음 수업, 답을 기다리는 신청). 일반 카드와 구분되게 테두리 2 (디자인 리뷰 11/20 #2)
