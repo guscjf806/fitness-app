@@ -51,10 +51,15 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// 카카오·구글은 실제 로그인, 테스트와 Apple은 목업 로그인
+  /// 카카오·구글은 실제 로그인, 목업 모드는 모두 목업 로그인
   Future<void> _socialLogin(BuildContext context, OAuthProvider? provider) async {
-    if (provider == null || !AuthService.enabled) {
+    if (!AuthService.enabled) {
       _login(context);
+      return;
+    }
+    // 실제 로그인 모드에서 Apple을 누르면 서버 계정 없이 들어가지 않게 안내만 (리뷰 12/02 #1, 결정 d1202-1에서 아이폰 시기 정함)
+    if (provider == null) {
+      toast(context, 'Apple 로그인은 준비 중이에요. 카카오나 구글로 시작해 주세요');
       return;
     }
     setState(() => connecting = provider);
@@ -108,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
       social('구글로 시작하기', Colors.white, AppColors.googleText, outlined: true, logo: 'assets/logos/google.png', provider: OAuthProvider.google),
       // Apple 로고는 공식 자료를 받으려면 라이선스 동의가 필요해 아직 비워 둔다 (assets/logos/README.md)
       social('Apple로 시작하기', Colors.black, Colors.white),
-      Disclaimer(text: AuthService.enabled ? '카카오·구글은 실제 로그인이에요. Apple은 준비 중이라 누르면 일반 회원 데모로 들어가요.' : '목업이라 실제 로그인은 하지 않아요. 누르면 일반 회원으로 들어가요.'),
+      Disclaimer(text: AuthService.enabled ? '카카오·구글로 로그인할 수 있어요. Apple 로그인은 준비 중이에요.' : '목업이라 실제 로그인은 하지 않아요. 누르면 일반 회원으로 들어가요.'),
     ]),
     );
   }
