@@ -100,21 +100,24 @@ class _OptionalField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final field = NumField(
+        key: ValueKey('$label$unknown'),
+        label: label,
+        value: unknown ? '' : value,
+        enabled: !unknown,
+        error: unknown ? null : error,
+        onChanged: onChanged);
+    final chip = SelectChip('잘 모르겠음', selected: unknown, onSelected: (_) => onUnknown());
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.m),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: NumField(
-              key: ValueKey('$label$unknown'),
-              label: label,
-              value: unknown ? '' : value,
-              enabled: !unknown,
-              error: unknown ? null : error,
-              onChanged: onChanged),
-        ),
-        const SizedBox(width: AppSpace.s),
-        SelectChip('잘 모르겠음', selected: unknown, onSelected: (_) => onUnknown()),
-      ]),
+      // 아주 큰 글씨에서는 칸 이름이 잘리지 않게 칩을 아래 줄로 (디자인 리뷰 12/02-2 #1)
+      child: isLargeText(context)
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [field, const SizedBox(height: AppSpace.xs), chip])
+          : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: field),
+              const SizedBox(width: AppSpace.s),
+              chip,
+            ]),
     );
   }
 }

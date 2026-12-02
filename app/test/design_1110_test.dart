@@ -34,6 +34,18 @@ void main() {
 
   Finder page() => find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
 
+  testWidgets('디자인 리뷰 12/02-2 #1 글씨 2배에서 근육량 칸이 한 줄을 다 쓰고 잘 모르겠음은 아래 줄', (tester) async {
+    await open(tester, 2.0, Routes.body);
+    final field = find.widgetWithText(TextFormField, '근육량 (kg, 선택)');
+    await tester.scrollUntilVisible(field, 200, scrollable: page());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final chip = tester.getRect(findText('잘 모르겠음').first);
+    final box = tester.getRect(field);
+    expect(chip.top, greaterThanOrEqualTo(box.bottom - 1), reason: '칩이 칸 아래');
+    expect(box.width, greaterThan(300), reason: '칸이 한 줄을 다 씀');
+  });
+
   // 디자인 리뷰 12/02 #1·#2: 글씨 2배에서 줄 이름이 한 글자씩 쪼개지지 않는다 (한 줄이면 폭이 높이보다 크다)
   for (final (tab, label) in [(4, '연속 기록 · 배지'), (1, '합계')]) {
     testWidgets('디자인 리뷰 12/02 글씨 2배에서 \'$label\'이 한 줄로 보인다', (tester) async {
