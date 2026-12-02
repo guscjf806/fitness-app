@@ -37,8 +37,8 @@ class AppColors {
   /// 진행 막대·빈 점 배경
   static const track = Color(0xFFDBE6E3);
 
-  /// 빈 체크 동그라미 테두리
-  static const lineStrong = Color(0xFFCFD8D5);
+  /// 누르는 부품(빈 체크 동그라미 등)의 테두리. 흰 바탕과 대비 3:1 이상(약 3.4:1) (디자인 리뷰 12/02-2 #2)
+  static const controlBorder = Color(0xFF7F8F8C);
 
   /// 흰 소셜 로그인 버튼 테두리와 글씨
   static const socialBorder = Color(0xFFD5DCDA);

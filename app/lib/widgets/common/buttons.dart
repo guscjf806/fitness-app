@@ -263,16 +263,17 @@ class CheckCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 글씨 크기를 따라 커지고, 안 고른 테두리도 잘 보이게 (디자인 리뷰 12/02-2 #2)
+    final size = scaledIcon(context, 22, max: 36);
     return Container(
-      width: 22,
-      height: 22,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: on ? AppColors.primary : null,
-        border: Border.all(
-            color: on ? AppColors.primary : AppColors.lineStrong, width: 2),
+        border: Border.all(color: on ? AppColors.primary : AppColors.controlBorder, width: 2),
       ),
-      child: on ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+      child: on ? Icon(Icons.check, size: scaledIcon(context, 14, max: 24), color: Colors.white) : null,
     );
   }
 }
