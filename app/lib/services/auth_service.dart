@@ -152,15 +152,16 @@ class AuthService {
     toast(nav.context, '로그인이 끊겼어요. 다시 로그인해 주세요');
   }
 
-  /// 방금 만든 계정인지. 가입 시각과 마지막 로그인 시각이 5분 안이면 새 계정으로 본다.
-  /// 이미 쓰던 계정은 동의를 거절해도 지우지 않는다 (리뷰 11/11 #1)
+  /// 동의를 한 번도 마치지 않은 새 계정인지. 이미 쓰던 계정은 동의를 거절해도 지우지 않는다 (리뷰 11/11 #1).
+  /// 동의 중에 앱이 꺼졌다 5분 뒤 다시 열어도 새 계정으로 보게, 시각 차이 대신 '이 폰에서 동의를 마쳤는지'로 본다 (리뷰 12/02 #2).
+  /// 다만 다른 폰에서 쓰던 계정을 지우지 않게 가입한 지 하루가 넘은 계정은 쓰던 계정으로 둔다.
+  /// 서버에 동의 기록 표가 생기면 그 기록으로 바꾼다
   static bool get isNewAccount {
     final u = _user;
-    if (u == null || u.lastSignInAt == null) return false;
+    if (u == null || demo.consentedAccounts.contains(u.id)) return false;
     final created = DateTime.tryParse(u.createdAt);
-    final last = DateTime.tryParse(u.lastSignInAt!);
-    if (created == null || last == null) return false;
-    return last.difference(created).inMinutes.abs() < 5;
+    if (created == null) return false;
+    return DateTime.now().toUtc().difference(created.toUtc()) < const Duration(days: 1);
   }
 
   /// 동의를 거절하면 서버에 방금 만든 계정을 지우고 로그아웃한다 (결정 d1105-2).
