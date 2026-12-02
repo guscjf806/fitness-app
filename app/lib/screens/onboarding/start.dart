@@ -37,11 +37,11 @@ class StartScreen extends StatelessWidget {
             });
             Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false);
           },
-          style: TextButton.styleFrom(foregroundColor: AppColors.textSub),
+          // 아래 회색 설명과 구분되게 테마의 글자 버튼 색(진한 청록)으로 (디자인 리뷰 12/02-2 #4)
           child: const Text('로그인 없이 둘러보기'), // 50대 이상에게 낯선 '게스트' 대신 (리뷰 10/29 #7)
         ),
       ),
-      const Muted('로그인 없이 예시 식단·운동 루틴과 칼로리 계산을 써 볼 수 있어요.', align: TextAlign.center),
+      const Muted('예시 식단·운동 루틴과 칼로리 계산을 써 볼 수 있어요.', align: TextAlign.center),
     ]);
   }
 }
