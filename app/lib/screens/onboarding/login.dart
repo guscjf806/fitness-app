@@ -89,7 +89,8 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
             ),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               if (logo != null && (provider == null || connecting != provider)) ...[
-                Image.asset(logo, width: 20, height: 20, excludeFromSemantics: true),
+                // 글씨 크기를 따라 로고도 커지게 (디자인 리뷰 12/02-2 #6)
+                Image.asset(logo, width: scaledIcon(context, 20, max: 32), height: scaledIcon(context, 20, max: 32), excludeFromSemantics: true),
                 const SizedBox(width: AppSpace.s),
               ],
               Text(provider != null && connecting == provider ? '연결하는 중…' : label),
