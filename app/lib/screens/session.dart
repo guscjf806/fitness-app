@@ -245,7 +245,14 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           Flexible(child: Text(elapsed, softWrap: false)),
         ]),
         // 같은 창을 여는 버튼이 두 개라 헷갈려서 하나로 (디자인 리뷰 10/30 #7)
-        actions: [TextButton(onPressed: _showList, child: const Text('목록·순서'))],
+        // 왼쪽 타이머와 위계를 맞춰 본문 굵은 글씨 크기로. 색은 글자 버튼 색 그대로 (디자인 리뷰 12/03 #3)
+        actions: [
+          TextButton(
+            onPressed: _showList,
+            style: TextButton.styleFrom(textStyle: AppText.bodyStrong),
+            child: const Text('목록·순서'),
+          ),
+        ],
       ),
       body: TabBody(top: AppSpace.xs, children: [
         // 끝까지 하고 나서야 저장 안 된다는 걸 알지 않게 처음부터 알린다 (리뷰 10/28 #6)
