@@ -286,7 +286,8 @@ class _AccountDangerRows extends StatelessWidget {
         onTap: () async {
           final ok = await confirmDialog(context,
               title: '계정을 지울까요?',
-              body: '로그인 계정(카카오·구글 고유번호, 닉네임, 이메일)과 이 폰에 저장된 정보가 지워지고, 되돌릴 수 없어요.',
+              // 서버 함수(delete-account)가 실제로 지우는 것만 적는다. 몸 정보·기록은 아직 이 폰에만 있다 (리뷰 12/03 #3)
+              body: '로그인 계정(카카오·구글·애플 고유번호, 닉네임, 이메일)이 지워져요. 몸 정보, 식단·운동 기록은 지금 이 폰에만 저장돼 있어서 함께 지워져요. 되돌릴 수 없어요.',
               keepLabel: '그만두기',
               okLabel: '지우기',
               danger: true);

@@ -91,4 +91,13 @@ void main() {
     demo.logout();
     expect(demo.consentedAt, isNull);
   });
+
+  testWidgets('#3 계정 삭제 창에 애플과 함께 지워지는 것을 적는다', (tester) async {
+    await openProfile(tester, 'user');
+    await tester.scrollUntilVisible(findText('계정 삭제'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(findText('계정 삭제'));
+    await tester.pumpAndSettle();
+    expect(findTextContaining('카카오·구글·애플 고유번호'), findsOneWidget);
+    expect(findTextContaining('식단·운동 기록'), findsOneWidget);
+  });
 }
