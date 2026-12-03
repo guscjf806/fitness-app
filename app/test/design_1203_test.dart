@@ -1,5 +1,7 @@
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
+import 'package:fitness_app/screens/meal_post.dart';
+import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/state/workout_session.dart';
 import 'package:fitness_app/widgets/common.dart';
@@ -57,5 +59,21 @@ void main() {
     expect(desc.left, greaterThan(name.right), reason: '설명은 이름 오른쪽에서 시작');
     expect(desc.height, greaterThan(name.height), reason: '360px·2배에서는 두 줄');
     expect(find.bySemanticsLabel('상: 주 6회 이상 또는 고강도'), findsOneWidget);
+  });
+
+  testWidgets('#3 목록·순서 버튼은 본문 굵은 글씨 크기', (tester) async {
+    demo.session = WorkoutSession([SessionExercise('벤치프레스', '8~12개', 3)], atHome: false);
+    addTearDown(() => demo.session = null);
+    await open(tester, 1.0, Routes.session);
+    final style = DefaultTextStyle.of(tester.element(findText('목록·순서'))).style;
+    expect(style.fontSize, AppText.bodyStrong.fontSize);
+    expect(style.fontWeight, AppText.bodyStrong.fontWeight);
+  });
+
+  testWidgets('#4 글씨 2배에서 식단 사진 상자 아이콘도 커진다', (tester) async {
+    await open(tester, 2.0, Routes.mealPost);
+    expect(tester.takeException(), isNull);
+    final icon = tester.widget<Icon>(find.descendant(of: find.byType(MealPhotoBox), matching: find.byType(Icon)));
+    expect(icon.size, 40);
   });
 }

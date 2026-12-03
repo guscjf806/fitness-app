@@ -153,6 +153,8 @@ class MealPhotoBox extends StatelessWidget {
                     : tappable
                         ? Icons.photo_camera_outlined
                         : Icons.image_outlined,
+                // 큰 글씨에서 아래 글보다 작아 보이지 않게 (디자인 리뷰 12/03 #4)
+                size: scaledIcon(context, 24, max: 40),
                 color: tappable ? AppColors.primaryDark : AppColors.textSub),
             const SizedBox(height: AppSpace.xs),
             Text(label, style: tappable ? AppText.captionLink : AppText.captionSub),
