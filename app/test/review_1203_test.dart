@@ -1,0 +1,68 @@
+import 'package:fitness_app/config.dart';
+import 'package:fitness_app/main.dart';
+import 'package:fitness_app/state/demo_state.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'finders.dart';
+
+/// 리뷰 12/03 (내 정보 화면)
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  Future<void> openProfile(WidgetTester tester, String role) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    addTearDown(tester.view.reset);
+    demo.switchRole(role);
+    demo.update(() => demo.tab = 4);
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pumpAndSettle();
+    if (role == 'guest') {
+      await tester.tap(findText('로그인 없이 둘러보기'));
+      await tester.pumpAndSettle();
+      demo.update(() => demo.tab = 4);
+      await tester.pumpAndSettle();
+    }
+    // 탭 목록은 보이는 곳만 그려서, 아래 묶음까지 내려 둔다
+    await tester.scrollUntilVisible(findText('도움·약관'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+  }
+
+  for (final role in ['user', 'guest']) {
+    testWidgets('#1 $role 내 정보에 문의하기·약관·처리방침·앱 버전이 있다', (tester) async {
+      await openProfile(tester, role);
+      expect(findText('도움·약관'), findsOneWidget);
+      expect(findText('이용약관'), findsOneWidget);
+      expect(findText('개인정보처리방침'), findsOneWidget);
+      expect(findText(AppConfig.appVersion), findsOneWidget);
+    });
+  }
+
+  testWidgets('#1 문의하기에서 이메일 주소를 보여 주고 복사한다', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    await openProfile(tester, 'user');
+    await tester.ensureVisible(findText('문의하기'));
+    await tester.tap(findText('문의하기'));
+    await tester.pumpAndSettle();
+    expect(findText(AppConfig.supportEmail), findsOneWidget);
+    expect(findText('카카오톡으로 문의하기'), findsOneWidget);
+    await tester.tap(findText('복사'));
+    await tester.pumpAndSettle();
+    expect(copied, AppConfig.supportEmail);
+    expect(findText('이메일 주소를 복사했어요'), findsOneWidget);
+  });
+
+  testWidgets('#1 개인정보처리방침을 누르면 원문 자리 시트가 열린다', (tester) async {
+    await openProfile(tester, 'user');
+    await tester.ensureVisible(findText('개인정보처리방침'));
+    await tester.tap(findText('개인정보처리방침'));
+    await tester.pumpAndSettle();
+    expect(findTextContaining('전문가 검토를 마친'), findsOneWidget);
+  });
+}

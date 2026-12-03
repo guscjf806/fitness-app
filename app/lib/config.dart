@@ -46,6 +46,9 @@ class AppConfig {
   /// 앱 전용 문의 이메일 (2026-11-24 사용자가 만듦). 처리방침·스토어 등록·약관 화면에 쓴다
   static const supportEmail = 'movenote_@naver.com';
 
+  /// 내 정보에 보이는 앱 버전. pubspec.yaml의 version과 같이 바꾼다
+  static const appVersion = '1.0.0';
+
   /// 한 번에 고를 수 있는 운동 수
   static const maxExercisePick = 10;
 

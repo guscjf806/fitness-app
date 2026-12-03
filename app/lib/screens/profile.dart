@@ -8,6 +8,7 @@ import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'logbook.dart';
+import 'onboarding/consent.dart' show showLegalDraft;
 import 'onboarding/result.dart';
 
 /// S15 내 정보
@@ -128,6 +129,7 @@ class ProfileTab extends StatelessWidget {
           onTap: () => Navigator.pushNamed(context, Routes.records),
         ),
       ],
+      const _HelpRows(),
       const H2('계정'),
       // 1차는 트레이너 기능을 숨긴다 (리뷰 12/01 #1)
       if (role == 'user' && AppConfig.trainerFeatures)
@@ -184,7 +186,55 @@ class _GuestProfile extends StatelessWidget {
       ),
       const _ConditionRows(),
       const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', bottom: 0),
+      const _HelpRows(),
     ]);
+  }
+}
+
+/// 문의하기·약관·앱 버전. 궁금하거나 불안할 때 찾을 곳 (리뷰 12/03 #1)
+/// 약관 원문은 검토 대기라 동의 화면과 같은 초안 자리 시트를 연다
+class _HelpRows extends StatelessWidget {
+  const _HelpRows();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const H2('도움·약관'),
+      LineRow(left: const Text('문의하기'), showArrow: true, onTap: () => _showContact(context)),
+      LineRow(left: const Text('이용약관'), showArrow: true, onTap: () => showLegalDraft(context, '이용약관')),
+      LineRow(left: const Text('개인정보처리방침'), showArrow: true, onTap: () => showLegalDraft(context, '개인정보처리방침')),
+      LineRow(left: const Text('앱 버전'), right: const Muted(AppConfig.appVersion, bottom: 0)),
+    ]);
+  }
+
+  void _showContact(BuildContext context) {
+    showAppSheet<void>(
+      context,
+      builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SheetTitle('문의하기'),
+        const SizedBox(height: AppSpace.sPlus),
+        const Muted('궁금한 점이나 불편한 점을 알려 주세요.'),
+        AppButton('카카오톡으로 문의하기', onPressed: () {
+          Navigator.pop(sheet);
+          openKakaoChannel(context);
+        }),
+        const SizedBox(height: AppSpace.m),
+        LineRow(
+          left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('이메일'),
+            Muted(AppConfig.supportEmail, bottom: 0),
+          ]),
+          right: TextButton(
+            onPressed: () {
+              Clipboard.setData(const ClipboardData(text: AppConfig.supportEmail));
+              Navigator.pop(sheet);
+              toast(context, '이메일 주소를 복사했어요');
+            },
+            child: const Text('복사'),
+          ),
+        ),
+      ]),
+    );
   }
 }
 

@@ -6,6 +6,18 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import 'login.dart';
 
+/// 약관·동의서 원문 자리. 동의 화면과 내 정보 > 도움·약관이 같이 쓴다 (리뷰 12/03 #1)
+void showLegalDraft(BuildContext context, String title) {
+  showAppSheet<void>(
+    context,
+    builder: (_) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SheetTitle(title), // 다른 시트 제목과 같게 (디자인 리뷰 10/30 #6)
+        const SizedBox(height: AppSpace.sPlus),
+        const Muted('이 자리에는 전문가 검토를 마친 약관·동의서 원문이 들어가요. 목업에서는 비워 두었어요.'),
+      ]),
+  );
+}
+
 /// S05-1 동의 (로그인 직후 한 번). 문구는 전문가 검토 후 넣는다 (기획서 13번 L1·L2·L4·L5·L8).
 class ConsentScreen extends StatefulWidget {
   const ConsentScreen({super.key});
@@ -26,17 +38,6 @@ class _ConsentScreenState extends State<ConsentScreen> {
   final Set<int> agreed = {};
 
   bool get requiredDone => [for (var i = 0; i < items.length; i++) if (items[i].$2) i].every(agreed.contains);
-
-  void _showDraft(String title) {
-    showAppSheet<void>(
-      context,
-      builder: (_) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SheetTitle(title), // 다른 시트 제목과 같게 (디자인 리뷰 10/30 #6)
-          const SizedBox(height: AppSpace.sPlus),
-          const Muted('이 자리에는 전문가 검토를 마친 약관·동의서 원문이 들어가요. 목업에서는 비워 두었어요.'),
-        ]),
-    );
-  }
 
   /// 동의하지 않고 뒤로 가면 로그인을 취소한다. 건강정보 동의를 건너뛰지 못하게 (리뷰 10/29 #1)
   Future<void> _leave() async {
@@ -88,7 +89,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
             const SizedBox(width: AppSpace.sPlus),
             Expanded(child: WordText('[${items[i].$2 ? '필수' : '선택'}] ${items[i].$1}')),
           ]),
-          right: i == 0 ? null : TextButton(onPressed: () => _showDraft(items[i].$1), child: const Text('보기')),
+          right: i == 0 ? null : TextButton(onPressed: () => showLegalDraft(context, items[i].$1), child: const Text('보기')),
         ),
       const Disclaimer(text: '이 앱은 AI로 식단·운동 루틴과 답변을 만들어요. AI가 만든 내용은 의료 조언이 아닙니다.'),
       AppButton('동의하고 시작하기', onPressed: requiredDone
