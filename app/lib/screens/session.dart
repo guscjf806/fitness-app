@@ -107,9 +107,11 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                 left: Row(children: [
                   ExerciseFigureView(e.id, size: 44, radius: AppRadius.small),
                   const SizedBox(width: AppSpace.sPlus),
-                  Expanded(child: Text(e.name)),
+                  // 큰 글씨에서 이름이 단어 가운데서 끊기지 않게, 장비는 이름 아래로 (디자인 리뷰 12/03 #1)
+                  Expanded(child: WordText(e.name)),
                 ]),
                 right: Muted(e.equipment, bottom: 0),
+                rightBelowOnLargeText: true,
               ),
           ]),
     );
