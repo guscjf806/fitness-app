@@ -65,4 +65,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(findTextContaining('전문가 검토를 마친'), findsOneWidget);
   });
+
+  testWidgets('#2 동의한 내용에서 동의한 날짜와 항목을 다시 본다', (tester) async {
+    await openProfile(tester, 'user');
+    demo.update(() {
+      demo.consentedAt = DateTime(2026, 12, 3);
+      demo.marketingOptIn = false;
+    });
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(findText('동의한 내용'));
+    await tester.tap(findText('동의한 내용'));
+    await tester.pumpAndSettle();
+    expect(findTextContaining('2026년 12월 3일'), findsOneWidget);
+    expect(findTextContaining('건강정보(몸 정보, 식단 사진)'), findsOneWidget);
+    expect(findTextContaining('받지 않음'), findsOneWidget);
+  });
+
+  testWidgets('#2 둘러보기에는 동의한 내용이 없다', (tester) async {
+    await openProfile(tester, 'guest');
+    expect(findText('동의한 내용'), findsNothing);
+  });
+
+  test('#2 로그아웃하면 동의 날짜도 지운다', () {
+    demo.consentedAt = DateTime(2026, 12, 3);
+    demo.logout();
+    expect(demo.consentedAt, isNull);
+  });
 }

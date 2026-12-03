@@ -35,6 +35,9 @@ class DemoState extends ChangeNotifier {
   /// 로그인 직후 동의 화면(S05-1)을 마쳤는지
   bool consented = false;
 
+  /// 동의 화면을 마친 날. 내 정보 > 동의한 내용에 보여 준다 (리뷰 12/03 #2). 서버 동의 기록은 약관 검토 뒤에
+  DateTime? consentedAt;
+
   /// 이 폰에서 동의를 마친 계정 id. 같은 계정으로 다시 로그인하면 동의를 다시 묻지 않는다.
   /// 로그아웃해도 지우지 않고, 계정을 지우면 뺀다. 서버 동의 기록은 약관 검토 뒤에 만든다 (결정 d1111-3)
   final Set<String> consentedAccounts = {};
@@ -507,6 +510,7 @@ class DemoState extends ChangeNotifier {
   /// 동의도 처음으로 돌린다 (리뷰 11/05 #4). 데모 바로 역할을 바꾸는 건 switchRole
   void logout() {
     consented = false;
+    consentedAt = null;
     ptEnded = false; // 다음 사람에게 앞사람 일지가 보이지 않게 (리뷰 11/07 #1)
     resetPt();
     // 폰에 남은 몸 정보를 지운다 (결정 d1104-4). 계정에서 다시 불러오는 건 회원 정보 표를 만들 때
@@ -586,6 +590,11 @@ class DemoState extends ChangeNotifier {
     await p.setString('role', role);
     await p.setBool('entered', entered);
     await p.setBool('consented', consented);
+    if (consentedAt == null) {
+      await p.remove('consentedAt');
+    } else {
+      await p.setString('consentedAt', consentedAt!.toIso8601String());
+    }
     await p.setBool('planOutdated', planOutdated);
     await p.setBool('planMade', planMade);
     await p.setStringList('consentedAccounts', consentedAccounts.toList());
@@ -622,6 +631,7 @@ class DemoState extends ChangeNotifier {
     role = p.getString('role') ?? role;
     entered = p.getBool('entered') ?? entered;
     consented = p.getBool('consented') ?? consented;
+    consentedAt = DateTime.tryParse(p.getString('consentedAt') ?? '');
     planOutdated = p.getBool('planOutdated') ?? planOutdated;
     planMade = p.getBool('planMade') ?? planMade;
     consentedAccounts

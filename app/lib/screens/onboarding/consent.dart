@@ -26,15 +26,18 @@ class ConsentScreen extends StatefulWidget {
   State<ConsentScreen> createState() => _ConsentScreenState();
 }
 
-class _ConsentScreenState extends State<ConsentScreen> {
-  static const items = [
+/// 동의 항목 (이름, 필수인지). 내 정보 > 동의한 내용도 같은 목록을 보여 준다 (리뷰 12/03 #2)
+const consentItems = [
     ('만 14세 이상이에요', true),
     ('이용약관 동의', true),
     ('개인정보 수집·이용 동의', true),
     ('건강정보(몸 정보, 식단 사진) 수집·이용 동의', true),
     ('AI 기반 서비스 안내 및 개인정보 국외 처리 위탁 동의', true),
     ('이벤트·혜택 알림 받기', false),
-  ];
+];
+
+class _ConsentScreenState extends State<ConsentScreen> {
+  static const items = consentItems;
   final Set<int> agreed = {};
 
   bool get requiredDone => [for (var i = 0; i < items.length; i++) if (items[i].$2) i].every(agreed.contains);
@@ -96,6 +99,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
           ? () {
               demo.update(() {
                 demo.consented = true;
+                demo.consentedAt = DateTime.now();
                 // 같은 계정으로 다시 로그인하면 묻지 않게 기억한다 (결정 d1111-3)
                 final id = AuthService.userId;
                 if (id != null) demo.consentedAccounts.add(id);

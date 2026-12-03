@@ -8,7 +8,7 @@ import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'logbook.dart';
-import 'onboarding/consent.dart' show showLegalDraft;
+import 'onboarding/consent.dart' show consentItems, showLegalDraft;
 import 'onboarding/result.dart';
 
 /// S15 내 정보
@@ -203,8 +203,28 @@ class _HelpRows extends StatelessWidget {
       LineRow(left: const Text('문의하기'), showArrow: true, onTap: () => _showContact(context)),
       LineRow(left: const Text('이용약관'), showArrow: true, onTap: () => showLegalDraft(context, '이용약관')),
       LineRow(left: const Text('개인정보처리방침'), showArrow: true, onTap: () => showLegalDraft(context, '개인정보처리방침')),
+      // 처음 동의한 건강정보·국외 처리를 나중에 다시 확인하는 곳 (리뷰 12/03 #2)
+      if (!demo.isGuest) LineRow(left: const Text('동의한 내용'), showArrow: true, onTap: () => _showConsents(context)),
       LineRow(left: const Text('앱 버전'), right: const Muted(AppConfig.appVersion, bottom: 0)),
     ]);
+  }
+
+  void _showConsents(BuildContext context) {
+    final at = demo.consentedAt;
+    showAppSheet<void>(
+      context,
+      builder: (_) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SheetTitle('동의한 내용'),
+        const SizedBox(height: AppSpace.sPlus),
+        Muted(at == null ? '시작할 때 아래 항목에 동의했어요.' : '${at.year}년 ${at.month}월 ${at.day}일, 시작할 때 아래 항목에 동의했어요.'),
+        BulletList([
+          for (final (name, needed) in consentItems)
+            if (needed) '[필수] $name'
+            else '[선택] $name · ${demo.marketingOptIn ? '받는 중' : '받지 않음'}',
+        ]),
+        const Muted('이벤트·혜택 알림은 내 정보 > 알림에서 언제든 바꿀 수 있어요.', bottom: 0),
+      ]),
+    );
   }
 
   void _showContact(BuildContext context) {
