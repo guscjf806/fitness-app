@@ -48,4 +48,14 @@ void main() {
     final equip = tester.getRect(find.descendant(of: first, matching: find.byType(Muted)).first);
     expect(equip.top, greaterThanOrEqualTo(name.bottom - 1), reason: '장비는 이름 아래');
   });
+
+  testWidgets('#2 글씨 2배에서 강도 설명의 둘째 줄은 설명 시작선에 맞춘다', (tester) async {
+    await open(tester, 2.0, Routes.condition);
+    expect(tester.takeException(), isNull);
+    final name = tester.getRect(find.descendant(of: find.byType(Table), matching: findText('상')));
+    final desc = tester.getRect(findText('주 6회 이상 또는 고강도'));
+    expect(desc.left, greaterThan(name.right), reason: '설명은 이름 오른쪽에서 시작');
+    expect(desc.height, greaterThan(name.height), reason: '360px·2배에서는 두 줄');
+    expect(find.bySemanticsLabel('상: 주 6회 이상 또는 고강도'), findsOneWidget);
+  });
 }

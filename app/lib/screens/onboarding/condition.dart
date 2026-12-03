@@ -16,19 +16,31 @@ class ConditionScreen extends StatelessWidget {
     return SetupPage(title: '운동 강도와 조건', step: 2, onNext: () => Navigator.pushNamed(context, Routes.condition2), children: [
       // 고르기 전에 기준을 먼저 보게 맨 위에, 본문 글씨로 (리뷰 10/29 #5)
       // 강도마다 한 줄로 나눠, 이름은 굵게 (디자인 리뷰 11/29 #4)
+      // 설명이 두 줄이 되면 둘째 줄이 설명 시작선에 맞게, 이름 칸은 가장 긴 이름 폭으로 (디자인 리뷰 12/03 #2)
       AppCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final (name, text) in const [
-            ('안 함', '거의 앉아서 지내요'),
-            ('하', '주 1~3회 가볍게'),
-            ('중', '주 3~5회'),
-            ('상', '주 6회 이상 또는 고강도'),
-          ])
-            Text.rich(TextSpan(style: AppText.body, children: [
-              TextSpan(text: '$name  ', style: AppText.bodyStrong),
-              TextSpan(text: keepWords(text)),
-            ]), semanticsLabel: '$name: $text'),
-        ]),
+        child: Table(
+          columnWidths: const {0: IntrinsicColumnWidth()},
+          children: [
+            for (final (name, text) in const [
+              ('안 함', '거의 앉아서 지내요'),
+              ('하', '주 1~3회 가볍게'),
+              ('중', '주 3~5회'),
+              ('상', '주 6회 이상 또는 고강도'),
+            ])
+              TableRow(children: [
+                Semantics(
+                  label: '$name: $text',
+                  child: ExcludeSemantics(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSpace.sPlus),
+                      child: Text(name, style: AppText.bodyStrong),
+                    ),
+                  ),
+                ),
+                ExcludeSemantics(child: WordText(text, style: AppText.body)),
+              ]),
+          ],
+        ),
       ),
       const FieldLabel('지금 하고 있는 강도', sub: '칼로리 계산에 쓰여요'),
       Seg(options: const ['안 함', '하', '중', '상'], value: demo.currentIntensity, onChanged: (v) => demo.update(() => demo.currentIntensity = v)),
