@@ -100,4 +100,21 @@ void main() {
     expect(findTextContaining('카카오·구글·애플 고유번호'), findsOneWidget);
     expect(findTextContaining('식단·운동 기록'), findsOneWidget);
   });
+
+  testWidgets('디자인 리뷰 12/04 #1 360px·글씨 2배에서 이메일 주소가 한 줄이고 복사는 아래', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await openProfile(tester, 'user');
+    tester.view.physicalSize = const Size(360 * 3, 760 * 3);
+    tester.view.devicePixelRatio = 3;
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(findText('문의하기'));
+    await tester.tap(findText('문의하기'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final email = tester.getRect(findText(AppConfig.supportEmail));
+    final line = tester.getRect(findText('이메일'));
+    expect(email.height, lessThan(line.height * 1.5), reason: '주소가 한 줄');
+    expect(tester.getRect(findText('복사')).top, greaterThanOrEqualTo(email.bottom - 1));
+  });
 }

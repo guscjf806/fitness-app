@@ -228,6 +228,12 @@ class _HelpRows extends StatelessWidget {
     );
   }
 
+  void _copyEmail(BuildContext context, BuildContext sheet) {
+    Clipboard.setData(const ClipboardData(text: AppConfig.supportEmail));
+    Navigator.pop(sheet);
+    toast(context, '이메일 주소를 복사했어요');
+  }
+
   void _showContact(BuildContext context) {
     showAppSheet<void>(
       context,
@@ -240,19 +246,19 @@ class _HelpRows extends StatelessWidget {
           openKakaoChannel(context);
         }),
         const SizedBox(height: AppSpace.m),
+        // 큰 글씨에서도 주소가 글자 중간에서 끊기지 않게 한 줄로, 복사 버튼은 아래로. 줄 전체를 눌러도 복사 (디자인 리뷰 12/04 #1)
         LineRow(
+          onTap: () => _copyEmail(context, sheet),
           left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('이메일'),
-            Muted(AppConfig.supportEmail, bottom: 0),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Muted(AppConfig.supportEmail, bottom: 0),
+            ),
           ]),
-          right: TextButton(
-            onPressed: () {
-              Clipboard.setData(const ClipboardData(text: AppConfig.supportEmail));
-              Navigator.pop(sheet);
-              toast(context, '이메일 주소를 복사했어요');
-            },
-            child: const Text('복사'),
-          ),
+          right: TextButton(onPressed: () => _copyEmail(context, sheet), child: const Text('복사')),
+          rightBelowOnLargeText: true,
         ),
       ]),
     );
