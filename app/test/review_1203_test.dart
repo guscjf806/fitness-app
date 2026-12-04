@@ -1,6 +1,7 @@
 import 'package:fitness_app/config.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/widgets/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,7 +79,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(findTextContaining('2026년 12월 3일'), findsOneWidget);
     expect(findTextContaining('건강정보(몸 정보, 식단 사진)'), findsOneWidget);
-    expect(findTextContaining('받지 않음'), findsOneWidget);
+    expect(findText('받지 않음'), findsOneWidget);
+    // 선택 항목에는 체크 표시가 붙지 않는다 (디자인 리뷰 12/04 #2)
+    expect(findTextContaining('[선택]'), findsNothing);
+    expect(find.ancestor(of: findText('이벤트·혜택 알림 받기 (선택)'), matching: find.byType(BulletList)), findsNothing);
   });
 
   testWidgets('#2 둘러보기에는 동의한 내용이 없다', (tester) async {

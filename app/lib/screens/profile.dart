@@ -218,11 +218,18 @@ class _HelpRows extends StatelessWidget {
         const SheetTitle('동의한 내용'),
         const SizedBox(height: AppSpace.sPlus),
         Muted(at == null ? '시작할 때 아래 항목에 동의했어요.' : '${at.year}년 ${at.month}월 ${at.day}일, 시작할 때 아래 항목에 동의했어요.'),
+        // 체크는 동의한 필수 항목에만. 선택 항목은 받는지 여부를 따로 한 줄로 (디자인 리뷰 12/04 #2)
         BulletList([
           for (final (name, needed) in consentItems)
-            if (needed) '[필수] $name'
-            else '[선택] $name · ${demo.marketingOptIn ? '받는 중' : '받지 않음'}',
+            if (needed) '[필수] $name',
         ]),
+        for (final (name, needed) in consentItems)
+          if (!needed)
+            LineRow(
+              left: WordText('$name (선택)'),
+              right: Muted(demo.marketingOptIn ? '받는 중' : '받지 않음', bottom: 0),
+            ),
+        const SizedBox(height: AppSpace.s),
         const Muted('이벤트·혜택 알림은 내 정보 > 알림에서 언제든 바꿀 수 있어요.', bottom: 0),
       ]),
     );
