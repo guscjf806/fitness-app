@@ -7,8 +7,8 @@ import '../services/auth_service.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/legal.dart';
 import 'logbook.dart';
-import 'onboarding/consent.dart' show consentItems, showLegalDraft;
 import 'onboarding/result.dart';
 
 /// S15 내 정보
