@@ -46,6 +46,8 @@ class HelpRows extends StatelessWidget {
             LineRow(
               left: WordText('$name (선택)'),
               right: Muted(demo.marketingOptIn ? '받는 중' : '받지 않음', bottom: 0),
+              // 큰 글씨에서 항목 이름이 좁은 칸에 눌리지 않게 상태는 아래로 (디자인 리뷰 12/05 #2)
+              rightBelowOnLargeText: true,
             ),
         const SizedBox(height: AppSpace.s),
         const Muted('이벤트·혜택 알림은 내 정보 > 알림에서 언제든 바꿀 수 있어요.', bottom: 0),
