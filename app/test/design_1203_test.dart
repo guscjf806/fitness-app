@@ -1,6 +1,7 @@
+import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
-import 'package:fitness_app/screens/meal_post.dart';
+import 'package:fitness_app/screens/meal.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/state/workout_session.dart';
@@ -12,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'finders.dart';
 
-/// 디자인 리뷰 12/03: 폭 360px, 큰 글씨
+/// 디자인 리뷰 12/03·12/05: 폭 360px, 큰 글씨
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -75,5 +76,20 @@ void main() {
     expect(tester.takeException(), isNull);
     final icon = tester.widget<Icon>(find.descendant(of: find.byType(MealPhotoBox), matching: find.byType(Icon)));
     expect(icon.size, 40);
+  });
+
+  testWidgets('12/05 #1 글씨 2배에서 AI 칼로리 문장은 두 줄 이하이고 고치기는 아래', (tester) async {
+    demo.mealPosts.insert(0, const MealPost('오늘 점심', '비빔밥', '좋아요', isToday: true, kcal: 520));
+    addTearDown(() => demo.mealPosts.removeAt(0));
+    await open(tester, 2.0, Routes.mealReply, arguments: const MealReplyArgs(0));
+    final text = findText('약 520 kcal로 계산했어요(AI 추정)');
+    await tester.ensureVisible(text);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final line = tester.getRect(text);
+    final fix = tester.getRect(findText('고치기'));
+    // 본문 2배 글씨 한 줄 높이의 약 2.5배 미만이면 두 줄 이하
+    expect(line.height, lessThan(fix.height * 2.5));
+    expect(fix.top, greaterThanOrEqualTo(line.bottom - 1));
   });
 }
