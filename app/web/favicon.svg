@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 무브노트 임시 아이콘: 앱 대표 색(청록) 바탕에 흰 M. 정식 로고가 생기면 바꾼다 -->
+  <rect width="512" height="512" rx="112" fill="#0E9F8E"/>
+  <path d="M132 372V150l124 134 124-134v222" fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
