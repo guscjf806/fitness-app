@@ -10,6 +10,7 @@ import '../config.dart';
 import '../widgets/common.dart';
 import '../widgets/demo_bar.dart';
 import '../widgets/pt_cards.dart';
+import '../widgets/streak_week.dart';
 import '../widgets/weight_sheet.dart';
 import 'onboarding.dart';
 
@@ -97,6 +98,7 @@ class HomeTab extends StatelessWidget {
         }),
         showArrow: true,
       ),
+      const StreakWeek(),
       // 쉬는 동안에는 목표로 재촉하지 않는다 (결정 d1106-4)
       if (demo.restMode) ...[
         // 위 구분선에 붙지 않게 (디자인 리뷰 11/07 #6)
