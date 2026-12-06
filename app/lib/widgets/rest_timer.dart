@@ -32,6 +32,7 @@ class _RestTimerState extends State<_RestTimer> {
   late int total = widget.recommended;
   late int remaining = widget.recommended;
   Timer? ticker;
+  late DateTime lastTick = DateTime.now();
 
   @override
   void initState() {
@@ -41,7 +42,11 @@ class _RestTimerState extends State<_RestTimer> {
 
   void _tick() {
     if (!mounted) return;
-    if (remaining <= 1) {
+    // 다른 앱을 보다 오면 타이머가 멈춰 있던 만큼 실제로 지난 시간을 한꺼번에 뺀다 (리뷰 12/06 #2)
+    final now = DateTime.now();
+    final passed = now.difference(lastTick).inSeconds;
+    lastTick = now;
+    if (remaining <= (passed > 1 ? passed : 1)) {
       ticker?.cancel();
       // 진동 + 짧은 알림음. 소리는 내 정보에서 끌 수 있다 (결정 d1028-rest-alert)
       HapticFeedback.heavyImpact();
@@ -51,7 +56,7 @@ class _RestTimerState extends State<_RestTimer> {
       toastOn(messenger, '휴식 끝! 다음 세트를 시작하세요');
       return;
     }
-    setState(() => remaining--);
+    setState(() => remaining -= passed > 1 ? passed : 1);
   }
 
   void _set(int seconds) => setState(() {
