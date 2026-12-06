@@ -52,14 +52,23 @@ class SheetTitle extends StatelessWidget {
 }
 
 class H2 extends StatelessWidget {
-  const H2(this.text, {super.key, this.top = 18});
+  const H2(this.text, {super.key, this.top = 18, this.icon});
   final String text;
   final double top;
+
+  /// 제목 앞 작은 아이콘. 홈처럼 묶음이 여러 개인 화면에서 눈에 잘 띄게 (사용자 요청 2026-12-07)
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.only(top: top, bottom: AppSpace.s),
-        child: WordText(text, style: AppText.title),
+        child: icon == null
+            ? WordText(text, style: AppText.title)
+            : Row(children: [
+                Icon(icon, size: scaledIcon(context, 22, max: 36), color: AppColors.primary),
+                const SizedBox(width: AppSpace.xsPlus),
+                Expanded(child: WordText(text, style: AppText.title)),
+              ]),
       );
 }
 

@@ -109,7 +109,7 @@ class HomeTab extends StatelessWidget {
           ]),
         ),
       ] else ...[
-        const H2('오늘의 작은 목표', top: AppSpace.m),
+        const H2('오늘의 작은 목표', top: AppSpace.m, icon: Icons.flag_outlined),
         for (final g in goals)
           LineRow(
             onTap: g.$2 ? null : g.$3,
@@ -144,9 +144,9 @@ class HomeTab extends StatelessWidget {
             Muted('목표보다 ${formatNumber(demo.todayEatenKcal - target)} kcal 더 드셨어요. 내일 조금 가볍게 맞춰 봐요.', bottom: 0),
         ]),
       ),
-      const H2('오늘 식단'),
+      const H2('오늘 식단', icon: Icons.restaurant_outlined),
       const _TodayMealRows(),
-      const H2('오늘 운동'),
+      const H2('오늘 운동', icon: Icons.fitness_center),
       _TodayWorkoutCard(today),
       const Disclaimer(),
     ]);
@@ -163,9 +163,9 @@ class HomeTab extends StatelessWidget {
         const Muted('연결된 회원이 없어요. 초대 코드를 만들어 보세요.'),
         AppButton('초대 코드 만들기', onPressed: () => demo.openTrainerTab('회원·일지')),
       ] else ...[
-      const H2('일지 쓸 회원', top: AppSpace.xs),
+      const H2('일지 쓸 회원', top: AppSpace.xs, icon: Icons.edit_note_outlined),
       for (final m in demo.activeMembers) MemberLogRow(m),
-      const H2('이번 주 미션'),
+      const H2('이번 주 미션', icon: Icons.emoji_events_outlined),
       for (final m in demo.activeMembers)
         LineRow(
           // 누른 회원을 미리 골라 다른 회원의 미션을 바꾸지 않게 (리뷰 11/07 #6)
@@ -211,10 +211,10 @@ class HomeTab extends StatelessWidget {
           if (demo.calorieCalculated) AppButton('식단·운동 루틴 만들기', onPressed: () => openPlanMaker(context)),
         ]),
       ),
-      const H2('예시 식단'),
+      const H2('예시 식단', icon: Icons.restaurant_outlined),
       const Muted('로그인하면 내 목표 칼로리에 맞춰 새로 만들어요.'),
       const _TodayMealRows(),
-      const H2('예시 운동'),
+      const H2('예시 운동', icon: Icons.fitness_center),
       _TodayWorkoutCard(today),
       const Disclaimer(text: '예시 식단과 운동 루틴은 의료 조언이 아닙니다.'),
     ]);
