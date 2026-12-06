@@ -84,7 +84,8 @@ class HelpRows extends StatelessWidget {
               child: Muted(AppConfig.supportEmail, bottom: 0),
             ),
           ]),
-          right: TextButton(onPressed: () => _copyEmail(context, sheet), child: const Text('복사')),
+          // 줄 전체가 눌리니 '고치기'(식단 답변)와 같은 강조 글자로 (디자인 리뷰 12/05 #3)
+          right: Text('복사', style: AppText.bodyStrongAccent),
           rightBelowOnLargeText: true,
         ),
       ]),
