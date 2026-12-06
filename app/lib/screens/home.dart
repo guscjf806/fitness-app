@@ -26,7 +26,6 @@ class HomeTab extends StatelessWidget {
       ('식단 1끼 기록하기', demo.mealPostedToday, () => Navigator.pushNamed(context, Routes.mealPost)),
       // 쉬는 날에는 끝낼 방법이 없는 목표라 뺀다 (리뷰 11/06 #3)
       if (!today.isRest) ('오늘 운동 완료', demo.workoutDone, () => demo.update(() => demo.tab = 2)),
-      ('이번 주 몸무게 기록', demo.weightLoggedThisWeek, () => showWeightSheet(context)),
     ];
     if (demo.isGuest) return _guestHome(context, target, today);
     if (demo.role == 'trainer') return _trainerHome();
@@ -121,6 +120,7 @@ class HomeTab extends StatelessWidget {
             right: g.$2 ? const Muted('완료', bottom: 0) : null,
             showArrow: !g.$2,
           ),
+        const _WeightGoal(),
       ],
       const SizedBox(height: AppSpace.mPlus),
       if (demo.role == 'member')
@@ -288,6 +288,42 @@ class _NextLessonCard extends StatelessWidget {
       subtitle: '예약 확정 · 남은 PT ${demo.ptLeft[demo.memberName] ?? 0}회',
       // PT 탭의 '수업 예약'으로 바로 간다 (결정 A)
       onTap: () => demo.openPtTab('수업 예약'),
+    );
+  }
+}
+
+/// 오늘의 작은 목표의 '이번 주 몸무게 기록'. 적었으면 숫자와 지난번과의 차이를 보여 주고, 눌러서 고칠 수 있다 (사용자 요청 2026-12-07)
+/// 늘거나 줄었다고 칭찬·경고하지 않고 숫자만 (기획서 14번 원칙)
+class _WeightGoal extends StatelessWidget {
+  const _WeightGoal();
+
+  @override
+  Widget build(BuildContext context) {
+    final logs = demo.weightLogs;
+    final done = demo.weightLoggedThisWeek && logs.isNotEmpty;
+    String? note;
+    if (done) {
+      note = '${formatKg(logs.last.kg)}kg';
+      if (logs.length >= 2) {
+        final diff = logs.last.kg - logs[logs.length - 2].kg;
+        note += diff.abs() < 0.05 ? ' · 지난번과 같아요' : ' · 지난번보다 ${diff > 0 ? '+' : '−'}${formatKg(diff.abs())}kg';
+      }
+    }
+    return LineRow(
+      onTap: () => showWeightSheet(context),
+      rightBelowOnLargeText: true,
+      left: Row(children: [
+        CheckCircle(done),
+        const SizedBox(width: AppSpace.sPlus),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const WordText('이번 주 몸무게 기록'),
+            if (note != null) Muted(note, bottom: 0),
+          ]),
+        ),
+      ]),
+      right: done ? Text('고치기', style: AppText.bodyStrongAccent) : null,
+      showArrow: !done,
     );
   }
 }

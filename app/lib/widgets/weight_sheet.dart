@@ -5,10 +5,13 @@ import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
 
+/// 72.0 → '72', 72.5 → '72.5'
+String formatKg(double kg) => kg == kg.roundToDouble() ? '${kg.round()}' : kg.toStringAsFixed(1);
+
 /// 이번 주 몸무게 기록 (기획서 B4: 몸무게 재입력 → TDEE 재계산 → 식단·운동 루틴 재생성 제안).
 /// 몸무게가 늘거나 줄었다고 칭찬·경고하지 않는다 (기획서 14번 원칙). 기록한 행동만 인정한다.
 void showWeightSheet(BuildContext context) {
-  final controller = TextEditingController(text: demo.weight);
+  final controller = TextEditingController(text: demo.weightLogs.isEmpty ? demo.weight : formatKg(demo.weightLogs.last.kg));
   showAppSheet<void>(
     context,
     builder: (_) => _WeightForm(controller: controller, parentContext: context),
@@ -27,6 +30,7 @@ class _WeightForm extends StatefulWidget {
 class _WeightFormState extends State<_WeightForm> {
   (int before, int after)? saved;
   String? error;
+  final editing = demo.weightLoggedThisWeek;
 
   void _save() {
     final kg = double.tryParse(widget.controller.text);
@@ -38,6 +42,8 @@ class _WeightFormState extends State<_WeightForm> {
     final now = DateTime.now();
     demo.update(() {
       demo.weight = widget.controller.text;
+      // 이번 주에 이미 적었으면 새 줄 대신 그 기록을 고친다 (사용자 요청 2026-12-07)
+      if (editing) demo.weightLogs.removeLast();
       demo.weightLogs.add(WeightLog('${now.month}월 ${now.day}일', kg));
     });
     setState(() => saved = (before, demo.tdee.target));
@@ -49,7 +55,7 @@ class _WeightFormState extends State<_WeightForm> {
     if (result != null) {
       final changed = (result.$2 - result.$1).abs() >= 50;
       return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SheetTitle('이번 주 몸무게를 기록했어요'),
+        SheetTitle(editing ? '이번 주 몸무게를 고쳤어요' : '이번 주 몸무게를 기록했어요'),
         const SizedBox(height: AppSpace.sPlus),
         Muted(result.$1 == result.$2
             ? '목표 칼로리는 ${formatNumber(result.$2)} kcal 그대로예요.'
@@ -66,9 +72,13 @@ class _WeightFormState extends State<_WeightForm> {
     }
     final last = demo.weightLogs.isEmpty ? null : demo.weightLogs.last;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SheetTitle('이번 주 몸무게'),
+      SheetTitle(editing ? '이번 주 몸무게 고치기' : '이번 주 몸무게'),
       const SizedBox(height: AppSpace.xsPlus),
-      Muted(last == null ? '일주일에 한 번, 같은 시간대(예: 아침 공복)에 재면 좋아요.' : '지난 기록: ${last.date} ${last.kg}kg'),
+      Muted(last == null
+          ? '일주일에 한 번, 같은 시간대(예: 아침 공복)에 재면 좋아요.'
+          : editing
+              ? '${last.date}에 적은 ${formatKg(last.kg)}kg을 고쳐요.'
+              : '지난 기록: ${last.date} ${formatKg(last.kg)}kg'),
       TextField(
         controller: widget.controller,
         autofocus: true,
@@ -76,7 +86,7 @@ class _WeightFormState extends State<_WeightForm> {
         decoration: InputDecoration(labelText: '몸무게 (kg)', errorText: error),
         onSubmitted: (_) => _save(),
       ),
-      AppButton('기록하기', onPressed: _save),
+      AppButton(editing ? '고치기' : '기록하기', onPressed: _save),
     ]);
   }
 }
