@@ -57,6 +57,17 @@ class _WorkoutTabState extends State<WorkoutTab> {
   /// 운동 진행(S23)을 시작한다. 진행 중이던 운동이 있으면 이어서 한다.
   void _start(WorkoutDay day) {
     final rule = demo.intensityRule;
+    // 운동 중에 나와서 추가한 운동도 이어서 할 때 목록 끝에 붙인다 (리뷰 12/06 #4)
+    final running = demo.session;
+    if (running != null) {
+      final names = running.items.map((x) => x.originName).toSet();
+      final added = [for (final x in _addedAsExercises(rule)) if (!names.contains(x.name)) x];
+      if (added.isNotEmpty) {
+        demo.update(() => running.items.addAll([
+              for (final x in added) SessionExercise(x.name, x.amount, x.sets)..prefillKg(demo.lastWeights[x.name] ?? ''),
+            ]));
+      }
+    }
     demo.session ??= WorkoutSession([
       for (final x in [...day.items, ..._addedAsExercises(rule)])
         SessionExercise(x.name, x.amount, x.sets)..prefillKg(demo.lastWeights[x.name] ?? ''),
