@@ -12,6 +12,9 @@ class AppConfig {
   /// 상사·테스트하는 분이 볼 때 깔끔하게. 역할·실패 상황을 다 바꿔 보려면 true
   static const showDemoBar = false;
 
+  /// 테스트 버전 위에 '의견 남기기' 줄을 보여 줄지 (사용자 요청 2026-12-07, 상사·테스트하는 분 의견 받기). 출시 전에 false
+  static const feedbackBar = true;
+
   /// 일반(무료) 회원의 월 AI 사용 횟수 (식단·운동 루틴 생성 + 식단 AI 답변). 확정 5회 (사용자 결정 2026-11-19)
   static const freeMonthlyAiLimit = 5;
 
