@@ -8,6 +8,10 @@ class AppConfig {
   /// 목업의 데모 바로 고르는 선생님·PT 회원 화면은 2차 준비를 위해 그대로 둔다
   static const trainerFeatures = false;
 
+  /// 화면 맨 위 '데모 보기 모드' 줄을 보여 줄지. 끄면 홈 맨 위의 임시 '회원·선생님' 전환만 남는다 (사용자 요청 2026-12-07)
+  /// 상사·테스트하는 분이 볼 때 깔끔하게. 역할·실패 상황을 다 바꿔 보려면 true
+  static const showDemoBar = false;
+
   /// 일반(무료) 회원의 월 AI 사용 횟수 (식단·운동 루틴 생성 + 식단 AI 답변). 확정 5회 (사용자 결정 2026-11-19)
   static const freeMonthlyAiLimit = 5;
 

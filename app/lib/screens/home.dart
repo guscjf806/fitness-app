@@ -6,7 +6,9 @@ import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import 'logbook.dart';
+import '../config.dart';
 import '../widgets/common.dart';
+import '../widgets/demo_bar.dart';
 import '../widgets/pt_cards.dart';
 import '../widgets/weight_sheet.dart';
 import 'onboarding.dart';
@@ -28,6 +30,7 @@ class HomeTab extends StatelessWidget {
     if (demo.isGuest) return _guestHome(context, target, today);
     if (demo.role == 'trainer') return _trainerHome();
     return TabBody(children: [
+      if (!AppConfig.showDemoBar) const HomeRoleSwitch(),
       H1(demo.greeting),
       // 확정된 다음 수업을 홈 맨 위에. 없으면 안 보인다 (리뷰 11/19 #5)
       if (demo.role == 'member' && !demo.ptEnded) const _NextLessonCard(),
@@ -152,6 +155,7 @@ class HomeTab extends StatelessWidget {
   /// 선생님 전용 홈: 오늘 일지 쓸 회원과 이번 주 미션을 먼저 보여 준다 (결정 d1030-1)
   Widget _trainerHome() {
     return TabBody(children: [
+      if (!AppConfig.showDemoBar) const HomeRoleSwitch(),
       H1(demo.greeting),
       // 답할 신청을 홈에서 바로 보게 (PT 예약 위치 B, 선생님 쪽)
       PtWaitingCard(onTap: () => demo.openTrainerTab('수업 일정')),
@@ -186,6 +190,7 @@ class HomeTab extends StatelessWidget {
   /// 게스트 홈: 기록·목표 대신 내 칼로리와 예시 식단·운동만 보여 준다.
   Widget _guestHome(BuildContext context, int target, WorkoutDay today) {
     return TabBody(children: [
+      if (!AppConfig.showDemoBar) const HomeRoleSwitch(),
       H1(demo.greeting),
       const GuestBanner('로그인하면 내 몸에 맞춘 식단·운동 루틴을 AI가 만들고, 연속 기록도 쌓을 수 있어요.'),
       AppCard(

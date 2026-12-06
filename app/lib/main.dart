@@ -45,7 +45,7 @@ class FitnessApp extends StatelessWidget {
           child: SafeArea(
             child: Column(
               children: [
-                const DemoBar(),
+                if (AppConfig.showDemoBar) const DemoBar(),
                 Expanded(
                   child: Center(
                     child: ConstrainedBox(

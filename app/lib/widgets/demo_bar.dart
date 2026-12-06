@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
+import 'common.dart';
 
 const failModes = ['정상', 'AI 실패', '횟수 소진', '오프라인', '코드 틀림', '코드 만료', '코드 사용됨'];
 
@@ -60,6 +61,29 @@ class DemoBar extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 데모 줄을 숨겼을 때 홈 맨 위에 두는 임시 전환 (사용자 요청 2026-12-07). 실제 앱에는 없다
+class HomeRoleSwitch extends StatelessWidget {
+  const HomeRoleSwitch({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final trainer = demo.role == 'trainer';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.s),
+      child: Wrap(
+        spacing: AppSpace.xsPlus,
+        runSpacing: AppSpace.xsPlus,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text('임시 화면 전환', style: AppText.small.copyWith(color: AppColors.textSub)),
+          SelectChip('회원 화면', selected: !demo.isGuest && !trainer, onSelected: (_) => demo.switchRole('user')),
+          SelectChip('선생님 화면', selected: trainer, onSelected: (_) => demo.switchRole('trainer')),
+        ],
       ),
     );
   }
