@@ -63,13 +63,51 @@ class SessionExercise {
   bool get bodyweight => exerciseByName(name)?.equipment == '맨몸';
 }
 
-/// 오늘 진행 중인 운동 (S23). 목업에서는 메모리에만 둔다.
+/// 오늘 진행 중인 운동 (S23). 앱이 꺼져도 이어서 하게 폰에 저장한다 (리뷰 12/06 #1)
 class WorkoutSession {
-  WorkoutSession(this.items, {required this.atHome}) : startedAt = DateTime.now();
+  WorkoutSession(this.items, {required this.atHome, DateTime? startedAt}) : startedAt = startedAt ?? DateTime.now();
 
   final List<SessionExercise> items;
   final bool atHome;
   final DateTime startedAt;
+
+  Map<String, Object?> toJson() => {
+        'atHome': atHome,
+        'startedAt': startedAt.toIso8601String(),
+        'items': [
+          for (final x in items)
+            {
+              'name': x.name,
+              'origin': x.originName,
+              'target': x.target,
+              'sets': [
+                for (final e in x.sets) [e.kg, e.reps, e.done, e.kgCopied, e.suggested],
+              ],
+            },
+        ],
+      };
+
+  /// 저장한 값이 깨져 있으면 null (빈 화면으로 멈추지 않게)
+  static WorkoutSession? fromJson(Object? json) {
+    try {
+      final m = json as Map<String, dynamic>;
+      final items = [
+        for (final x in m['items'] as List)
+          SessionExercise(x['name'] as String, x['target'] as String, 0)
+            ..originName = x['origin'] as String
+            ..sets.addAll([
+              for (final e in x['sets'] as List)
+                SetEntry(kg: e[0] as String, reps: e[1] as String, done: e[2] as bool)
+                  ..kgCopied = e[3] as bool
+                  ..suggested = e[4] as bool,
+            ]),
+      ];
+      if (items.isEmpty) return null;
+      return WorkoutSession(items, atHome: m['atHome'] as bool, startedAt: DateTime.parse(m['startedAt'] as String));
+    } catch (_) {
+      return null;
+    }
+  }
 
   int get doneSets => items.fold(0, (t, x) => t + x.sets.where((s) => s.done).length);
   int get totalSets => items.fold(0, (t, x) => t + x.sets.length);

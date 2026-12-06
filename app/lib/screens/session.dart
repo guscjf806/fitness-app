@@ -31,6 +31,13 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   WorkoutSession get session => demo.session!;
   SessionExercise get current => session.items[index];
 
+  /// 세트를 체크하거나 무게를 적을 때마다 폰에 저장한다 (리뷰 12/06 #1)
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    demo.saveWorkout();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -38,7 +45,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     WakelockPlus.enable().catchError((_) {});
     // 위쪽 경과 시간을 1초마다 새로 그린다
     ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+      if (mounted) super.setState(() {});
     });
   }
 
@@ -215,6 +222,19 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 새로고침 등으로 진행 중인 운동이 없으면 빈 화면 대신 안내와 나가는 길 (리뷰 12/06 #1)
+    if (demo.session == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: TabBody(children: [
+          const Muted('진행 중인 운동이 없어요. 운동 탭에서 다시 시작해 주세요.'),
+          AppButton('운동 탭으로', onPressed: () {
+            demo.update(() => demo.tab = 2);
+            Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false);
+          }),
+        ]),
+      );
+    }
     final ex = current;
     final info = exerciseByName(ex.name);
     final last = index == session.items.length - 1;

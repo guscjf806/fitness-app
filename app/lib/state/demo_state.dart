@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -624,6 +626,31 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('allergies', allergies);
     await p.setStringList('painAreas', painAreas);
     await p.setStringList('weightLogs', [for (final w in weightLogs) '${w.date}|${w.kg}']);
+    await saveWorkout();
+  }
+
+  static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
+
+  /// 오늘 운동(체크·추가한 운동·완료)과 진행 중인 운동을 폰에 저장한다. 새로고침·앱 종료에도 남게 (리뷰 12/06 #1)
+  /// 둘러보기(게스트)는 저장하지 않는다는 안내대로 지운다
+  Future<void> saveWorkout() async {
+    final p = await SharedPreferences.getInstance();
+    if (isGuest) {
+      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session']) {
+        await p.remove(k);
+      }
+      return;
+    }
+    await p.setString('workoutDay', _day(DateTime.now()));
+    await p.setBool('workoutDone', workoutDone);
+    await p.setStringList('checked', [for (final i in checked) '$i']);
+    await p.setStringList('checkedAdded', checkedAdded.toList());
+    await p.setStringList('addedExercises', addedExercises);
+    if (session == null) {
+      await p.remove('session');
+    } else {
+      await p.setString('session', jsonEncode(session!.toJson()));
+    }
   }
 
   Future<void> load() async {
@@ -689,5 +716,21 @@ class DemoState extends ChangeNotifier {
       for (final s in p.getStringList('weightLogs') ?? <String>[])
         WeightLog(s.split('|').first, double.tryParse(s.split('|').last) ?? 0),
     ];
+    // 오늘 체크·완료는 같은 날에만 이어 받는다
+    if (p.getString('workoutDay') == _day(DateTime.now())) {
+      workoutDone = p.getBool('workoutDone') ?? workoutDone;
+      checked.addAll([for (final s in p.getStringList('checked') ?? const <String>[]) ?int.tryParse(s)]);
+      checkedAdded.addAll(p.getStringList('checkedAdded') ?? const []);
+      addedExercises.addAll((p.getStringList('addedExercises') ?? const <String>[]).where((n) => !addedExercises.contains(n)));
+    }
+    // 진행 중인 운동은 날짜와 상관없이 이어 받는다. 다음 날이 되면 어떻게 할지는 결정 d1206-1을 기다린다
+    final saved = p.getString('session');
+    if (saved != null) {
+      try {
+        session = WorkoutSession.fromJson(jsonDecode(saved));
+      } catch (_) {
+        session = null;
+      }
+    }
   }
 }
