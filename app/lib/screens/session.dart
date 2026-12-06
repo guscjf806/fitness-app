@@ -205,6 +205,10 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     final minutes = DateTime.now().difference(session.startedAt).inMinutes;
     final sets = session.doneSets;
     final todayItems = demo.week[0].items;
+    // 다음 운동으로 알고 잘못 눌렀을 때 되돌릴 수 있게 지금 상태를 기억한다 (리뷰 12/06 #3)
+    final beforeChecked = {...demo.checked};
+    final beforeAdded = {...demo.checkedAdded};
+    final beforeWeights = {...demo.lastWeights};
     demo.update(() {
       // 다음 운동에 미리 채울 무게
       for (final x in session.items) {
@@ -217,7 +221,20 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     });
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    toastOn(messenger, '오늘 운동 완료! 총 $sets세트 · $minutes분 · 연속 ${demo.streak}일째예요');
+    toastOn(messenger, '오늘 운동 완료! 총 $sets세트 · $minutes분 · 연속 ${demo.streak}일째예요',
+        actionLabel: '되돌리기',
+        onAction: () => demo.update(() {
+              demo.workoutDone = false;
+              demo.checked
+                ..clear()
+                ..addAll(beforeChecked);
+              demo.checkedAdded
+                ..clear()
+                ..addAll(beforeAdded);
+              demo.lastWeights
+                ..clear()
+                ..addAll(beforeWeights);
+            }));
   }
 
   @override
