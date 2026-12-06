@@ -155,10 +155,9 @@ class _WorkoutTabState extends State<WorkoutTab> {
                   ]),
                 ),
               )
-            // 운동 시작이 먼저 보이게 작은 글씨 링크로 (결정 d1030-2)
+            // 운동 시작이 먼저 보이게 작은 글씨 링크로 (결정 d1030-2), 회색 안내 글과 헷갈리지 않게 기본 버튼 색 (디자인 리뷰 12/06 #2)
             : Center(
                 child: TextButton(
-                  style: TextButton.styleFrom(foregroundColor: AppColors.textSub),
                   onPressed: _finish,
                   child: const Text('기록 없이 완료 체크만 하기'),
                 ),
