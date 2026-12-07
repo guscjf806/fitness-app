@@ -115,14 +115,7 @@ class HomeTab extends StatelessWidget {
       ] else ...[
         const H2('오늘의 작은 목표', top: AppSpace.m, icon: Icons.flag_outlined),
         for (final g in goals)
-          LineRow(
-            onTap: g.$2 ? null : g.$3,
-            // 큰 글씨에서 '완료'와 겹쳐 넘치지 않게 (디자인 리뷰 11/12 #3)
-            rightBelowOnLargeText: true,
-            left: Row(children: [CheckCircle(g.$2), const SizedBox(width: AppSpace.sPlus), Expanded(child: WordText(g.$1))]),
-            right: g.$2 ? const Muted('완료', bottom: 0) : null,
-            showArrow: !g.$2,
-          ),
+          _GoalRow(g.$1, done: g.$2, onTap: g.$2 ? null : g.$3, right: g.$2 ? const Muted('완료', bottom: 0) : null),
         const _WeightGoal(),
       ],
       const SizedBox(height: AppSpace.mPlus),
@@ -312,21 +305,38 @@ class _WeightGoal extends StatelessWidget {
         note += diff.abs() < 0.05 ? ' · 지난번과 같아요' : ' · 지난번보다 ${diff > 0 ? '+' : '−'}${formatKg(diff.abs())}kg';
       }
     }
-    return LineRow(
-      onTap: () => showWeightSheet(context),
-      rightBelowOnLargeText: true,
-      left: Row(children: [
-        CheckCircle(done),
-        const SizedBox(width: AppSpace.sPlus),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const WordText('이번 주 몸무게 기록'),
-            if (note != null) Muted(note, bottom: 0),
-          ]),
-        ),
-      ]),
-      right: done ? Text('고치기', style: AppText.bodyStrongAccent) : null,
-      showArrow: !done,
-    );
+    return _GoalRow('이번 주 몸무게 기록',
+        done: done,
+        note: note,
+        onTap: () => showWeightSheet(context),
+        right: done ? Text('고치기', style: AppText.bodyStrongAccent) : null);
   }
+}
+
+/// 오늘의 작은 목표 한 줄: 체크 동그라미 + 이름(+ 회색 한 줄). 끝낸 목표는 화살표 없이 오른쪽 글자만 (디자인 리뷰 12/07 #2)
+class _GoalRow extends StatelessWidget {
+  const _GoalRow(this.title, {required this.done, this.note, this.onTap, this.right});
+  final String title;
+  final bool done;
+  final String? note;
+  final VoidCallback? onTap;
+  final Widget? right;
+
+  @override
+  Widget build(BuildContext context) => LineRow(
+        onTap: onTap,
+        // 큰 글씨에서 '완료'와 겹쳐 넘치지 않게 (디자인 리뷰 11/12 #3)
+        rightBelowOnLargeText: true,
+        left: Row(children: [
+          CheckCircle(done),
+          const SizedBox(width: AppSpace.sPlus),
+          Expanded(
+            child: note == null
+                ? WordText(title)
+                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [WordText(title), Muted(note!, bottom: 0)]),
+          ),
+        ]),
+        right: right,
+        showArrow: !done,
+      );
 }
