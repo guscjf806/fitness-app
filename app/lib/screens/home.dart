@@ -74,30 +74,33 @@ class HomeTab extends StatelessWidget {
               : () => demo.openPtTab('운동일지'),
         ),
       // 연속 기록은 작은 한 줄로, 오늘의 작은 목표를 맨 위로 (결정 dd1029-home-order)
+      // 7일 동그라미도 같은 줄 안에 넣어 한 덩어리·누를 곳 하나로 (디자인 리뷰 12/07 #1)
       LineRow(
         onTap: () => Navigator.pushNamed(context, Routes.records),
-        left: Builder(builder: (context) {
-          final note = Muted(
-              demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 하나만 기록하면 ${demo.streak + 1}일'),
-              bottom: 0);
-          final title = Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.local_fire_department, size: scaledIcon(context, 20, max: 32), color: AppColors.streakFire),
-            const SizedBox(width: AppSpace.xsPlus),
-            Text('연속 ${demo.streak}일째', style: AppText.bodyStrong),
-          ]);
-          // 큰 글씨에서는 회색 글이 좁은 칸에서 꺾이지 않게 아래 줄로 (디자인 리뷰 11/30 #3, LineRow와 같은 1.3배 기준)
-          if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
-            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, note]);
-          }
-          return Row(children: [
-            title,
-            const SizedBox(width: AppSpace.s),
-            Expanded(child: note),
-          ]);
-        }),
+        left: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Builder(builder: (context) {
+            final note = Muted(
+                demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 하나만 기록하면 ${demo.streak + 1}일'),
+                bottom: 0);
+            final title = Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.local_fire_department, size: scaledIcon(context, 20, max: 32), color: AppColors.streakFire),
+              const SizedBox(width: AppSpace.xsPlus),
+              Text('연속 ${demo.streak}일째', style: AppText.bodyStrong),
+            ]);
+            // 큰 글씨에서는 회색 글이 좁은 칸에서 꺾이지 않게 아래 줄로 (디자인 리뷰 11/30 #3, LineRow와 같은 1.3배 기준)
+            if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, note]);
+            }
+            return Row(children: [
+              title,
+              const SizedBox(width: AppSpace.s),
+              Expanded(child: note),
+            ]);
+          }),
+          const StreakWeek(),
+        ]),
         showArrow: true,
       ),
-      const StreakWeek(),
       // 쉬는 동안에는 목표로 재촉하지 않는다 (결정 d1106-4)
       if (demo.restMode) ...[
         // 위 구분선에 붙지 않게 (디자인 리뷰 11/07 #6)

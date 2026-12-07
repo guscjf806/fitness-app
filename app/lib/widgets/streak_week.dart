@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
@@ -8,7 +7,7 @@ import 'common.dart';
 const _weekdayNames = ['월', '화', '수', '목', '금', '토', '일'];
 
 /// 홈의 연속 기록을 최근 7일 동그라미로 보여 준다 (사용자 요청 2026-12-07).
-/// 기록한 날은 청록 동그라미에 불꽃, 오늘은 테두리. 누르면 내 기록(연속 기록)으로
+/// 기록한 날은 청록 동그라미에 불꽃, 오늘은 테두리. 홈의 연속 기록 줄 안에 들어가 그 줄을 누르면 내 기록으로
 class StreakWeek extends StatelessWidget {
   const StreakWeek({super.key});
 
@@ -21,25 +20,20 @@ class StreakWeek extends StatelessWidget {
     final doneCount = [for (var k = 0; k < 7; k++) k == 0 ? demo.recordedToday : k <= pastDone].where((d) => d).length;
     return Semantics(
       label: '최근 7일 중 $doneCount일 기록했어요',
-      button: true,
       child: ExcludeSemantics(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          onTap: () => Navigator.pushNamed(context, Routes.records),
-          child: Padding(
-            padding: const EdgeInsets.only(top: AppSpace.xs, bottom: AppSpace.s),
-            child: Row(children: [
-              for (var k = 6; k >= 0; k--)
-                Expanded(
-                  child: _Day(
-                    name: k == 0 ? '오늘' : _weekdayNames[today.subtract(Duration(days: k)).weekday - 1],
-                    done: k == 0 ? demo.recordedToday : k <= pastDone,
-                    today: k == 0,
-                    size: size,
-                  ),
+        child: Padding(
+          padding: const EdgeInsets.only(top: AppSpace.s),
+          child: Row(children: [
+            for (var k = 6; k >= 0; k--)
+              Expanded(
+                child: _Day(
+                  name: k == 0 ? '오늘' : _weekdayNames[today.subtract(Duration(days: k)).weekday - 1],
+                  done: k == 0 ? demo.recordedToday : k <= pastDone,
+                  today: k == 0,
+                  size: size,
                 ),
-            ]),
-          ),
+              ),
+          ]),
         ),
       ),
     );
