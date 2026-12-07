@@ -48,7 +48,8 @@ class FeedbackBar extends StatelessWidget {
               final ctx = demoNavigatorKey.currentContext;
               if (ctx != null) showFeedbackSheet(ctx);
             },
-            icon: const Icon(Icons.rate_review_outlined, size: 18),
+            // 큰 글씨에서 글자보다 작아지지 않게 (디자인 리뷰 12/07 #3)
+            icon: Icon(Icons.rate_review_outlined, size: scaledIcon(context, 18, max: 28)),
             label: const Text('의견 남기기'),
           ),
         ]),
