@@ -30,19 +30,24 @@ class MemberLogRow extends StatelessWidget {
             Muted('PT ${demo.ptLeft[member]}회 남음', bottom: 0),
           if (hasLogDraft(member)) const Muted('임시 저장한 일지가 있어요', bottom: 0),
         ]),
-        right: Row(mainAxisSize: MainAxisSize.min, children: [
-          FilledButton.tonal(
-            // 회원 이름과 날짜가 먼저 읽히게 연한 버튼으로 (결정 dd1107-logbtn)
-            style: AppButtonStyle.soft(minimumSize: const Size(0, 48)),
-            onPressed: () => Navigator.pushNamed(context, Routes.logWrite, arguments: member),
-            child: Text(hasLogDraft(member) ? '이어 쓰기' : '일지 작성'),
-          ),
-          IconButton(
-            tooltip: '$member 회원 더 보기',
-            icon: const Icon(Icons.more_vert),
-            onPressed: () => showMemberSheet(context, member),
-          ),
-        ]),
+        // 큰 글씨에서는 버튼 줄을 이름 아래로 내려 날짜·남은 횟수가 쪼개지지 않게, 내려가도 오른쪽에 붙게 (디자인 리뷰 12/08 #2)
+        rightBelowOnLargeText: true,
+        right: Align(
+          alignment: Alignment.centerRight,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            FilledButton.tonal(
+              // 회원 이름과 날짜가 먼저 읽히게 연한 버튼으로 (결정 dd1107-logbtn)
+              style: AppButtonStyle.soft(minimumSize: const Size(0, 48)),
+              onPressed: () => Navigator.pushNamed(context, Routes.logWrite, arguments: member),
+              child: Text(hasLogDraft(member) ? '이어 쓰기' : '일지 작성'),
+            ),
+            IconButton(
+              tooltip: '$member 회원 더 보기',
+              icon: const Icon(Icons.more_vert),
+              onPressed: () => showMemberSheet(context, member),
+            ),
+          ]),
+        ),
       );
 }
 
