@@ -43,6 +43,30 @@ class RestModeSwitch extends StatelessWidget {
       );
 }
 
+/// 이름과 회색 글을 한 줄에. 글자가 크면(1.3배 이상, LineRow와 같은 기준) 회색 글을 아래 줄 왼쪽으로 내려
+/// 좁은 칸에서 꺾이지 않게 한다 (디자인 리뷰 11/30 #3, 12/08 #4). 연속 기록 줄과 선생님 홈 미션 줄이 같이 쓴다
+class NameNoteRow extends StatelessWidget {
+  const NameNoteRow({super.key, required this.name, required this.note, this.gap = AppSpace.s, this.noteAlign});
+  final Widget name;
+  final String note;
+  final double gap;
+
+  /// 한 줄일 때 회색 글 정렬. 아래로 내려가면 늘 왼쪽
+  final TextAlign? noteAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, Muted(note, bottom: 0)]);
+    }
+    return Row(children: [
+      name,
+      SizedBox(width: gap),
+      Expanded(child: Muted(note, bottom: 0, align: noteAlign)),
+    ]);
+  }
+}
+
 /// 아래 구분선이 있는 한 줄
 class LineRow extends StatelessWidget {
   const LineRow({super.key, required this.left, this.right, this.onTap, this.showArrow = false, this.rightBelowOnLargeText = false});

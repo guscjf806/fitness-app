@@ -78,25 +78,14 @@ class HomeTab extends StatelessWidget {
       LineRow(
         onTap: () => Navigator.pushNamed(context, Routes.records),
         left: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Builder(builder: (context) {
-            final note = Muted(
-                demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 하나만 기록하면 ${demo.streak + 1}일'),
-                bottom: 0);
-            final title = Row(mainAxisSize: MainAxisSize.min, children: [
+          NameNoteRow(
+            name: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.local_fire_department, size: scaledIcon(context, 20, max: 32), color: AppColors.streakFire),
               const SizedBox(width: AppSpace.xsPlus),
               Text('연속 ${demo.streak}일째', style: AppText.bodyStrong),
-            ]);
-            // 큰 글씨에서는 회색 글이 좁은 칸에서 꺾이지 않게 아래 줄로 (디자인 리뷰 11/30 #3, LineRow와 같은 1.3배 기준)
-            if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
-              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, note]);
-            }
-            return Row(children: [
-              title,
-              const SizedBox(width: AppSpace.s),
-              Expanded(child: note),
-            ]);
-          }),
+            ]),
+            note: demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 하나만 기록하면 ${demo.streak + 1}일'),
+          ),
           const StreakWeek(),
         ]),
         showArrow: true,
@@ -172,12 +161,13 @@ class HomeTab extends StatelessWidget {
             demo.missionScroll = true;
             demo.openTrainerTab('회원·일지');
           },
-          // 화살표가 같은 줄에 서게 미션 글은 왼쪽 칸 안에서 오른쪽으로 붙인다
-          left: Row(children: [
-            Text(m, style: AppText.bodyStrong),
-            const SizedBox(width: AppSpace.m),
-            Expanded(child: Muted(demo.missions[m] ?? '아직 없어요', bottom: 0, align: TextAlign.right)),
-          ]),
+          // 화살표가 같은 줄에 서게 미션 글은 왼쪽 칸 안에서 오른쪽으로 붙인다. 큰 글씨면 이름 아래 왼쪽으로 (디자인 리뷰 12/08 #4)
+          left: NameNoteRow(
+            name: Text(m, style: AppText.bodyStrong),
+            note: demo.missions[m] ?? '아직 없어요',
+            gap: AppSpace.m,
+            noteAlign: TextAlign.right,
+          ),
           showArrow: true,
         ),
       AppButton('회원 관리·초대 코드', kind: ButtonKind.soft, onPressed: () => demo.openTrainerTab('회원·일지')),
