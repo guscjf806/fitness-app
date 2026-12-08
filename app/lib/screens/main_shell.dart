@@ -12,6 +12,19 @@ import 'meal.dart';
 import 'profile.dart';
 import 'workout.dart';
 
+/// 아래 탭 이름. 탭 줄과 '의견 남기기' 창이 같이 쓴다 (디자인 리뷰 12/08 #1)
+String tabLabel(int i) => switch (i) {
+      0 => '홈',
+      1 => '식단',
+      2 => '운동',
+      3 => demo.role == 'trainer'
+          ? '회원 관리'
+          : demo.role == 'member' && !demo.ptEnded
+              ? 'PT'
+              : '운동일지',
+      _ => '내 정보',
+    };
+
 /// 하단 탭 5개: 홈 / 식단 / 운동 / 운동일지 / 내 정보
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
@@ -37,16 +50,16 @@ class MainShell extends StatelessWidget {
         ProfileTab(),
       ];
       final destinations = [
-        NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: '홈'),
-        NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant), label: '식단'),
-        NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: '운동'),
+        NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: tabLabel(0)),
+        NavigationDestination(icon: Icon(Icons.restaurant_outlined), selectedIcon: Icon(Icons.restaurant), label: tabLabel(1)),
+        NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: tabLabel(2)),
         trainer
-            ? NavigationDestination(icon: Icon(Icons.groups_outlined), selectedIcon: Icon(Icons.groups), label: '회원 관리')
+            ? NavigationDestination(icon: Icon(Icons.groups_outlined), selectedIcon: Icon(Icons.groups), label: tabLabel(3))
             // PT 회원은 예약과 일지를 한 탭에 'PT'로 (PT 탭 나누기, 결정 A)
             : demo.role == 'member' && !demo.ptEnded
-                ? NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: 'PT')
-                : NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: '운동일지'),
-        NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: '내 정보'),
+                ? NavigationDestination(icon: Icon(Icons.calendar_month_outlined), selectedIcon: Icon(Icons.calendar_month), label: tabLabel(3))
+                : NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: tabLabel(3)),
+        NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: tabLabel(4)),
       ];
       final visible = trainer ? const [0, 2, 3, 4] : const [0, 1, 2, 3, 4];
       final current = visible.contains(demo.tab) ? demo.tab : 0;

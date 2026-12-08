@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../routes.dart';
+import '../screens/main_shell.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
@@ -26,12 +27,18 @@ class FeedbackRouteTracker extends NavigatorObserver {
 
 final feedbackRoutes = FeedbackRouteTracker();
 
-const _tabNames = ['홈', '식단', '운동', '운동일지', '내 정보'];
-
+/// 창에 보여 줄 쉬운 화면 이름. 아래 탭 이름은 탭 줄과 같은 tabLabel을 쓴다 (디자인 리뷰 12/08 #1)
 String _screenName() {
   final route = feedbackRoutes.current ?? '';
-  if (route == Routes.main) return '탭: ${_tabNames[demo.tab.clamp(0, _tabNames.length - 1)]}';
-  return route.isEmpty ? '알 수 없음' : route;
+  if (route == Routes.main) {
+    // 선생님은 식단 탭이 없어 홈이 보인다 (main_shell.dart의 visible과 같게)
+    final tab = demo.role == 'trainer' && demo.tab == 1 ? 0 : demo.tab;
+    final name = tabLabel(tab);
+    if (tab == 3 && demo.role == 'trainer') return '$name · ${demo.trainerView}';
+    if (tab == 3 && name == 'PT') return '$name · ${demo.ptView}';
+    return name;
+  }
+  return Routes.screenNames[route] ?? (route.isEmpty ? '알 수 없음' : route);
 }
 
 /// 폰 화면 위에 붙는 얇은 줄: '테스트 버전 · 의견 남기기'
@@ -58,15 +65,21 @@ class FeedbackBar extends StatelessWidget {
 
 void showFeedbackSheet(BuildContext context) {
   final screen = _screenName();
+  // 표에는 주소도 같이 남겨 대시보드에서 찾기 쉽게
+  final route = feedbackRoutes.current;
+  final saved = route == null || route == Routes.main ? screen : '$screen ($route)';
   final controller = TextEditingController();
-  showAppSheet<void>(context, builder: (sheet) => _FeedbackForm(controller: controller, screen: screen))
+  showAppSheet<void>(context, builder: (sheet) => _FeedbackForm(controller: controller, screen: screen, saved: saved))
       .whenComplete(controller.dispose);
 }
 
 class _FeedbackForm extends StatefulWidget {
-  const _FeedbackForm({required this.controller, required this.screen});
+  const _FeedbackForm({required this.controller, required this.screen, required this.saved});
   final TextEditingController controller;
   final String screen;
+
+  /// 표에 저장하는 값: 화면 이름 + 주소
+  final String saved;
 
   @override
   State<_FeedbackForm> createState() => _FeedbackFormState();
@@ -87,7 +100,7 @@ class _FeedbackFormState extends State<_FeedbackForm> {
       error = null;
     });
     try {
-      await Supabase.instance.client.from('feedback').insert({'screen': widget.screen, 'role': demo.role, 'message': text});
+      await Supabase.instance.client.from('feedback').insert({'screen': widget.saved, 'role': demo.role, 'message': text});
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context);

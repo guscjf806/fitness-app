@@ -38,6 +38,30 @@ class Routes {
   static const ptBooking = '/pt/booking'; // S24 수업 예약 (연습용)
   static const ptSchedule = '/pt/schedule'; // S25 수업 일정 (연습용)
 
+  /// '의견 남기기' 창에 보여 줄 쉬운 화면 이름 (디자인 리뷰 12/08 #1)
+  static const screenNames = <String, String>{
+    start: '시작',
+    body: '몸 정보',
+    condition: '운동 강도와 조건',
+    condition2: '식단·몸 상태',
+    result: '내 칼로리',
+    login: '로그인',
+    consent: '시작하기 전에',
+    generate: '루틴 만들기',
+    mealPost: '식단 올리기',
+    mealReply: 'AI 답변',
+    logDetail: '운동일지 보기',
+    ptCode: 'PT 코드 입력',
+    subscribe: '구독',
+    logWrite: '일지 작성',
+    records: '내 기록',
+    exercisePick: '운동 고르기',
+    exerciseDetail: '운동 설명',
+    session: '운동 진행',
+    ptBooking: '수업 예약',
+    ptSchedule: '수업 일정',
+  };
+
   static final table = <String, WidgetBuilder>{
     start: (_) => watch(() => StartScreen()),
     body: (_) => watch(() => BodyInfoScreen()),
