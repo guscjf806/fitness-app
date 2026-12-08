@@ -32,6 +32,7 @@
 
 - 프로젝트: `guscjf806's Project` (ref `feqxciztzgadnvamwakv`, 도쿄 리전 ap-northeast-1). Claude Code의 Supabase 커넥터로 연결됨
 - 적용된 것 (2026-10-27): `supabase/migrations/`의 exercises·gear·exercise_gear 표, `supabase/seed.sql` 데이터 (운동 71, 기구 25, 연결 81)
+- 카톡 PT 운동일지 (2026-12-08): `pt_logs`·`pt_log_items`·`pt_log_exercises` 표 (일지 1,018, 운동 기록 3,534). 회원은 코드(회원01…)만, '코드=이름' 대응표와 원본은 `private/kakao_logs/`에만. 건강 이야기 줄은 올리지 않음. 서버 전용(RLS 켜고 정책 없음). 새 카톡을 정리할 때는 `tools/kakao_logs/`의 parse → canon → page 순서로 돌리고, 확인받은 뒤 저장한다. 나중에 회원별 값을 일반값으로 보정하고 대응표를 지워 익명화할 것
 - 개인정보가 들어가는 표(profiles, meal_posts 등)는 약관·동의서 전문가 검토가 끝난 뒤에 만든다
 - 표를 바꾼 뒤에는 Supabase 보안·성능 점검(advisors)을 다시 돌린다
 
