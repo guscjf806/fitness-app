@@ -63,14 +63,22 @@ class FeedbackBar extends StatelessWidget {
       );
 }
 
+/// 위 줄은 가림막 밖이라 창이 열려 있어도 눌린다. 창이 겹쳐 열리지 않게 (디자인 리뷰 12/08 #3)
+bool _sheetOpen = false;
+
 void showFeedbackSheet(BuildContext context) {
+  if (_sheetOpen) return;
+  _sheetOpen = true;
   final screen = _screenName();
   // 표에는 주소도 같이 남겨 대시보드에서 찾기 쉽게
   final route = feedbackRoutes.current;
   final saved = route == null || route == Routes.main ? screen : '$screen ($route)';
   final controller = TextEditingController();
   showAppSheet<void>(context, builder: (sheet) => _FeedbackForm(controller: controller, screen: screen, saved: saved))
-      .whenComplete(controller.dispose);
+      .whenComplete(() {
+    _sheetOpen = false;
+    controller.dispose();
+  });
 }
 
 class _FeedbackForm extends StatefulWidget {
