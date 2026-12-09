@@ -10,7 +10,7 @@ import 'meal_post.dart';
 
 /// 목업 AI 칼로리 추정: 그 끼니 식단표보다 조금 많게. 실제로는 AI 답변에서 받는다 (결정 d1107-2)
 int _estimateKcal(String slot) {
-  final planned = mealDays[0].where((m) => m.title == slot).firstOrNull?.kcal;
+  final planned = demo.todayMeals.where((m) => m.title == slot).firstOrNull?.kcal;
   return planned == null ? 300 : (planned * 1.1).round();
 }
 

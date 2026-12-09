@@ -405,6 +405,18 @@ class DemoState extends ChangeNotifier {
     return '$where · $minutes · 주 $daysPerWeek';
   }
 
+  /// 오늘이 월(0)~일(6) 중 어느 칸인지. 식단·운동 탭의 '오늘' 칸과 홈 오늘 루틴·식단이 같이 쓴다 (리뷰 12/05 #2)
+  /// 시험에서는 todayOverride로 요일을 고정한다
+  int? todayOverride;
+  int get todayIndex => todayOverride ?? DateTime.now().weekday - 1;
+
+  /// 오늘 루틴
+  WorkoutDay get todayWorkout => week[todayIndex];
+
+  /// 요일별 식단. 목업 식단 2개를 요일로 돌려 쓴다
+  List<Meal> mealsOn(int day) => mealDays[day % 2];
+  List<Meal> get todayMeals => mealsOn(todayIndex);
+
   /// 이번 주 운동하는 날 수 (쉬는 날 제외)
   int get workoutDaysThisWeek => week.where((d) => !d.isRest).length;
 
@@ -425,7 +437,7 @@ class DemoState extends ChangeNotifier {
   /// 올린 끼니는 먹은 것으로 보고 두 번 세지 않는다 (결정 d1107-2)
   int get todayEatenKcal {
     var sum = 0;
-    for (final m in mealDays[0]) {
+    for (final m in todayMeals) {
       final posted = postedKcal(m.title);
       if (posted != null) {
         sum += posted;

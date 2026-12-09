@@ -204,7 +204,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     }
     final minutes = DateTime.now().difference(session.startedAt).inMinutes;
     final sets = session.doneSets;
-    final todayItems = demo.week[0].items;
+    final todayItems = demo.todayWorkout.items;
     // 다음 운동으로 알고 잘못 눌렀을 때 되돌릴 수 있게 지금 상태를 기억한다 (리뷰 12/06 #3)
     final beforeChecked = {...demo.checked};
     final beforeAdded = {...demo.checkedAdded};

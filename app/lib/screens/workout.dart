@@ -19,7 +19,7 @@ class WorkoutTab extends StatefulWidget {
 }
 
 class _WorkoutTabState extends State<WorkoutTab> {
-  int weekday = 0; // 0 = 오늘
+  int weekday = demo.todayIndex; // 처음에는 오늘 요일 칸 (리뷰 12/05 #2)
 
   void _finish() {
     if (demo.isGuest) {
@@ -78,7 +78,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
   @override
   Widget build(BuildContext context) {
     final day = demo.week[weekday];
-    final isToday = weekday == 0;
+    final isToday = weekday == demo.todayIndex;
     // 운동 직전에 한 손으로 바로 누르게 '운동 시작'은 화면 아래에 고정 (리뷰 10/30 #3)
     final showStart = isToday && !day.isRest && !demo.workoutDone;
     return Column(children: [
@@ -91,12 +91,12 @@ class _WorkoutTabState extends State<WorkoutTab> {
       _IntensityGuide(),
       // 7일을 모두 보여 주고, 쉬는 날은 칩에 '휴식'으로 표시한다
       DayChips(
-          // 오늘 칩에는 '오늘'을 붙인다 (리뷰 10/30 #6). 목업에서는 늘 첫 칸이 오늘이다
+          // 오늘 칩에는 '오늘'을 붙인다 (리뷰 10/30 #6). 오늘은 실제 요일 칸 (리뷰 12/05 #2)
           labels: [
             for (var i = 0; i < 7; i++) '${dayLabels[i]}${demo.week[i].isRest ? ' 휴식' : ''}',
           ],
           selected: weekday,
-          today: 0,
+          today: demo.todayIndex,
           onSelect: (i) => setState(() => weekday = i)),
       H2(demo.place == '둘 다' && !day.isRest ? '${day.title} (${day.atHome ? '집' : '헬스장'})' : day.title, top: 0),
       if (!day.isRest)
@@ -140,7 +140,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
           if (picked is List<String> && picked.isNotEmpty) {
             demo.update(() => demo.addedExercises.addAll(picked.where((n) => !demo.addedExercises.contains(n))));
             if (context.mounted) toast(context, '${picked.length}개 운동을 오늘 루틴에 추가했어요');
-            setState(() => weekday = 0);
+            setState(() => weekday = demo.todayIndex);
           }
         },
       ),

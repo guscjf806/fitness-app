@@ -21,7 +21,7 @@ class HomeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final target = demo.tdee.target;
-    final today = demo.week[0];
+    final today = demo.todayWorkout;
     final goals = [
       ('식단 1끼 기록하기', demo.mealPostedToday, () => Navigator.pushNamed(context, Routes.mealPost)),
       // 쉬는 날에는 끝낼 방법이 없는 목표라 뺀다 (리뷰 11/06 #3)
@@ -215,7 +215,7 @@ class _TodayMealRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-        for (final m in mealDays[0])
+        for (final m in demo.todayMeals)
           LineRow(
             rightBelowOnLargeText: true,
             showArrow: true,

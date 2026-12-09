@@ -34,4 +34,16 @@ void main() {
     await demo.load();
     expect(demo.eatenMeals, isEmpty);
   });
+
+  test('#2 오늘 칸은 실제 요일이고, 홈 오늘 루틴·식단·칼로리도 그 요일에서 가져온다', () {
+    addTearDown(() => demo.todayOverride = 0);
+    demo.todayOverride = null;
+    expect(demo.todayIndex, DateTime.now().weekday - 1);
+    demo.todayOverride = 5; // 토요일
+    expect(demo.todayWorkout.title, demo.week[5].title);
+    expect(demo.todayMeals, same(demo.mealsOn(5)));
+    demo.eatenMeals.add('아침');
+    final kcal = demo.mealsOn(5).firstWhere((m) => m.title == '아침').kcal;
+    expect(demo.todayEatenKcal, kcal);
+  });
 }
