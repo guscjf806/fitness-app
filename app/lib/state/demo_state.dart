@@ -138,6 +138,12 @@ class DemoState extends ChangeNotifier {
         null => null,
       };
 
+  /// 홈 미션 카드 제목. 보낸 지 7일이 지났으면 '이번 주'를 빼서 지난 미션이 이번 주 것으로 보이지 않게 (리뷰 12/05 #3)
+  String missionTitle(String member, DateTime now) => switch (missionSentAt[member]) {
+        final d? when now.difference(d).inDays >= 7 => '선생님이 준 미션',
+        _ => '선생님이 준 이번 주 미션',
+      };
+
   /// 회원 관리의 미션 칸에 미리 고를 회원 (리뷰 11/07 #6)
   String? missionMember;
 

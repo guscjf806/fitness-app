@@ -46,4 +46,13 @@ void main() {
     final kcal = demo.mealsOn(5).firstWhere((m) => m.title == '아침').kcal;
     expect(demo.todayEatenKcal, kcal);
   });
+
+  test('#3 보낸 지 7일이 지난 미션은 제목에서 이번 주를 뺀다', () {
+    final sent = DateTime(2026, 12, 1);
+    demo.missionSentAt['테스트'] = sent;
+    addTearDown(() => demo.missionSentAt.remove('테스트'));
+    expect(demo.missionTitle('테스트', sent.add(const Duration(days: 6))), '선생님이 준 이번 주 미션');
+    expect(demo.missionTitle('테스트', sent.add(const Duration(days: 7))), '선생님이 준 미션');
+    expect(demo.missionTitle('없는 회원', sent), '선생님이 준 이번 주 미션');
+  });
 }
