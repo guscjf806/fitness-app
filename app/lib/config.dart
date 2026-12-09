@@ -18,6 +18,9 @@ class AppConfig {
   /// 일반(무료) 회원의 월 AI 사용 횟수 (식단·운동 루틴 생성 + 식단 AI 답변). 확정 5회 (사용자 결정 2026-11-19)
   static const freeMonthlyAiLimit = 5;
 
+  /// 구독 회원의 월 AI 사용 횟수. 하루 한 번꼴, AI 비용이 구독료를 넘지 않게 (결정 d1201-2)
+  static const subscribedMonthlyAiLimit = 30;
+
   /// 수업 일지 영상 보관 기간: PT 중에는 계속 두고, PT가 끝난 날부터 30일 뒤 지운다 (사용자 결정 2026-11-19)
   static const videoKeepDays = 30;
 

@@ -357,9 +357,11 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
     return AppPage(title: '구독', children: [
       // 무제한으로 오해하지 않게 '더 많이', 몇 회로 느는지와 자동 연장·해지를 함께 알린다 (리뷰 11/03 #6)
       const H1('AI를 더 많이 쓰세요'),
-      const AppCard(child: BulletList(['식단·운동 루틴 생성 횟수 확대', 'AI 식단 답변 횟수 확대', '기록 지키기권 추가'])),
-      Muted('무료는 AI를 한 달에 ${AppConfig.freeMonthlyAiLimit}회 쓸 수 있어요. 구독하면 몇 회로 늘어나는지는 출시 전에 정해요.',
-          bottom: AppSpace.m),
+      AppCard(
+          child: BulletList(
+              ['AI 사용 한 달 ${AppConfig.freeMonthlyAiLimit}회 → ${AppConfig.subscribedMonthlyAiLimit}회 (식단·운동 루틴 생성, AI 식단 답변)', '기록 지키기권 추가'])),
+      // 구독 횟수 확정 (결정 d1201-2)
+      Muted('AI 사용은 식단·운동 루틴 생성과 식단 답변을 합쳐 세요. 매월 1일에 다시 채워져요.', bottom: AppSpace.m),
       Seg(options: ['월', _yearLabel], value: bill, onChanged: (v) => setState(() => bill = v)),
       BigNumber(bill == '월' ? '월 ${formatNumber(AppConfig.monthlyPrice)}원' : '연 ${formatNumber(AppConfig.yearlyPrice)}원'),
       // 가격 판단에 중요한 월 환산은 회색 안내와 구분되게 굵은 청록 글씨로 (디자인 리뷰 11/03 #3, 글자 대비 11/22 #3)
