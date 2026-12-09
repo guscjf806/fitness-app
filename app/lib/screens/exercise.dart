@@ -28,6 +28,12 @@ List<String> myPainFor(ExerciseInfo e) =>
 /// 검색할 때 띄어쓰기를 무시한다: '벤치 프레스'로도 '벤치프레스'를 찾는다 (리뷰 10/27 #4)
 String _squash(String s) => s.replaceAll(RegExp(r'\s+'), '');
 
+/// 부위·기구·검색어 거르기. 운동 고르기와 찾아보기가 같이 쓴다 (디자인 리뷰 12/09 #2)
+bool _matches(ExerciseInfo e, {required String query, required String part, required String equipment}) =>
+    (part == '전체' || e.part == part) &&
+    (equipment == '전체' || e.equipment == equipment) &&
+    (_squash(query).isEmpty || _squash(e.name).contains(_squash(query)));
+
 /// S21 운동 추가하기. 고른 종목 이름 목록을 돌려준다.
 /// arguments: 한 번에 고를 수 있는 개수 (선생님 일지는 1개)
 class ExercisePickerScreen extends StatefulWidget {
@@ -52,9 +58,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
 
   List<ExerciseInfo> get filtered => [
         for (final e in exercises)
-          if ((part == '전체' || e.part == part) &&
-              (equipment == '전체' || e.equipment == equipment) &&
-              (_squash(query).isEmpty || _squash(e.name).contains(_squash(query))) &&
+          if (_matches(e, query: query, part: part, equipment: equipment) &&
               (!favoriteOnly || demo.favorites.contains(e.id)) &&
               (!fitOnly || fitsMyCondition(e)))
             e,
@@ -264,10 +268,7 @@ class _ExerciseBrowseTabState extends State<ExerciseBrowseTab> {
   Widget build(BuildContext context) {
     final list = [
       for (final e in exercises)
-        if ((part == '전체' || e.part == part) &&
-            (equipment == '전체' || e.equipment == equipment) &&
-            (_squash(query).isEmpty || _squash(e.name).contains(_squash(query))))
-          e,
+        if (_matches(e, query: query, part: part, equipment: equipment)) e,
     ];
     return TabBody(children: [
       const H1('운동 찾아보기'),
