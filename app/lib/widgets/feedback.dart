@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../routes.dart';
-import '../screens/main_shell.dart';
 import '../state/demo_state.dart';
+import '../state/main_tabs.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
 
@@ -31,8 +31,7 @@ final feedbackRoutes = FeedbackRouteTracker();
 String _screenName() {
   final route = feedbackRoutes.current ?? '';
   if (route == Routes.main) {
-    // 선생님은 식단 탭이 없어 홈이 보인다 (main_shell.dart의 visible과 같게)
-    final tab = demo.role == 'trainer' && demo.tab == 1 ? 0 : demo.tab;
+    final tab = currentTab;
     final name = tabLabel(tab);
     if (tab == 3 && demo.role == 'trainer') return '$name · ${demo.trainerView}';
     if (tab == 3 && name == 'PT') return '$name · ${demo.ptView}';
