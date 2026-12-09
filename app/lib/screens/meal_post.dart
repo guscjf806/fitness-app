@@ -6,7 +6,6 @@ import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
-import '../widgets/failure.dart';
 import 'meal_reply.dart';
 
 /// 지금 시각에 맞는 끼니 (식단 올리기의 처음 값)
@@ -38,13 +37,18 @@ class _MealPostScreenState extends State<MealPostScreen> {
       toast(context, '오늘 올릴 수 있는 ${AppConfig.ptDailyPhotoLimit}번을 다 썼어요. 내일 다시 올려 주세요');
       return;
     }
-    if (demo.quotaExhausted) {
-      showQuotaExhausted(context);
-      return;
-    }
     // 사진이나 글 중 하나만 있어도 올린다 (결정 d1101-2)
     if (!photoPicked && note.trim().isEmpty) {
       toast(context, '사진이나 설명을 넣어 주세요');
+      return;
+    }
+    // 무료 횟수를 다 썼으면 막지 않고 AI 답변 없이 기록만 남긴다. 기록 습관·연속 기록이 끊기지 않게 (결정 d1201-1)
+    if (demo.quotaExhausted) {
+      demo.update(() => demo.mealPosts.insert(
+          0, MealPost('오늘 $slot', note.isEmpty ? '(설명 없음)' : note, '', isToday: true, hasPhoto: photoPicked, replied: false, recordOnly: true)));
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.pop(context);
+      toastOn(messenger, '$slot을 기록했어요. AI 답변 없이 저장했어요');
       return;
     }
     demo.update(() => demo.mealPosts.insert(
@@ -106,15 +110,17 @@ class _MealPostScreenState extends State<MealPostScreen> {
       else if (demo.quotaExhausted)
         // 빨강은 통증 같은 위험 안내에만. 횟수 한도는 주황 (디자인 리뷰 11/22 #2)
         // 언제 다시 생기는지도 함께. 횟수 소진 시트와 같은 말 (리뷰 12/01 #2)
-        WarningBox('이번 달 무료 횟수를 다 썼어요',
-            detail: '${AppConfig.nextQuotaReset(DateTime.now()).month}월 1일에 다시 ${AppConfig.freeMonthlyAiLimit}회가 생겨요',
+        // 다 써도 기록은 남길 수 있다고 먼저 알린다 (결정 d1201-1)
+        WarningBox('이번 달 AI 무료 횟수를 다 썼어요',
+            detail: '올리면 AI 답변 없이 사진·메모만 기록돼요. '
+                '${AppConfig.nextQuotaReset(DateTime.now()).month}월 1일에 다시 ${AppConfig.freeMonthlyAiLimit}회가 생겨요',
             top: 0,
             caution: true)
       else
         Muted(demo.ptFree
             ? '올리면 AI가 확인해서 답변해요 · PT 회원은 무료예요 (오늘 ${demo.photosToday} / ${AppConfig.ptDailyPhotoLimit}번)'
             : '올리면 AI가 확인해서 답변해요 · 이번 달 ${demo.aiUsedShown} / ${AppConfig.freeMonthlyAiLimit}회 사용'),
-      AppButton('올리기', onPressed: demo.photoLimitReached ? null : _post),
+      AppButton(demo.quotaExhausted && !demo.photoLimitReached ? '기록만 하기' : '올리기', onPressed: demo.photoLimitReached ? null : _post),
     ]),
     );
   }

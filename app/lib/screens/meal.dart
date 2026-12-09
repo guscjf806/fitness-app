@@ -59,13 +59,16 @@ class _MealTabState extends State<MealTab> {
       if (demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요. 아래 버튼으로 첫 끼니를 올려 보세요.'),
       for (var i = 0; i < demo.mealPosts.length; i++)
         AppCard(
-          showArrow: true,
-          onTap: () => Navigator.pushNamed(context, Routes.mealReply, arguments: i),
+          // 기록만 한 글은 열어 볼 AI 답변이 없다 (결정 d1201-1)
+          showArrow: !demo.mealPosts[i].recordOnly,
+          onTap: demo.mealPosts[i].recordOnly ? null : () => Navigator.pushNamed(context, Routes.mealReply, arguments: i),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(demo.mealPosts[i].date, style: AppText.bodyStrong),
             Muted(demo.mealPosts[i].note, bottom: AppSpace.xs),
             // 답변을 못 받은 글에 답변 첫 줄이 보이면 답이 온 줄 안다 (리뷰 11/16 #1)
-            if (demo.replyPending.contains(demo.mealPosts[i]))
+            if (demo.mealPosts[i].recordOnly)
+              const Muted('AI 답변 없이 기록만 했어요', bottom: 0)
+            else if (demo.replyPending.contains(demo.mealPosts[i]))
               const MealPostStatus(MealReplyState.pending)
             else if (demo.mealPosts[i].replied) ...[
               // 나가 있는 동안 온 답변은 열어 볼 때까지 표시한다 (결정 d1116-1)
@@ -162,6 +165,7 @@ String _checkLabel(String slot) {
   if (demo.postedReplying(slot)) return '올림 · 답변 받는 중';
   // 답변을 못 받은 끼니는 칼로리 없이 알린다 (결정 d1113-2)
   if (demo.postedUnreplied(slot)) return '올림 · 답변 못 받음';
+  if (demo.postedRecordOnly(slot)) return '올림 · 기록만';
   final kcal = demo.postedKcal(slot);
   if (kcal == null) return demo.eatenMeals.contains(slot) ? '먹었어요 · ${demo.eatenAmount(slot)}' : '먹었어요';
   return demo.postedKcalEdited(slot) ? '올림 · $kcal kcal (고친 값)' : '올림 · 약 $kcal kcal';

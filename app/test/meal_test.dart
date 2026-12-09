@@ -134,9 +134,29 @@ void main() {
   testWidgets('#1 다 썼으면 올리기 전에 알린다', (tester) async {
     demo.aiUsed = 5;
     await openPost(tester);
-    expect(findText('이번 달 무료 횟수를 다 썼어요'), findsOneWidget);
+    expect(findText('이번 달 AI 무료 횟수를 다 썼어요'), findsOneWidget);
     // 리뷰 12/01 #2 언제 다시 생기는지도 보인다
     expect(findTextContaining('1일에 다시 5회가 생겨요'), findsOneWidget);
+  });
+  testWidgets('결정 d1201-1 다 썼으면 막지 않고 AI 답변 없이 기록만 남긴다', (tester) async {
+    demo.aiUsed = 5;
+    addTearDown(() => demo.aiUsed = 2);
+    await openPost(tester);
+    expect(findTextContaining('AI 답변 없이 사진·메모만 기록돼요'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '샐러드');
+    await tester.pumpAndSettle();
+    final before = demo.mealPosts.length;
+    await tap(tester, findText('기록만 하기'));
+    await tester.pumpAndSettle();
+    expect(demo.mealPosts.length, before + 1);
+    final post = demo.mealPosts.first;
+    expect(post.recordOnly, isTrue);
+    expect(demo.aiUsed, 5, reason: '기록만 하면 AI 횟수를 쓰지 않는다');
+    expect(demo.mealPostedToday, isTrue);
+    expect(findTextContaining('AI 답변 없이 저장했어요'), findsOneWidget);
+    expect(demo.postedRecordOnly(post.date.substring(3)), isTrue);
+    expect(demo.postedUnreplied(post.date.substring(3)), isFalse);
+    demo.mealPosts.removeAt(0);
   });
   testWidgets('결정 d1101-2 사진이나 글 하나만 있어도 올리고, 글만이면 사진 안내', (tester) async {
     await openPost(tester);

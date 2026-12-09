@@ -475,7 +475,11 @@ class DemoState extends ChangeNotifier {
   bool postedUnreplied(String slot) =>
       postedKcal(slot) == null &&
       !postedReplying(slot) &&
-      postedToday(slot);
+      mealPosts.any((p) => p.isToday && p.date == '오늘 $slot' && !p.recordOnly);
+
+  /// 오늘 그 끼니를 AI 답변 없이 기록만 했는지 (결정 d1201-1). 먹은 것으로 체크하고 칼로리는 안 더한다
+  bool postedRecordOnly(String slot) =>
+      postedKcal(slot) == null && mealPosts.any((p) => p.isToday && p.date == '오늘 $slot' && p.recordOnly);
 
   /// 오늘 그 끼니에 올린 글의 AI 답변을 아직 받는 중인지 (리뷰 11/17 #1)
   bool postedReplying(String slot) =>

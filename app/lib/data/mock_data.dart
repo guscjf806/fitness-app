@@ -186,7 +186,7 @@ const homeDumbbellSessions = [
 
 class MealPost {
   const MealPost(this.date, this.note, this.reply,
-      {this.isToday = false, this.hasPhoto = true, this.kcal, this.kcalEdited = false, this.replied = true, this.seen = true});
+      {this.isToday = false, this.hasPhoto = true, this.kcal, this.kcalEdited = false, this.replied = true, this.seen = true, this.recordOnly = false});
   final String date;
   final String note;
   final String reply;
@@ -219,6 +219,9 @@ class MealPost {
 
   /// 받은 답변을 회원이 봤는지. false면 목록에 '답변 왔어요'로 보인다 (결정 d1116-1)
   final bool seen;
+
+  /// AI 무료 횟수를 다 써서 답변 없이 사진·메모만 남긴 글 (결정 d1201-1). AI를 부르지 않고 횟수도 쓰지 않는다
+  final bool recordOnly;
 }
 
 /// 의료 조언 안내는 답변 화면 아래(Disclaimer)에 따로 있어 답변 글에는 넣지 않는다. 실제 AI 답변도 같게 (디자인 리뷰 11/30 #4)
