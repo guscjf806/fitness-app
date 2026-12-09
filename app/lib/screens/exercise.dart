@@ -20,6 +20,11 @@ const _levelLabel = {1: '초급', 2: '중급', 3: '상급'};
 bool fitsMyCondition(ExerciseInfo e) => exerciseAllowed(e,
     atHome: demo.place == '집', homeGear: demo.homeGear, quiet: demo.noise == '예', painAreas: demo.painAreas);
 
+/// 내 아픈 부위와 겹치는 부위. 선생님은 회원에게 보여 주거나 회원 일지용으로 고르니 본인 통증 경고는 숨긴다
+/// (디자인 리뷰 11/10 #5, 12/09 #1: 운동 고르기와 운동 설명이 같이 쓴다)
+List<String> myPainFor(ExerciseInfo e) =>
+    demo.role == 'trainer' ? const [] : e.avoidFor.where(demo.painAreas.contains).toList();
+
 /// 검색할 때 띄어쓰기를 무시한다: '벤치 프레스'로도 '벤치프레스'를 찾는다 (리뷰 10/27 #4)
 String _squash(String s) => s.replaceAll(RegExp(r'\s+'), '');
 
@@ -137,8 +142,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                       WordText(e.name, style: AppText.bodyStrong),
                       Muted('${e.part} · ${e.equipment}${e.level == 3 ? ' · 상급' : ''}', bottom: 0),
                       // '내 조건 맞춤'을 꺼도 아픈 부위와 겹치면 표시한다 (리뷰 10/27 #2)
-                      if (e.avoidFor.any(demo.painAreas.contains))
-                        PainTag(e.avoidFor.where(demo.painAreas.contains).toList()),
+                      if (myPainFor(e).isNotEmpty) PainTag(myPainFor(e)),
                     ]),
                   ),
                   IconButton(
@@ -188,8 +192,7 @@ class ExerciseDetailScreen extends StatelessWidget {
     if (e == null) {
       return AppPage(title: arg, children: const [Muted('선생님이 직접 추가한 운동이라 설명이 없어요.')]);
     }
-    // 선생님은 회원에게 보여 주려고 여는 화면이라 본인 통증 경고는 띄우지 않는다 (디자인 리뷰 11/10 #5)
-    final painHit = demo.role == 'trainer' ? const <String>[] : e.avoidFor.where(demo.painAreas.contains).toList();
+    final painHit = myPainFor(e);
     Widget related(String label, String? id) {
       if (id == null) return const SizedBox.shrink();
       final r = exerciseById(id)!;
