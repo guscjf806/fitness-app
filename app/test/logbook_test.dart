@@ -161,7 +161,9 @@ void main() {
     await tester.pumpAndSettle();
     demo.update(() => demo.tab = 3);
     await tester.pumpAndSettle();
-    expect(findText('예시: PT를 시작하면 이렇게 받아요'), findsOneWidget);
+    // 1차 일반 회원의 네 번째 탭은 '내 기록'. 로그인한 회원에게는 예시 안내가 없다 (결정 d1201-3)
+    expect(findText('내 기록'), findsWidgets);
+    expect(findTextContaining('예시 기록이에요'), findsNothing);
     demo.switchRole('guest');
     expect(demo.greeting, '안녕하세요');
   });

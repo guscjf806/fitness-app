@@ -11,13 +11,16 @@ import 'home.dart';
 import 'logbook.dart';
 import 'meal.dart';
 import 'profile.dart';
+import 'records.dart';
 import 'workout.dart';
 
 /// 하단 탭 5개: 홈 / 식단 / 운동 / 운동일지 / 내 정보
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
 
-  Widget _logbookTab() => switch (demo.role) {
+  Widget _logbookTab() => recordsTab
+      ? RecordsScreen(asTab: true) // 결정 d1201-3
+      : switch (demo.role) {
         'trainer' => MemberManageTab(), // S18
         'member' => LogListTab(), // S13
         // S12. 로그인한 회원이 연결을 끊었으면 받은 일지를 계속 본다

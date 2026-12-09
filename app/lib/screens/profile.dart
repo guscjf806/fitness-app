@@ -5,6 +5,7 @@ import '../config.dart';
 import '../routes.dart';
 import '../services/auth_service.dart';
 import '../state/demo_state.dart';
+import '../state/main_tabs.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'logbook.dart';
@@ -130,6 +131,7 @@ class ProfileTab extends StatelessWidget {
         ),
       ],
       const HelpRows(),
+      if (recordsTab) const _PtInquiryRow(),
       const H2('계정'),
       // 1차는 트레이너 기능을 숨긴다 (리뷰 12/01 #1)
       if (role == 'user' && AppConfig.trainerFeatures)
@@ -188,8 +190,22 @@ class _GuestProfile extends StatelessWidget {
       const _ConditionRows(),
       const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', bottom: 0),
       const HelpRows(),
+      if (recordsTab) const _PtInquiryRow(),
     ]);
   }
+}
+
+/// 네 번째 탭이 '내 기록'으로 바뀌어 PT 문의는 내 정보에 한 줄로 남긴다 (결정 d1201-3)
+class _PtInquiryRow extends StatelessWidget {
+  const _PtInquiryRow();
+
+  @override
+  Widget build(BuildContext context) => LineRow(
+        left: const Text('PT 문의하기'),
+        right: const Muted('카카오톡', bottom: 0),
+        showArrow: true,
+        onTap: () => openKakaoChannel(context),
+      );
 }
 
 /// 로그아웃·계정 삭제. 둘 다 한 번 묻고 실행한다 (디자인 리뷰 12/02 #4)

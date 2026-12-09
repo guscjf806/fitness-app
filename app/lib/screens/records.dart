@@ -10,7 +10,10 @@ import '../widgets/common.dart';
 
 /// S20 내 기록 (연속 기록 · 통계)
 class RecordsScreen extends StatefulWidget {
-  const RecordsScreen({super.key});
+  const RecordsScreen({super.key, this.asTab = false});
+
+  /// 아래 네 번째 탭으로 보일 때 (결정 d1201-3). 뒤로 가기 없이 탭 제목으로
+  final bool asTab;
 
   @override
   State<RecordsScreen> createState() => _RecordsScreenState();
@@ -21,9 +24,15 @@ class _RecordsScreenState extends State<RecordsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AppPage(title: '내 기록', children: [
+    final children = [
       Seg(options: const ['연속 기록', '통계'], value: view, onChanged: (v) => setState(() => view = v)),
       if (view == '연속 기록') ..._streak(context) else ..._stats(),
+    ];
+    if (!widget.asTab) return AppPage(title: '내 기록', children: children);
+    return TabBody(children: [
+      const H1('내 기록'),
+      if (demo.isGuest) const GuestBanner('예시 기록이에요. 로그인하면 내 식단·운동 기록이 여기에 쌓여요.'),
+      ...children,
     ]);
   }
 
