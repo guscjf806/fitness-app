@@ -631,12 +631,12 @@ class DemoState extends ChangeNotifier {
 
   static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
-  /// 오늘 운동(체크·추가한 운동·완료)과 진행 중인 운동을 폰에 저장한다. 새로고침·앱 종료에도 남게 (리뷰 12/06 #1)
+  /// 오늘 운동(체크·추가한 운동·완료)·먹은 끼니와 진행 중인 운동을 폰에 저장한다. 새로고침·앱 종료에도 남게 (리뷰 12/06 #1)
   /// 둘러보기(게스트)는 저장하지 않는다는 안내대로 지운다
   Future<void> saveWorkout() async {
     final p = await SharedPreferences.getInstance();
     if (isGuest) {
-      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session']) {
+      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session', 'eatenMeals']) {
         await p.remove(k);
       }
       return;
@@ -646,6 +646,8 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('checked', [for (final i in checked) '$i']);
     await p.setStringList('checkedAdded', checkedAdded.toList());
     await p.setStringList('addedExercises', addedExercises);
+    // 오늘 '먹었어요'를 누른 끼니와 양. 새로고침해도 오늘 칼로리·목표 체크가 풀리지 않게 (리뷰 12/05 #1)
+    await p.setStringList('eatenMeals', [for (final m in eatenMeals) '$m|${eatenAmount(m)}']);
     if (session == null) {
       await p.remove('session');
     } else {
@@ -716,12 +718,18 @@ class DemoState extends ChangeNotifier {
       for (final s in p.getStringList('weightLogs') ?? <String>[])
         WeightLog(s.split('|').first, double.tryParse(s.split('|').last) ?? 0),
     ];
-    // 오늘 체크·완료는 같은 날에만 이어 받는다
+    // 오늘 체크·완료·먹은 끼니는 같은 날에만 이어 받는다. 날짜가 바뀌면 빈 채로 시작
     if (p.getString('workoutDay') == _day(DateTime.now())) {
       workoutDone = p.getBool('workoutDone') ?? workoutDone;
       checked.addAll([for (final s in p.getStringList('checked') ?? const <String>[]) ?int.tryParse(s)]);
       checkedAdded.addAll(p.getStringList('checkedAdded') ?? const []);
       addedExercises.addAll((p.getStringList('addedExercises') ?? const <String>[]).where((n) => !addedExercises.contains(n)));
+      for (final e in p.getStringList('eatenMeals') ?? const <String>[]) {
+        final at = e.lastIndexOf('|');
+        if (at <= 0) continue;
+        eatenMeals.add(e.substring(0, at));
+        eatenAmounts[e.substring(0, at)] = e.substring(at + 1);
+      }
     }
     // 진행 중인 운동은 날짜와 상관없이 이어 받는다. 다음 날이 되면 어떻게 할지는 결정 d1206-1을 기다린다
     final saved = p.getString('session');
