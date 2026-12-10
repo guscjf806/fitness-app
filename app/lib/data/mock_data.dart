@@ -328,11 +328,13 @@ const lastLogDates = {'김지아': '10월 6일', '이도현': '10월 2일'};
 const exerciseNames = ['벤치프레스', '바벨 스쿼트', '랫 풀다운', '오버헤드 프레스', '데드리프트', '레그 프레스'];
 const stamps = ['참 잘했어요', '꾸준해요', '자세 좋아요'];
 
-/// 데모 달력: 2026년 10월, 오늘은 12일(월)로 가정
+/// 데모 일지 날짜: 2026년 10월 12일(월)로 가정
 const demoToday = 12;
 final demoTodayDate = DateTime(2026, 10, demoToday);
-const monthDoneDays = [1, 2, 3, 5, 6, 8, 9];
-const monthRestDays = [4, 7, 10, 11];
+
+/// 내 기록 달력의 예시 기록: 오늘부터 며칠 전에 운동했는지·쉬었는지. 이번 달 안의 날만 보인다 (리뷰 12/10 #1)
+const recentDoneDaysAgo = [3, 4, 6, 7, 9, 10, 11];
+const recentRestDaysAgo = [1, 2, 5, 8];
 
 /// 지난달까지의 최장 연속 기록 (목업)
 const pastLongestStreak = 12;

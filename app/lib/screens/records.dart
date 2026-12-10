@@ -7,6 +7,7 @@ import '../data/mock_data.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/streak_week.dart';
 
 /// S20 내 기록 (연속 기록 · 통계)
 class RecordsScreen extends StatefulWidget {
@@ -38,7 +39,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
 
   List<Widget> _streak(BuildContext context) {
     // 고정 숫자 대신 데이터에서 계산한다 (리뷰 11/03 #7)
-    final monthCount = monthDoneDays.length + (demo.workoutDone ? 1 : 0);
+    final monthCount = recentDoneDaysAgo.where((ago) => ago < demo.today.day).length + (demo.workoutDone ? 1 : 0);
     final longest = math.max(pastLongestStreak, demo.streak);
     final badges = [
       ('첫 식단', demo.mealPosts.isNotEmpty, '식단을 처음 올리면 받아요'),
@@ -58,15 +59,16 @@ class _RecordsScreenState extends State<RecordsScreen> {
           // 어느 날인지 알 수 있게 동그라미 아래에 요일을 쓴다.
           // 마지막 칸은 '오늘'로 쓰고 색을 달리해, 아직 안 한 날처럼 보이지 않게 (디자인 리뷰 11/03 #2)
           // 7칸을 똑같이 나눠 큰 글씨에서도 동그라미가 글자 가운데에 서게 (디자인 리뷰 11/11 #3)
+          // 요일·기록 여부는 홈 동그라미와 같은 계산 (리뷰 12/10 #1)
           Row(children: [
-            for (var i = 1; i <= 7; i++)
+            for (var k = 6; k >= 0; k--)
               Expanded(
                 child: Column(children: [
-                  _Dot(on: i < 7 || demo.recordedToday, today: i == 7),
+                  _Dot(on: recentDayDone(k), today: k == 0),
                   const SizedBox(height: AppSpace.xxs),
-                  Text(i == 7 ? '오늘' : dayLabels[DateTime(2026, 10, demoToday - 7 + i).weekday - 1],
+                  Text(recentDayName(k),
                       softWrap: false,
-                      style: i == 7
+                      style: k == 0
                           ? AppText.smallAccent
                           : AppText.smallSub),
                 ]),
@@ -91,12 +93,14 @@ class _RecordsScreenState extends State<RecordsScreen> {
 
   List<Widget> _stats() {
     final done = demo.workoutDone ? 1 : 0;
-    // 2026년 10월 1일은 목요일 → 앞에 빈칸 3개
-    final cells = <int?>[null, null, null, for (var d = 1; d <= 31; d++) d];
+    // 오늘이 든 달. 1일의 요일만큼 앞에 빈칸 (리뷰 12/10 #1)
+    final today = demo.today;
+    final blanks = DateTime(today.year, today.month, 1).weekday - 1;
+    final cells = <int?>[for (var i = 0; i < blanks; i++) null, for (var d = 1; d <= DateUtils.getDaysInMonth(today.year, today.month); d++) d];
     return [
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Muted('이번 달 운동 달력 (10월)'),
+          Muted('이번 달 운동 달력 (${today.month}월)'),
           // 칸 크기가 정해진 표라서 달력만 글자 크기에 상한을 둔다 (디자인 리뷰 11/06 #1)
           MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
@@ -157,9 +161,10 @@ class _CalendarDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final done = monthDoneDays.contains(day) || (day == demoToday && demo.workoutDone);
-    final rest = monthRestDays.contains(day);
-    final future = day > demoToday;
+    final ago = demo.today.day - day;
+    final done = recentDoneDaysAgo.contains(ago) || (ago == 0 && demo.workoutDone);
+    final rest = recentRestDaysAgo.contains(ago);
+    final future = ago < 0;
     return Center(
       child: Container(
         width: 34,
@@ -168,7 +173,7 @@ class _CalendarDay extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: done ? AppColors.primaryDark : (rest ? AppColors.primarySoft : null),
-          border: day == demoToday ? Border.all(color: AppColors.text, width: 2) : null,
+          border: ago == 0 ? Border.all(color: AppColors.text, width: 2) : null,
         ),
         // 운동한 날: 청록 동그라미에 흰 숫자, 불꽃은 숫자 아래 작게 (결정 dd1030-calendar-done)
         // 폰 글씨를 크게 키워도 칸을 넘지 않게 줄여서 그린다 (리뷰 11/06 #7)

@@ -416,6 +416,13 @@ class DemoState extends ChangeNotifier {
   int? todayOverride;
   int get todayIndex => todayOverride ?? DateTime.now().weekday - 1;
 
+  /// 오늘 날짜(시각 없이). 홈 최근 7일과 내 기록 요일·달력이 같이 쓴다 (리뷰 12/10 #1). 시험에서는 dateOverride로 고정
+  DateTime? dateOverride;
+  DateTime get today {
+    final n = dateOverride ?? DateTime.now();
+    return DateTime(n.year, n.month, n.day);
+  }
+
   /// 오늘 루틴
   WorkoutDay get todayWorkout => week[todayIndex];
 
