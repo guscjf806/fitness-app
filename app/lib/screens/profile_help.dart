@@ -13,17 +13,22 @@ import 'logbook.dart';
 /// 문의하기·약관·앱 버전. 궁금하거나 불안할 때 찾을 곳 (리뷰 12/03 #1)
 /// 약관 원문은 검토 대기라 동의 화면과 같은 초안 자리 시트를 연다
 class HelpRows extends StatelessWidget {
-  const HelpRows({super.key});
+  const HelpRows({super.key, this.showPtInquiry = false});
+
+  /// 네 번째 탭이 '내 기록'이면 PT 문의는 여기 '문의하기' 바로 아래 한 줄로 (결정 d1201-3, 디자인 리뷰 12/10 #3)
+  final bool showPtInquiry;
 
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const H2('도움·약관'),
       LineRow(left: const Text('문의하기'), showArrow: true, onTap: () => _showContact(context)),
+      if (showPtInquiry) const _PtInquiryRow(),
       LineRow(left: const Text('이용약관'), showArrow: true, onTap: () => showLegalDraft(context, '이용약관')),
       LineRow(left: const Text('개인정보처리방침'), showArrow: true, onTap: () => showLegalDraft(context, '개인정보처리방침')),
       // 처음 동의한 건강정보·국외 처리를 나중에 다시 확인하는 곳 (리뷰 12/03 #2)
       if (!demo.isGuest) LineRow(left: const Text('동의한 내용'), showArrow: true, onTap: () => _showConsents(context)),
+      // 앱 버전은 늘 마지막 줄
       LineRow(left: const Text('앱 버전'), right: const Muted(AppConfig.appVersion, bottom: 0)),
     ]);
   }
@@ -91,4 +96,16 @@ class HelpRows extends StatelessWidget {
       ]),
     );
   }
+}
+
+class _PtInquiryRow extends StatelessWidget {
+  const _PtInquiryRow();
+
+  @override
+  Widget build(BuildContext context) => LineRow(
+        left: const Text('PT 문의하기'),
+        right: const Muted('카카오톡', bottom: 0),
+        showArrow: true,
+        onTap: () => openKakaoChannel(context),
+      );
 }

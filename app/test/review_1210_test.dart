@@ -104,4 +104,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(findTextContaining('식단은 AI 답변 없이 사진·메모로 계속 기록할 수 있어요'), findsOneWidget);
   });
+
+  testWidgets('디자인 리뷰 12/10 #3 PT 문의하기는 문의하기 바로 아래, 앱 버전은 맨 끝', (tester) async {
+    await openApp(tester);
+    demo.update(() => demo.tab = 4);
+    await tester.pumpAndSettle();
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(findText('앱 버전'), 200, scrollable: page);
+    await tester.pumpAndSettle();
+    final ask = tester.getRect(findText('문의하기')).top;
+    final pt = tester.getRect(findText('PT 문의하기')).top;
+    final terms = tester.getRect(findText('이용약관')).top;
+    final version = tester.getRect(findText('앱 버전')).top;
+    expect(ask < pt && pt < terms, isTrue, reason: '문의하기 → PT 문의하기 → 이용약관');
+    expect(findText('PT 문의하기'), findsOneWidget);
+    expect(version, greaterThan(pt));
+  });
 }
