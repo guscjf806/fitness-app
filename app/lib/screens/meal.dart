@@ -9,6 +9,7 @@ import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import 'meal_post.dart';
 import 'meal_reply.dart';
 import 'onboarding/result.dart';
 
@@ -59,9 +60,11 @@ class _MealTabState extends State<MealTab> {
       if (demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요. 아래 버튼으로 첫 끼니를 올려 보세요.'),
       for (var i = 0; i < demo.mealPosts.length; i++)
         AppCard(
-          // 기록만 한 글은 열어 볼 AI 답변이 없다 (결정 d1201-1)
-          showArrow: !demo.mealPosts[i].recordOnly,
-          onTap: demo.mealPosts[i].recordOnly ? null : () => Navigator.pushNamed(context, Routes.mealReply, arguments: i),
+          // 기록만 한 글은 AI 답변 대신 올린 사진·메모를 보고 지울 수 있는 창을 연다 (결정 d1201-1, 리뷰 12/10 #3)
+          showArrow: true,
+          onTap: demo.mealPosts[i].recordOnly
+              ? () => _openRecordOnly(context, demo.mealPosts[i])
+              : () => Navigator.pushNamed(context, Routes.mealReply, arguments: i),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(demo.mealPosts[i].date, style: AppText.bodyStrong),
             Muted(demo.mealPosts[i].note, bottom: AppSpace.xs),
@@ -82,6 +85,29 @@ class _MealTabState extends State<MealTab> {
       const Disclaimer(),
     ]);
   }
+}
+
+/// 기록만 한 식단 글: 올린 사진·메모를 다시 보고, 잘못 올렸으면 지운다 (리뷰 12/10 #3)
+void _openRecordOnly(BuildContext context, MealPost post) {
+  showAppSheet<void>(
+    context,
+    builder: (sheetContext) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SheetTitle(post.date),
+      const Muted('AI 답변 없이 기록만 했어요', top: AppSpace.xxs),
+      if (post.hasPhoto) const MealPhotoBox(label: '식단 사진'),
+      Text(post.note),
+      AppButton('지우기', kind: ButtonKind.danger, onPressed: () {
+        final messenger = ScaffoldMessenger.of(context);
+        final index = demo.mealPosts.indexOf(post);
+        Navigator.pop(sheetContext);
+        if (index < 0) return;
+        demo.update(() => demo.mealPosts.removeAt(index));
+        toastOn(messenger, '${post.date} 기록을 지웠어요',
+            actionLabel: '되돌리기', onAction: () => demo.update(() => demo.mealPosts.insert(index.clamp(0, demo.mealPosts.length), post)));
+      }),
+      AppButton('닫기', kind: ButtonKind.soft, onPressed: () => Navigator.pop(sheetContext)),
+    ]),
+  );
 }
 
 class _MealCard extends StatelessWidget {

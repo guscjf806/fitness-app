@@ -1,3 +1,4 @@
+import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/widgets/streak_week.dart';
@@ -49,5 +50,25 @@ void main() {
     demo.update(() => demo.tab = 4);
     await tester.pumpAndSettle();
     expect(findText('연속 기록 · 배지'), findsNothing);
+  });
+
+  testWidgets('#3 기록만 한 식단 글을 누르면 사진·메모가 보이고, 지우고 되돌릴 수 있다', (tester) async {
+    final post = MealPost('오늘 점심', '샐러드 기록', '', isToday: true, replied: false, recordOnly: true);
+    demo.mealPosts.insert(0, post);
+    addTearDown(() => demo.mealPosts.remove(post));
+    await openApp(tester);
+    demo.update(() => demo.tab = 1);
+    await tester.pumpAndSettle();
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(findText('샐러드 기록'), 200, scrollable: page);
+    await tester.tap(findText('샐러드 기록'));
+    await tester.pumpAndSettle();
+    expect(findText('식단 사진'), findsOneWidget);
+    await tester.tap(findText('지우기'));
+    await tester.pumpAndSettle();
+    expect(demo.mealPosts.contains(post), isFalse);
+    await tester.tap(findText('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(demo.mealPosts.first, same(post));
   });
 }
