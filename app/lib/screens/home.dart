@@ -4,6 +4,7 @@ import '../data/mock_data.dart';
 import '../logic/pt_booking.dart';
 import '../routes.dart';
 import '../state/demo_state.dart';
+import '../state/main_tabs.dart';
 import '../theme/app_theme.dart';
 import 'logbook.dart';
 import '../config.dart';
@@ -76,7 +77,7 @@ class HomeTab extends StatelessWidget {
       // 연속 기록은 작은 한 줄로, 오늘의 작은 목표를 맨 위로 (결정 dd1029-home-order)
       // 7일 동그라미도 같은 줄 안에 넣어 한 덩어리·누를 곳 하나로 (디자인 리뷰 12/07 #1)
       LineRow(
-        onTap: () => Navigator.pushNamed(context, Routes.records),
+        onTap: () => openRecords(context),
         left: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           NameNoteRow(
             name: Row(mainAxisSize: MainAxisSize.min, children: [

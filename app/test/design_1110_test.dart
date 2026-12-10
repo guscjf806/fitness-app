@@ -47,9 +47,10 @@ void main() {
   });
 
   // 디자인 리뷰 12/02 #1·#2: 글씨 2배에서 줄 이름이 한 글자씩 쪼개지지 않는다 (한 줄이면 폭이 높이보다 크다)
-  for (final (tab, label) in [(4, '연속 기록 · 배지'), (1, '합계')]) {
+  // 1차 일반 회원은 '연속 기록 · 배지' 줄 대신 내 기록 탭이 있어 PT 회원으로 본다 (리뷰 12/10 #2)
+  for (final (tab, label, role) in [(4, '연속 기록 · 배지', 'member'), (1, '합계', 'user')]) {
     testWidgets('디자인 리뷰 12/02 글씨 2배에서 \'$label\'이 한 줄로 보인다', (tester) async {
-      demo.switchRole('user');
+      demo.switchRole(role);
       demo.update(() => demo.tab = tab);
       await open(tester, 2.0, Routes.main);
       await tester.scrollUntilVisible(findText(label), 200, scrollable: page());

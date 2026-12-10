@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../config.dart';
+import '../routes.dart';
 import 'demo_state.dart';
 
 bool get _trainer => demo.role == 'trainer';
@@ -51,3 +52,12 @@ String tabLabel(int i) => switch (i) {
                   : (Icons.menu_book_outlined, Icons.menu_book),
       _ => (Icons.person_outline, Icons.person),
     };
+
+/// 연속 기록 줄·'오늘 운동 완료' 카드를 누르면 내 기록으로. 탭이 있으면 페이지를 겹쳐 띄우지 않고 네 번째 탭으로 (리뷰 12/10 #2)
+void openRecords(BuildContext context) {
+  if (recordsTab) {
+    demo.update(() => demo.tab = 3);
+  } else {
+    Navigator.pushNamed(context, Routes.records);
+  }
+}

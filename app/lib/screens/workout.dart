@@ -5,6 +5,7 @@ import '../logic/intensity.dart';
 import '../routes.dart';
 import '../state/workout_session.dart';
 import '../state/demo_state.dart';
+import '../state/main_tabs.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import 'onboarding/result.dart';
@@ -154,7 +155,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
             ? Padding(
                 padding: const EdgeInsets.only(top: AppSpace.m),
                 child: AppCard(
-                  onTap: () => Navigator.pushNamed(context, Routes.records),
+                  onTap: () => openRecords(context),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const Text('오늘 운동 완료', style: AppText.bodyStrong),
                     Muted('연속 ${demo.streak}일째예요', bottom: AppSpace.xxs),

@@ -121,6 +121,8 @@ class ProfileTab extends StatelessWidget {
       if (role != 'trainer') ...[
         const H2('기록'),
         const RestModeSwitch(),
+        // 내 기록 탭이 있으면 같은 화면이라 뺀다 (리뷰 12/10 #2)
+        if (!recordsTab)
         LineRow(
           left: const Text('연속 기록 · 배지'),
           right: Muted('${demo.streak}일 · 기록 지키기권 ${demo.freezesLeft}회', bottom: 0),

@@ -37,4 +37,17 @@ void main() {
     expect(findText('이번 달 운동 달력 (12월)'), findsOneWidget);
     expect(findText('31'), findsOneWidget);
   });
+
+  testWidgets('#2 홈 연속 기록 줄을 누르면 페이지를 겹치지 않고 내 기록 탭으로, 내 정보에는 같은 줄이 없다', (tester) async {
+    await openApp(tester);
+    demo.update(() => demo.tab = 0);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(StreakWeek));
+    await tester.pumpAndSettle();
+    expect(demo.tab, 3);
+    expect(find.byType(BackButton), findsNothing);
+    demo.update(() => demo.tab = 4);
+    await tester.pumpAndSettle();
+    expect(findText('연속 기록 · 배지'), findsNothing);
+  });
 }
