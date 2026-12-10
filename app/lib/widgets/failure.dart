@@ -75,6 +75,8 @@ void showQuotaExhausted(BuildContext context) {
         const ProgressBar(1),
         Muted('${reset.month}월 ${reset.day}일에 다시 ${AppConfig.freeMonthlyAiLimit}회가 생겨요. '
             '그동안 만들어 둔 식단·운동 루틴과 기록은 그대로 쓸 수 있어요.'),
+        // 식단까지 막힌 줄 알지 않게 (결정 d1201-1, 리뷰 12/10 #5)
+        const Muted('식단은 AI 답변 없이 사진·메모로 계속 기록할 수 있어요.'),
         AppButton('구독하고 계속 쓰기', onPressed: () {
           Navigator.pop(sheetContext);
           Navigator.pushNamed(context, Routes.subscribe);

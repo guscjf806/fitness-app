@@ -1,6 +1,7 @@
 import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/widgets/failure.dart';
 import 'package:fitness_app/widgets/streak_week.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,5 +96,12 @@ void main() {
     expect(demo.aiUsed, 0);
     demo.aiUsed = 2;
     demo.mealPosts.removeWhere((m) => m.isToday);
+  });
+
+  testWidgets('#5 횟수 소진 창에 식단은 기록만 계속할 수 있다고 알린다', (tester) async {
+    await openApp(tester);
+    showQuotaExhausted(tester.element(find.byType(Scaffold).first));
+    await tester.pumpAndSettle();
+    expect(findTextContaining('식단은 AI 답변 없이 사진·메모로 계속 기록할 수 있어요'), findsOneWidget);
   });
 }
