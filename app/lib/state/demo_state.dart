@@ -664,6 +664,21 @@ class DemoState extends ChangeNotifier {
   static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
   static String _month(DateTime d) => '${d.year}-${d.month}';
 
+  /// 전날 시작해 끝내지 않은 운동. 앱을 열면 어제 기록으로 남길지 묻는다 (결정 d1206-1)
+  bool get staleSession => session != null && _day(session!.startedAt) != _day(DateTime.now());
+
+  /// 어제 하던 운동을 기록으로 남긴다: 체크한 세트의 무게를 다음 운동에 채우고, 진행 중인 운동은 닫는다.
+  /// 오늘 체크·완료에는 넣지 않는다 (어제 한 운동이라서)
+  void keepStaleSession() => update(() {
+        for (final x in session?.items ?? const <SessionExercise>[]) {
+          final kg = x.sets.where((s) => s.done && s.kg.trim().isNotEmpty).lastOrNull?.kg.trim();
+          if (kg != null) lastWeights[x.name] = kg;
+        }
+        session = null;
+      });
+
+  void dropStaleSession() => update(() => session = null);
+
   /// 오늘 운동(체크·추가한 운동·완료)·먹은 끼니와 진행 중인 운동을 폰에 저장한다. 새로고침·앱 종료에도 남게 (리뷰 12/06 #1)
   /// 둘러보기(게스트)는 저장하지 않는다는 안내대로 지운다
   Future<void> saveWorkout() async {
@@ -776,7 +791,7 @@ class DemoState extends ChangeNotifier {
     }
     final usedMonth = p.getString('aiUsedMonth');
     if (usedMonth != null) aiUsed = usedMonth == _month(DateTime.now()) ? p.getInt('aiUsed') ?? aiUsed : 0;
-    // 진행 중인 운동은 날짜와 상관없이 이어 받는다. 다음 날이 되면 어떻게 할지는 결정 d1206-1을 기다린다
+    // 진행 중인 운동은 날짜와 상관없이 이어 받는다. 다음 날이면 앱을 열 때 기록할지 묻는다 (결정 d1206-1, staleSession)
     final saved = p.getString('session');
     if (saved != null) {
       try {

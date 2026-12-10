@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../state/demo_state.dart';
 import '../state/main_tabs.dart';
 import '../widgets/common.dart';
+import '../widgets/stale_session.dart';
 import 'exercise.dart';
 import 'home.dart';
 import 'logbook.dart';
@@ -42,7 +43,8 @@ class MainShell extends StatelessWidget {
       final visible = visibleTabs;
       final current = currentTab;
       return Scaffold(
-        body: SafeArea(child: tabs[current]),
+        // 어제 하던 운동이 남아 있으면 앱을 열 때 묻는다 (결정 d1206-1)
+        body: StaleSessionAsk(child: SafeArea(child: tabs[current])),
         bottomNavigationBar: NavigationBar(
           selectedIndex: visible.indexOf(current),
           onDestinationSelected: (i) => demo.update(() => demo.tab = visible[i]),
