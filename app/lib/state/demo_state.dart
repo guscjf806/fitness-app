@@ -379,9 +379,10 @@ class DemoState extends ChangeNotifier {
   String get greeting => switch (role) {
         'trainer' => '안녕하세요, 선생님',
         'guest' => '안녕하세요',
-        // 실제 로그인이면 내 닉네임으로, 없으면 이름 없이 (리뷰 11/05 #3). 지아님은 목업 계정
+        // 실제 로그인이면 내 닉네임으로, 없으면 이름 없이 (리뷰 11/05 #3).
+        // 로그인 없이 '회원 화면'으로 본 목업 계정은 누군가의 계정으로 오해하지 않게 '예시 회원' (사용자 요청 2026-12-10)
         _ when AuthService.signedIn => AuthService.nickname == null ? '안녕하세요' : '안녕하세요, ${AuthService.nickname}님',
-        _ => '안녕하세요, 지아님',
+        _ => '안녕하세요, 예시 회원님',
       };
 
   TdeeResult get tdee => calcTdee(

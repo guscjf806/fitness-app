@@ -97,7 +97,8 @@ class AuthService {
     }
     return Supabase.instance.client.auth.signInWithOAuth(
       provider,
-      redirectTo: kIsWeb ? Uri.base.origin : AppConfig.loginRedirect,
+      // 웹은 지금 주소(예: github.io/fitness-app/)로 돌아온다. 끝의 /fitness-app/을 빼면 다른 페이지로 가 버린다 (사용자 요청 2026-12-10)
+      redirectTo: kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : AppConfig.loginRedirect,
       authScreenLaunchMode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
     );
   }
