@@ -96,7 +96,9 @@ void _openRecordOnly(BuildContext context, MealPost post) {
       const Muted('AI 답변 없이 기록만 했어요', top: AppSpace.xxs),
       if (post.hasPhoto) const MealPhotoBox(label: '식단 사진'),
       Text(post.note),
-      AppButton('지우기', kind: ButtonKind.danger, onPressed: () {
+      AppButton('닫기', kind: ButtonKind.soft, onPressed: () => Navigator.pop(sheetContext)),
+      // 보려고 연 창이라 닫기를 위에, 되돌릴 수 있는 지우기는 아래 빨간 글씨로 (디자인 리뷰 12/10 #1)
+      Center(child: DangerTextButton('지우기', onPressed: () {
         final messenger = ScaffoldMessenger.of(context);
         final index = demo.mealPosts.indexOf(post);
         Navigator.pop(sheetContext);
@@ -104,8 +106,7 @@ void _openRecordOnly(BuildContext context, MealPost post) {
         demo.update(() => demo.mealPosts.removeAt(index));
         toastOn(messenger, '${post.date} 기록을 지웠어요',
             actionLabel: '되돌리기', onAction: () => demo.update(() => demo.mealPosts.insert(index.clamp(0, demo.mealPosts.length), post)));
-      }),
-      AppButton('닫기', kind: ButtonKind.soft, onPressed: () => Navigator.pop(sheetContext)),
+      })),
     ]),
   );
 }
