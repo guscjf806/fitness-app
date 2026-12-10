@@ -196,6 +196,18 @@ void main() {
     expect(demo.weightLogs.single.kg, 62);
   });
 
+  testWidgets('5번: 칼로리가 조금만 바뀌면 결과 창 없이 알림 띠로 알린다 (사용자 요청 2026-12-10)', (tester) async {
+    await start(tester);
+    demo.switchRole('user');
+    await tester.pumpAndSettle();
+    await tapText(tester, '이번 주 몸무게 기록');
+    await tester.enterText(find.byType(TextField).last, demo.weight);
+    await tester.tap(findText('기록하기'));
+    await tester.pumpAndSettle();
+    expect(findText('닫기'), findsNothing);
+    expect(findTextContaining('이번 주 몸무게를 기록했어요 · 목표 칼로리는'), findsOneWidget);
+  });
+
   testWidgets('6번: 운동 추가하기에서 고른 운동이 오늘 루틴에 들어간다', (tester) async {
     await start(tester);
     demo.switchRole('user');
