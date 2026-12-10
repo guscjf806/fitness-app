@@ -66,4 +66,16 @@ void main() {
     expect(findText('어제 하던 운동이 있어요'), findsNothing);
     expect(demo.session, isNotNull);
   });
+
+  testWidgets('체크한 세트가 없으면 묻지 않고 지우고 알림 띠로 알린다 (사용자 요청 2026-12-10)', (tester) async {
+    final s = yesterday(done: false);
+    demo.session = s;
+    await openApp(tester);
+    expect(findText('어제 하던 운동이 있어요'), findsNothing);
+    expect(demo.session, isNull);
+    expect(findTextContaining('체크한 세트가 없어서 지웠어요'), findsOneWidget);
+    await tester.tap(findText('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(demo.session, same(s));
+  });
 }
