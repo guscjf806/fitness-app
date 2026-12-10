@@ -71,4 +71,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(demo.mealPosts.first, same(post));
   });
+
+  test('#4 오늘 올린 식단 글과 이번 달 AI 횟수는 새로고침 뒤에도 남고, 달이 바뀌면 횟수는 0부터', () async {
+    final post = MealPost('오늘 저녁', '기록만', '', isToday: true, hasPhoto: false, replied: false, recordOnly: true);
+    demo.update(() {
+      demo.mealPosts.insert(0, post);
+      demo.aiUsed = 5;
+    });
+    await demo.save();
+    demo.mealPosts.removeWhere((m) => m.isToday);
+    demo.aiUsed = 2;
+    await demo.load();
+    final back = demo.mealPosts.first;
+    expect(back.note, '기록만');
+    expect(back.recordOnly, isTrue);
+    expect(back.hasPhoto, isFalse);
+    expect(demo.aiUsed, 5);
+    demo.mealPosts.removeWhere((m) => m.isToday);
+
+    final p = await SharedPreferences.getInstance();
+    await p.setString('aiUsedMonth', '2000-1');
+    await demo.load();
+    expect(demo.aiUsed, 0);
+    demo.aiUsed = 2;
+    demo.mealPosts.removeWhere((m) => m.isToday);
+  });
 }

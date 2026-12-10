@@ -222,6 +222,16 @@ class MealPost {
 
   /// AI 무료 횟수를 다 써서 답변 없이 사진·메모만 남긴 글 (결정 d1201-1). AI를 부르지 않고 횟수도 쓰지 않는다
   final bool recordOnly;
+
+  /// 오늘 올린 글을 폰에 저장할 때 (리뷰 12/10 #4). 사진 자체는 넣지 않는다
+  Map<String, Object?> toJson() => {
+        'date': date, 'note': note, 'reply': reply, 'isToday': isToday, 'hasPhoto': hasPhoto, 'kcal': kcal,
+        'kcalEdited': kcalEdited, 'replied': replied, 'seen': seen, 'recordOnly': recordOnly,
+      };
+
+  factory MealPost.fromJson(Map<String, dynamic> j) => MealPost(j['date'] as String, j['note'] as String, j['reply'] as String,
+      isToday: j['isToday'] == true, hasPhoto: j['hasPhoto'] != false, kcal: j['kcal'] as int?, kcalEdited: j['kcalEdited'] == true,
+      replied: j['replied'] != false, seen: j['seen'] != false, recordOnly: j['recordOnly'] == true);
 }
 
 /// 의료 조언 안내는 답변 화면 아래(Disclaimer)에 따로 있어 답변 글에는 넣지 않는다. 실제 AI 답변도 같게 (디자인 리뷰 11/30 #4)

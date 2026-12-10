@@ -655,17 +655,21 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('allergies', allergies);
     await p.setStringList('painAreas', painAreas);
     await p.setStringList('weightLogs', [for (final w in weightLogs) '${w.date}|${w.kg}']);
+    // 이번 달 AI 사용 횟수는 달과 함께. 새로고침해도 이어지고, 달이 바뀌면 0부터 (리뷰 12/10 #4)
+    await p.setString('aiUsedMonth', _month(DateTime.now()));
+    await p.setInt('aiUsed', aiUsed);
     await saveWorkout();
   }
 
   static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
+  static String _month(DateTime d) => '${d.year}-${d.month}';
 
   /// 오늘 운동(체크·추가한 운동·완료)·먹은 끼니와 진행 중인 운동을 폰에 저장한다. 새로고침·앱 종료에도 남게 (리뷰 12/06 #1)
   /// 둘러보기(게스트)는 저장하지 않는다는 안내대로 지운다
   Future<void> saveWorkout() async {
     final p = await SharedPreferences.getInstance();
     if (isGuest) {
-      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session', 'eatenMeals']) {
+      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session', 'eatenMeals', 'mealPostsToday']) {
         await p.remove(k);
       }
       return;
@@ -677,6 +681,8 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('addedExercises', addedExercises);
     // 오늘 '먹었어요'를 누른 끼니와 양. 새로고침해도 오늘 칼로리·목표 체크가 풀리지 않게 (리뷰 12/05 #1)
     await p.setStringList('eatenMeals', [for (final m in eatenMeals) '$m|${eatenAmount(m)}']);
+    // 오늘 올린 식단 글(기록만 한 글 포함). 새로고침해도 목록·끼니 체크·연속 기록이 풀리지 않게 (리뷰 12/10 #4)
+    await p.setString('mealPostsToday', jsonEncode([for (final m in mealPosts) if (m.isToday) m.toJson()]));
     if (session == null) {
       await p.remove('session');
     } else {
@@ -759,7 +765,17 @@ class DemoState extends ChangeNotifier {
         eatenMeals.add(e.substring(0, at));
         eatenAmounts[e.substring(0, at)] = e.substring(at + 1);
       }
+      try {
+        final today = [for (final j in jsonDecode(p.getString('mealPostsToday') ?? '[]') as List) MealPost.fromJson(j as Map<String, dynamic>)];
+        if (today.isNotEmpty) {
+          mealPosts
+            ..removeWhere((m) => m.isToday)
+            ..insertAll(0, today);
+        }
+      } catch (_) {}
     }
+    final usedMonth = p.getString('aiUsedMonth');
+    if (usedMonth != null) aiUsed = usedMonth == _month(DateTime.now()) ? p.getInt('aiUsed') ?? aiUsed : 0;
     // 진행 중인 운동은 날짜와 상관없이 이어 받는다. 다음 날이 되면 어떻게 할지는 결정 d1206-1을 기다린다
     final saved = p.getString('session');
     if (saved != null) {
