@@ -38,7 +38,8 @@ class _StaleSessionAskState extends State<StaleSessionAsk> {
             ? '체크한 세트가 없어요. 지우고 오늘 운동을 새로 시작할까요?'
             : '$done개 운동 · $sets세트를 체크했어요. 어제 운동으로 기록할까요? 기록하면 체크한 무게가 다음 운동에 채워져요.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('지우기')),
+          // 기록이 사라지는 버튼은 다른 확인 창처럼 빨간 글씨 (디자인 리뷰 12/10 #2)
+          DangerTextButton('지우기', onPressed: () => Navigator.pop(dialog, false)),
           if (sets > 0) TextButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('어제 기록으로 남기기')),
         ],
       ),
