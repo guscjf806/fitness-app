@@ -8,6 +8,7 @@ import '../state/demo_state.dart';
 import '../state/main_tabs.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/stale_session.dart';
 import 'onboarding/result.dart';
 import '../widgets/exercise_figure.dart';
 
@@ -56,7 +57,9 @@ class _WorkoutTabState extends State<WorkoutTab> {
   }
 
   /// 운동 진행(S23)을 시작한다. 진행 중이던 운동이 있으면 이어서 한다.
-  void _start(WorkoutDay day) {
+  Future<void> _start(WorkoutDay day) async {
+    // 어제 시작한 운동이 남아 있으면 이어 가기 전에 먼저 묻는다 (결정 d1206-1, 리뷰 12/11 #2)
+    if (await askStaleSession(context) || !mounted) return;
     final rule = demo.intensityRule;
     // 운동 중에 나와서 추가한 운동도 이어서 할 때 목록 끝에 붙인다 (리뷰 12/06 #4)
     final running = demo.session;

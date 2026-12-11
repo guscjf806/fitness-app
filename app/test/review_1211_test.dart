@@ -1,6 +1,8 @@
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/services/auth_service.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/state/workout_session.dart';
+import 'package:fitness_app/widgets/stale_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,5 +36,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('안녕하세요, 현철님'), findsOneWidget);
     expect(findText('로그인 전'), findsNothing);
+  });
+
+  WorkoutSession yesterday() {
+    final x = SessionExercise('벤치프레스', '8~12개', 2);
+    x.sets.first
+      ..kg = '40'
+      ..done = true;
+    return WorkoutSession([x], atHome: false, startedAt: DateTime.now().subtract(const Duration(days: 1)));
+  }
+
+  testWidgets('#2 뒤에 두었던 앱을 다시 열면 묻고, 지운 뒤 되돌리면 다음에 열 때 다시 묻는다', (tester) async {
+    resetStaleSessionAsk();
+    addTearDown(() => demo.session = null);
+    await openApp(tester);
+    demo.session = yesterday(); // 앱을 켜 둔 채 날짜가 넘어간 상태
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
+    await tester.tap(findText('지우기'));
+    await tester.pumpAndSettle();
+    await tester.tap(findText('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(demo.session, isNotNull);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
+    await tester.tap(findText('어제 기록으로 남기기'));
+    await tester.pumpAndSettle();
+    expect(demo.session, isNull);
+  });
+
+  testWidgets('#2 운동 탭 이어서 하기를 눌러도 어제 운동이면 먼저 묻는다', (tester) async {
+    resetStaleSessionAsk();
+    addTearDown(() => demo.session = null);
+    await openApp(tester);
+    demo.update(() {
+      demo.session = yesterday();
+      demo.tab = 2;
+    });
+    await tester.pumpAndSettle();
+    final go = findText('이어서 하기');
+    await tester.ensureVisible(go);
+    await tester.tap(go);
+    await tester.pumpAndSettle();
+    expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
+    await tester.tap(findText('어제 기록으로 남기기'));
+    await tester.pumpAndSettle();
+    expect(demo.session, isNull);
+    expect(findText('운동 시작'), findsOneWidget, reason: '어제 운동을 이어 가지 않는다');
   });
 }
