@@ -85,8 +85,12 @@ class HomeRoleSwitch extends StatelessWidget {
     if (role != 'guest' && !AuthService.signedIn) toast(context, '예시 계정으로 보는 화면이에요. 내 계정으로 쓰려면 카카오·구글로 로그인해 주세요');
   }
 
+  // 홈에 const로 들어가 있어 홈이 다시 그려져도 이 줄은 그대로 남는다.
+  // 로그인 확인이 끝나면 '로그인 전' 칩이 사라지게 데모 상태를 직접 듣는다 (리뷰 12/11 #1)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => watch(() => _build(context));
+
+  Widget _build(BuildContext context) {
     final trainer = demo.role == 'trainer';
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s),
