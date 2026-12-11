@@ -5,6 +5,9 @@ import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
 
+/// '72,5' · ' 72.5 ' → 72.5. 숫자가 아니면 null
+double? parseKg(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
+
 /// 72.0 → '72', 72.5 → '72.5'
 String formatKg(double kg) => kg == kg.roundToDouble() ? '${kg.round()}' : kg.toStringAsFixed(1);
 
@@ -42,7 +45,8 @@ class _WeightFormState extends State<_WeightForm> {
   }
 
   void _save() {
-    final kg = double.tryParse(controller.text);
+    // 일부 안드로이드 숫자 키패드는 소수점이 쉼표로 나온다. 쉼표는 점으로, 앞뒤 공백은 지우고 읽는다 (리뷰 12/11 #3)
+    final kg = parseKg(controller.text);
     if (kg == null || kg < 30 || kg > 250) {
       setState(() => error = '30~250kg 사이로 입력해 주세요.');
       return;
@@ -50,7 +54,8 @@ class _WeightFormState extends State<_WeightForm> {
     final before = demo.tdee.target;
     final now = DateTime.now();
     demo.update(() {
-      demo.weight = controller.text;
+      // 입력 글자 그대로가 아니라 정리한 숫자로 저장한다(' 72', '72.' 같은 값이 남지 않게)
+      demo.weight = formatKg(kg);
       // 이번 주에 이미 적었으면 새 줄 대신 그 기록을 고친다 (사용자 요청 2026-12-07)
       if (editing) demo.weightLogs.removeLast();
       demo.weightLogs.add(WeightLog('${now.month}월 ${now.day}일', kg));

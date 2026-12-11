@@ -3,6 +3,7 @@ import 'package:fitness_app/services/auth_service.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/state/workout_session.dart';
 import 'package:fitness_app/widgets/stale_session.dart';
+import 'package:fitness_app/widgets/weight_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -87,5 +88,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(demo.session, isNull);
     expect(findText('운동 시작'), findsOneWidget, reason: '어제 운동을 이어 가지 않는다');
+  });
+
+  test('#3 몸무게는 쉼표 소수점과 앞뒤 공백도 읽고, 정리한 숫자로 저장한다', () {
+    expect(parseKg('72,5'), 72.5);
+    expect(parseKg(' 72 '), 72);
+    expect(parseKg('72.'), 72);
+    expect(parseKg('abc'), isNull);
+    expect(formatKg(parseKg(' 72. ')!), '72');
+  });
+
+  testWidgets('#3 쉼표로 적어도 기록되고 몸무게 값이 깔끔하게 남는다', (tester) async {
+    final logs = [...demo.weightLogs];
+    final weight = demo.weight;
+    addTearDown(() {
+      demo.weightLogs = logs;
+      demo.weight = weight;
+    });
+    await openApp(tester);
+    showWeightSheet(tester.element(find.byType(Scaffold).first));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, ' ${weight.split('.').first},5 ');
+    await tester.tap(findText(demo.weightLoggedThisWeek ? '고치기' : '기록하기'));
+    await tester.pumpAndSettle();
+    expect(findText('30~250kg 사이로 입력해 주세요.'), findsNothing);
+    expect(demo.weight, '${weight.split('.').first}.5');
   });
 }
