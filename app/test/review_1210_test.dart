@@ -131,8 +131,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('안녕하세요, 예시 회원님'), findsOneWidget);
     expect(findTextContaining('예시 계정으로 보는 화면이에요'), findsOneWidget);
+    // 디자인 리뷰 12/11 #1 이미 골라진 칩을 다시 눌러도 화면이 그대로
+    demo.update(() => demo.tab = 1);
+    ScaffoldMessenger.of(tester.element(findText('회원 화면'))).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    demo.update(() => demo.tab = 0);
+    await tester.pumpAndSettle();
+    await tester.tap(findText('회원 화면'));
+    await tester.pumpAndSettle();
+    expect(findTextContaining('예시 계정으로 보는 화면이에요'), findsNothing);
+    expect(demo.role, 'user');
     await tester.tap(findText('로그인 전'));
     await tester.pumpAndSettle();
     expect(demo.isGuest, isTrue);
+    expect(findTextContaining('예시 계정으로 보는 화면이에요'), findsNothing, reason: '로그인 전으로 바꿀 때는 알림 띠 없음');
   });
 }

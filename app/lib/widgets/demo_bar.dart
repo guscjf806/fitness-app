@@ -71,9 +71,18 @@ class DemoBar extends StatelessWidget {
 class HomeRoleSwitch extends StatelessWidget {
   const HomeRoleSwitch({super.key});
 
+  /// 그 칩이 이미 골라져 있는지. 회원 화면 칩은 PT 회원일 때도 켜져 있다
+  static bool _isCurrent(String role) => switch (role) {
+        'guest' => demo.isGuest,
+        'trainer' => demo.role == 'trainer',
+        _ => !demo.isGuest && demo.role != 'trainer',
+      };
+
   void _switch(BuildContext context, String role) {
+    // 이미 골라진 칩을 다시 누르면 아무것도 하지 않는다. 화면이 처음으로 튕기지 않게 (디자인 리뷰 12/11 #1)
+    if (_isCurrent(role)) return;
     demo.switchRole(role);
-    if (!AuthService.signedIn) toast(context, '예시 계정으로 보는 화면이에요. 내 계정으로 쓰려면 카카오·구글로 로그인해 주세요');
+    if (role != 'guest' && !AuthService.signedIn) toast(context, '예시 계정으로 보는 화면이에요. 내 계정으로 쓰려면 카카오·구글로 로그인해 주세요');
   }
 
   @override
@@ -89,8 +98,8 @@ class HomeRoleSwitch extends StatelessWidget {
           Text('임시 화면 전환', style: AppText.small.copyWith(color: AppColors.textSub)),
           // 실제 로그인 없이 보면 예시 계정이라고 알리고, 로그인 전 화면으로 돌아갈 길도 둔다.
           // 다른 사람이 주소를 열었을 때 누군가의 계정으로 들어간 줄 알지 않게 (사용자 요청 2026-12-10)
-          if (!AuthService.signedIn) SelectChip('로그인 전', selected: demo.isGuest, onSelected: (_) => demo.switchRole('guest')),
-          SelectChip('회원 화면', selected: !demo.isGuest && !trainer, onSelected: (_) => _switch(context, 'user')),
+          if (!AuthService.signedIn) SelectChip('로그인 전', selected: demo.isGuest, onSelected: (_) => _switch(context, 'guest')),
+          SelectChip('회원 화면', selected: _isCurrent('user'), onSelected: (_) => _switch(context, 'user')),
           SelectChip('선생님 화면', selected: trainer, onSelected: (_) => _switch(context, 'trainer')),
         ],
       ),
