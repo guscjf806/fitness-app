@@ -155,7 +155,10 @@ class _MealCard extends StatelessWidget {
               // 올린 끼니는 칼로리를 보고 고칠 수 있는 AI 답변 화면을 연다 (리뷰 11/12 #2)
               onTap: () {
                 final posted = demo.mealPosts.indexWhere((p) => p.isToday && p.date == '오늘 ${meal.title}');
-                if (posted >= 0) {
+                if (posted >= 0 && demo.mealPosts[posted].recordOnly) {
+                  // 기록만 한 끼니는 AI 답변 화면 대신 사진·메모 보기 창 (리뷰 12/12 #1)
+                  _openRecordOnly(context, demo.mealPosts[posted]);
+                } else if (posted >= 0) {
                   Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(posted));
                 } else {
                   _pickAmount(context, meal.title, meal.kcal);
