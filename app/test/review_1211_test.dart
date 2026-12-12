@@ -1,4 +1,5 @@
 import 'package:fitness_app/main.dart';
+import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/services/auth_service.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/state/workout_session.dart';
@@ -39,6 +40,14 @@ void main() {
     expect(findText('로그인 전'), findsNothing);
   });
 
+  /// 앱을 뒤로 보냈다가 다시 앞으로 가져온다. 실제 폰처럼 상태를 차례대로 거친다
+  void leaveAndReturn(WidgetTester tester) {
+    for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused,
+      AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(st);
+    }
+  }
+
   WorkoutSession yesterday() {
     final x = SessionExercise('벤치프레스', '8~12개', 2);
     x.sets.first
@@ -52,8 +61,7 @@ void main() {
     addTearDown(() => demo.session = null);
     await openApp(tester);
     demo.session = yesterday(); // 앱을 켜 둔 채 날짜가 넘어간 상태
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    leaveAndReturn(tester);
     await tester.pumpAndSettle();
     expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
     await tester.tap(findText('지우기'));
@@ -61,8 +69,7 @@ void main() {
     await tester.tap(findText('되돌리기'));
     await tester.pumpAndSettle();
     expect(demo.session, isNotNull);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    leaveAndReturn(tester);
     await tester.pumpAndSettle();
     expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
     await tester.tap(findText('어제 기록으로 남기기'));
@@ -113,5 +120,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('30~250kg 사이로 입력해 주세요.'), findsNothing);
     expect(demo.weight, '${weight.split('.').first}.5');
+  });
+
+  testWidgets('디자인 리뷰 12/12 #1 운동 진행 화면이 위에 있으면 앱을 다시 열어도 묻지 않는다', (tester) async {
+    resetStaleSessionAsk();
+    addTearDown(() => demo.session = null);
+    await openApp(tester);
+    demo.session = WorkoutSession([SessionExercise('벤치프레스', '8~12개', 2)], atHome: false);
+    demoNavigatorKey.currentState!.pushNamed(Routes.session);
+    await tester.pumpAndSettle();
+    // 자정을 넘겨 운동하던 중
+    final late = yesterday();
+    demo.session = late;
+    leaveAndReturn(tester);
+    await tester.pumpAndSettle();
+    expect(findText('어제 하던 운동이 있어요'), findsNothing);
+    expect(demo.session, same(late));
   });
 }

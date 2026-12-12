@@ -19,14 +19,19 @@ class _StaleSessionAskState extends State<StaleSessionAsk> with WidgetsBindingOb
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) askStaleSession(context);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ask());
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted) askStaleSession(context);
+    if (state == AppLifecycleState.resumed) _ask();
+  }
+
+  /// 운동 진행 화면처럼 다른 화면이 위에 떠 있으면 묻지 않는다. 자정을 넘겨 운동하던 중에 하던 운동이 사라지지 않게.
+  /// 운동 탭으로 돌아와 '어제 운동 정리하기'를 누를 때 묻는다 (디자인 리뷰 12/12 #1)
+  void _ask() {
+    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+    askStaleSession(context);
   }
 
   @override
