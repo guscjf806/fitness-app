@@ -186,7 +186,11 @@ class _WorkoutTabState extends State<WorkoutTab> {
       ])),
       if (showStart)
         BottomActionBar(
-          child: AppButton(demo.session == null ? '운동 시작' : '이어서 하기', top: 0, onPressed: () => _start(day)),
+          child: AppButton(
+              // 어제 남은 운동은 이어지지 않고 정리 창이 뜨니, 누를 때 무슨 일이 생기는지 글로 알린다 (디자인 리뷰 12/12 #2)
+              demo.staleSession ? '어제 운동 정리하기' : (demo.session == null ? '운동 시작' : '이어서 하기'),
+              top: 0,
+              onPressed: () => _start(day)),
         ),
     ]);
   }

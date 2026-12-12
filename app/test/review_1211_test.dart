@@ -86,7 +86,8 @@ void main() {
       demo.tab = 2;
     });
     await tester.pumpAndSettle();
-    final go = findText('이어서 하기');
+    // 디자인 리뷰 12/12 #2 어제 남은 운동이면 버튼 글이 '어제 운동 정리하기'
+    final go = findText('어제 운동 정리하기');
     await tester.ensureVisible(go);
     await tester.tap(go);
     await tester.pumpAndSettle();
