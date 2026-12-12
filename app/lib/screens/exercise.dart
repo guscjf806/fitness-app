@@ -64,6 +64,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
             e,
       ];
 
+  /// '내 조건 맞춤'을 끄면 더 보이는 운동 수
+  int get _hiddenByFit => exercises
+      .where((e) => _matches(e, query: query, part: part, equipment: equipment) && (!favoriteOnly || demo.favorites.contains(e.id)))
+      .length;
+
   void _toggle(ExerciseInfo e) {
     setState(() {
       if (selected.contains(e.id)) {
@@ -120,6 +125,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         ]),
         if (list.isEmpty)
           _EmptyExercises(favoriteOnly && demo.favorites.isEmpty ? '즐겨찾기한 운동이 없어요. 하트를 눌러 모아 보세요' : '조건에 맞는 운동이 없어요',
+              // 원인이 '내 조건 맞춤'이면 고른 부위는 그대로 두고 그것만 끄는 길을 먼저 (리뷰 12/12 #1)
+              hiddenByFit: fitOnly ? _hiddenByFit : 0,
+              onFitOff: () => setState(() => fitOnly = false),
               onReset: () => setState(() {
                     query = '';
                     part = '전체';
@@ -385,8 +393,12 @@ class _ExerciseFiltersState extends State<_ExerciseFilters> {
 
 /// 조건에 맞는 운동이 없을 때 (두 화면이 같은 모양)
 class _EmptyExercises extends StatelessWidget {
-  const _EmptyExercises(this.text, {required this.onReset});
+  const _EmptyExercises(this.text, {required this.onReset, this.hiddenByFit = 0, this.onFitOff});
   final String text;
+
+  /// '내 조건 맞춤'을 끄면 보이는 운동 수. 0이면 안내하지 않는다
+  final int hiddenByFit;
+  final VoidCallback? onFitOff;
 
   /// 칩을 하나씩 되돌리지 않게 한 번에 지운다 (리뷰 11/11 #6)
   final VoidCallback onReset;
@@ -397,6 +409,10 @@ class _EmptyExercises extends StatelessWidget {
         padding: const EdgeInsets.only(top: 30),
         child: Column(children: [
           Muted(text, align: TextAlign.center),
+          if (hiddenByFit > 0 && onFitOff != null) ...[
+            Muted("'내 조건 맞춤'을 끄면 $hiddenByFit개를 더 볼 수 있어요", align: TextAlign.center, top: AppSpace.xs),
+            AppButton('내 조건 맞춤 끄기', top: AppSpace.s, onPressed: onFitOff),
+          ],
           AppButton('검색·필터 지우기', kind: ButtonKind.soft, top: AppSpace.s, onPressed: onReset),
         ]),
       );
