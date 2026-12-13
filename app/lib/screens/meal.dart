@@ -67,7 +67,7 @@ class _MealTabState extends State<MealTab> {
               : () => Navigator.pushNamed(context, Routes.mealReply, arguments: i),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(demo.mealPosts[i].date, style: AppText.bodyStrong),
-            Muted(demo.mealPosts[i].note, bottom: AppSpace.xs),
+            if (_hasNote(demo.mealPosts[i].note)) Muted(demo.mealPosts[i].note, bottom: AppSpace.xs),
             // 답변을 못 받은 글에 답변 첫 줄이 보이면 답이 온 줄 안다 (리뷰 11/16 #1)
             if (demo.mealPosts[i].recordOnly)
               const Muted('AI 답변 없이 기록만 했어요', bottom: 0)
@@ -87,6 +87,9 @@ class _MealTabState extends State<MealTab> {
   }
 }
 
+/// 메모 없이 사진만 올린 글은 빈 줄을 남기지 않는다 (디자인 리뷰 12/13 #2). 올릴 때 빈 메모는 '(설명 없음)'으로 저장된다
+bool _hasNote(String note) => note.trim().isNotEmpty && note != '(설명 없음)';
+
 /// 기록만 한 식단 글: 올린 사진·메모를 다시 보고, 잘못 올렸으면 지운다 (리뷰 12/10 #3)
 void _openRecordOnly(BuildContext context, MealPost post) {
   showAppSheet<void>(
@@ -95,7 +98,7 @@ void _openRecordOnly(BuildContext context, MealPost post) {
       SheetTitle(post.date),
       const Muted('AI 답변 없이 기록만 했어요'),
       if (post.hasPhoto) const MealPhotoBox(label: '식단 사진'),
-      Text(post.note),
+      if (_hasNote(post.note)) Text(post.note),
       AppButton('닫기', kind: ButtonKind.soft, onPressed: () => Navigator.pop(sheetContext)),
       // 보려고 연 창이라 닫기를 위에, 되돌릴 수 있는 지우기는 아래 빨간 글씨로 (디자인 리뷰 12/10 #1)
       Center(child: DangerTextButton('지우기', onPressed: () {

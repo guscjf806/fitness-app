@@ -65,4 +65,14 @@ void main() {
     expect(findText('조건에 맞는 운동이 없어요'), findsNothing);
     expect(findTextContaining('덤벨 컬'), findsWidgets, reason: '이두 운동이 보인다');
   });
+
+  testWidgets('디자인 리뷰 12/13 #2 메모 없이 사진만 기록한 글은 빈 줄이나 (설명 없음)을 보여 주지 않는다', (tester) async {
+    final post = MealPost('오늘 간식', '(설명 없음)', '', isToday: true, replied: false, recordOnly: true);
+    demo.mealPosts.insert(0, post);
+    addTearDown(() => demo.mealPosts.remove(post));
+    await openApp(tester);
+    demo.update(() => demo.tab = 1);
+    await tester.pumpAndSettle();
+    expect(findText('(설명 없음)'), findsNothing);
+  });
 }
