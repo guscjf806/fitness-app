@@ -137,7 +137,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpace.sheet, AppSpace.xl, AppSpace.sheet, AppSpace.xs),
                 // 큰 글씨에서 제목이 끊기지 않게 개수는 아래 줄로 (디자인 리뷰 11/30 #1)
-                child: const SheetTitle('오늘 운동 순서'),
+                child: const SheetTitle('오늘 운동 순서', bottom: 0),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.sheet),

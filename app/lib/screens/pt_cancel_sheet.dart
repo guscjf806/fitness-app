@@ -31,7 +31,7 @@ class _TrainerCancelSheetState extends State<TrainerCancelSheet> {
     final b = widget.b;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // 큰 글씨에서 날짜 중간이 끊기지 않게 제목과 날짜를 나눈다 (디자인 리뷰 11/29 #5)
-      SheetTitle('${b.member} 님 수업 취소'),
+      SheetTitle('${b.member} 님 수업 취소', bottom: 0),
       Padding(
         padding: const EdgeInsets.only(top: AppSpace.xs),
         child: WordText(ptWhen(b.start), style: AppText.bodyStrong),

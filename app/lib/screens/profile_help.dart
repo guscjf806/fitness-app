@@ -39,7 +39,6 @@ class HelpRows extends StatelessWidget {
       context,
       builder: (_) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SheetTitle('동의한 내용'),
-        const SizedBox(height: AppSpace.sPlus),
         Muted(at == null ? '시작할 때 아래 항목에 동의했어요.' : '${at.year}년 ${at.month}월 ${at.day}일, 시작할 때 아래 항목에 동의했어요.'),
         // 체크는 동의한 필수 항목에만. 선택 항목은 받는지 여부를 따로 한 줄로 (디자인 리뷰 12/04 #2)
         BulletList([
@@ -71,7 +70,6 @@ class HelpRows extends StatelessWidget {
       context,
       builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SheetTitle('문의하기'),
-        const SizedBox(height: AppSpace.sPlus),
         const Muted('궁금한 점이나 불편한 점을 알려 주세요.'),
         AppButton('카카오톡으로 문의하기', onPressed: () {
           Navigator.pop(sheet);

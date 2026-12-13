@@ -125,7 +125,6 @@ class _FeedbackFormState extends State<_FeedbackForm> {
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SheetTitle('의견 남기기'),
-        const SizedBox(height: AppSpace.xsPlus),
         Muted('지금 보고 있는 화면(${widget.screen})과 함께 보내져요. 이름이나 연락처는 적지 않아도 돼요.'),
         TextField(
           controller: widget.controller,

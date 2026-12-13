@@ -80,8 +80,7 @@ class _RestTimerState extends State<_RestTimer> {
     // 추천값과 같은 칸은 빼서 '추천 1:00'과 '1:00'이 겹치지 않게 (디자인 리뷰 11/04 #7)
     final presets = [widget.recommended, for (final s in const [30, 60, 90, 120]) if (s != widget.recommended) s];
     return Column(mainAxisSize: MainAxisSize.min, children: [
-        const SheetTitle('휴식 타이머'),
-        const SizedBox(height: AppSpace.m),
+        const SheetTitle('휴식 타이머', bottom: AppSpace.m),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [

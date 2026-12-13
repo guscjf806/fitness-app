@@ -68,7 +68,7 @@ class _PtLeftSheetState extends State<_PtLeftSheet> {
     final n = int.tryParse(typed) ?? 0;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SheetTitle('${widget.member} 님 PT 횟수 고치기'),
-      Muted('지금 남은 횟수 $left회. 재등록했으면 더하고, 잘못 넣었으면 −1회를 눌러 주세요.', top: AppSpace.xs),
+      Muted('지금 남은 횟수 $left회. 재등록했으면 더하고, 잘못 넣었으면 −1회를 눌러 주세요.'),
       for (final pair in const [(1, 10), (20, 30)])
         ButtonPair(
           left: AppButton('+${pair.$1}회', kind: ButtonKind.soft, onPressed: () => Navigator.pop(context, pair.$1)),

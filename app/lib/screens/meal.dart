@@ -93,7 +93,7 @@ void _openRecordOnly(BuildContext context, MealPost post) {
     context,
     builder: (sheetContext) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SheetTitle(post.date),
-      const Muted('AI 답변 없이 기록만 했어요', top: AppSpace.xxs),
+      const Muted('AI 답변 없이 기록만 했어요'),
       if (post.hasPhoto) const MealPhotoBox(label: '식단 사진'),
       Text(post.note),
       AppButton('닫기', kind: ButtonKind.soft, onPressed: () => Navigator.pop(sheetContext)),
@@ -209,7 +209,7 @@ void _pickAmount(BuildContext context, String slot, int planKcal) {
     builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle('$slot, 얼마나 먹었어요?'),
       // 쉬운 말로, 고르기 전에 칼로리를 보여 준다 (리뷰 11/17 #6)
-      const Muted('고른 양에 맞춰 오늘 먹은 칼로리를 대략 계산해요.', top: AppSpace.xs),
+      const Muted('고른 양에 맞춰 오늘 먹은 칼로리를 대략 계산해요.'),
       for (final MapEntry(key: amount, value: factor) in AppConfig.mealAmountFactors.entries)
         AppButton('$amount · 약 ${formatNumber((planKcal * factor).round())} kcal',
             kind: eaten && demo.eatenAmount(slot) == amount ? ButtonKind.primary : ButtonKind.soft,

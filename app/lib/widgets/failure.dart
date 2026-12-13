@@ -67,7 +67,6 @@ void showQuotaExhausted(BuildContext context) {
     context,
     builder: (sheetContext) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         const SheetTitle('이번 달 무료 횟수를 모두 썼어요'),
-        const SizedBox(height: AppSpace.sPlus),
         Row(children: [
           const Expanded(child: Text('이번 달 AI 사용')),
           Muted('${AppConfig.freeMonthlyAiLimit} / ${AppConfig.freeMonthlyAiLimit}회', bottom: 0),

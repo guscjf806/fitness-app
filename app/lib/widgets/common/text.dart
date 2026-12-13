@@ -43,12 +43,19 @@ class H1 extends StatelessWidget {
 }
 
 /// 아래에서 올라오는 창(바텀시트)의 제목 (디자인 리뷰 10/28 #4)
+/// 제목 아래 간격을 여기서 한 번에 정한다. 창마다 제각각이던 간격을 맞춤 (디자인 리뷰 12/13 #1)
 class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.text, {super.key});
+  const SheetTitle(this.text, {super.key, this.bottom = AppSpace.sPlus});
   final String text;
 
+  /// 일부러 넓히거나(휴식 타이머) 바로 아래에 부제가 붙는 창(수업 취소)만 따로 준다
+  final double bottom;
+
   @override
-  Widget build(BuildContext context) => WordText(text, style: AppText.title);
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: bottom),
+        child: WordText(text, style: AppText.title),
+      );
 }
 
 class H2 extends StatelessWidget {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../screens/onboarding.dart';
 import '../state/demo_state.dart';
-import '../theme/app_theme.dart';
 import 'common.dart';
 
 /// '72,5' · ' 72.5 ' → 72.5. 숫자가 아니면 null
@@ -78,7 +77,6 @@ class _WeightFormState extends State<_WeightForm> {
       // 여기는 칼로리가 크게 바뀌어 새 루틴을 권할 때만 온다
       return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         SheetTitle(editing ? '이번 주 몸무게를 고쳤어요' : '이번 주 몸무게를 기록했어요'),
-        const SizedBox(height: AppSpace.sPlus),
         Muted('목표 칼로리가 ${formatNumber(result.$1)} → ${formatNumber(result.$2)} kcal로 바뀌었어요.'),
         const Muted('지금 식단·운동 루틴은 바뀌기 전 칼로리로 만들었어요. 새로 만들면 바뀐 칼로리에 맞춰져요.'),
         AppButton('새 식단·운동 루틴 만들기', onPressed: () {
@@ -91,7 +89,6 @@ class _WeightFormState extends State<_WeightForm> {
     final last = demo.weightLogs.isEmpty ? null : demo.weightLogs.last;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle(editing ? '이번 주 몸무게 고치기' : '이번 주 몸무게'),
-      const SizedBox(height: AppSpace.xsPlus),
       Muted(last == null
           ? '일주일에 한 번, 같은 시간대(예: 아침 공복)에 재면 좋아요.'
           : editing
