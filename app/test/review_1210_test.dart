@@ -34,6 +34,8 @@ void main() {
     demo.update(() => demo.tab = 3);
     await tester.pumpAndSettle();
     expect(findText('내 기록'), findsWidgets);
+    // 디자인 리뷰 12/14 #1 내 기록의 최근 7일도 홈과 같은 동그라미
+    expect(find.byType(StreakWeek), findsOneWidget);
     await tester.tap(findText('통계'));
     await tester.pumpAndSettle();
     expect(findText('이번 달 운동 달력 (12월)'), findsOneWidget);

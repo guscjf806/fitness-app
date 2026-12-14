@@ -56,24 +56,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
           Muted('최장 기록 $longest일${demo.restMode ? ' · 쉬기 모드 중이라 기록이 유지돼요' : ''}', bottom: AppSpace.sPlus),
           // 제목처럼 줄 위에 (디자인 리뷰 11/11 #3)
           const Muted('최근 7일', bottom: AppSpace.xs),
-          // 어느 날인지 알 수 있게 동그라미 아래에 요일을 쓴다.
-          // 마지막 칸은 '오늘'로 쓰고 색을 달리해, 아직 안 한 날처럼 보이지 않게 (디자인 리뷰 11/03 #2)
-          // 7칸을 똑같이 나눠 큰 글씨에서도 동그라미가 글자 가운데에 서게 (디자인 리뷰 11/11 #3)
-          // 요일·기록 여부는 홈 동그라미와 같은 계산 (리뷰 12/10 #1)
-          Row(children: [
-            for (var k = 6; k >= 0; k--)
-              Expanded(
-                child: Column(children: [
-                  _Dot(on: recentDayDone(k), today: k == 0),
-                  const SizedBox(height: AppSpace.xxs),
-                  Text(recentDayName(k),
-                      softWrap: false,
-                      style: k == 0
-                          ? AppText.smallAccent
-                          : AppText.smallSub),
-                ]),
-              ),
-          ]),
+          // 홈과 같은 동그라미를 그대로 쓴다. 계산도 그림도 한 곳 (디자인 리뷰 12/14 #1)
+          const StreakWeek(top: 0),
         ]),
       ),
       const RestModeSwitch(),
@@ -133,26 +117,6 @@ class _RecordsScreenState extends State<RecordsScreen> {
       const Muted('통계는 나에게만 보여요. 기록이 쌓이면 체중 그래프, 종목별 기록 추이도 보여드릴게요.'),
     ];
   }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.on, this.today = false});
-  final bool on;
-
-  /// 오늘 칸. 아직 안 했으면 회색 대신 주황 테두리 원으로 그린다
-  final bool today;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: on ? AppColors.primary : (today ? null : AppColors.track),
-          border: !on && today ? Border.all(color: AppColors.primary, width: 2) : null,
-        ),
-        child: on ? const Icon(Icons.check, size: 16, color: Colors.white) : null,
-      );
 }
 
 class _CalendarDay extends StatelessWidget {

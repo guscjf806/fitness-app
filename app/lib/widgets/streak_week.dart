@@ -15,7 +15,10 @@ bool recentDayDone(int k) => k == 0 ? demo.recordedToday : k <= demo.streak - (d
 /// 홈의 연속 기록을 최근 7일 동그라미로 보여 준다 (사용자 요청 2026-12-07).
 /// 기록한 날은 청록 동그라미에 불꽃, 오늘은 테두리. 홈의 연속 기록 줄 안에 들어가 그 줄을 누르면 내 기록으로
 class StreakWeek extends StatelessWidget {
-  const StreakWeek({super.key});
+  const StreakWeek({super.key, this.top = AppSpace.s});
+
+  /// 위 여백. 내 기록에서는 '최근 7일' 글자 바로 아래라 0 (디자인 리뷰 12/14 #1)
+  final double top;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +28,7 @@ class StreakWeek extends StatelessWidget {
       label: '최근 7일 중 $doneCount일 기록했어요',
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.only(top: AppSpace.s),
+          padding: EdgeInsets.only(top: top),
           child: Row(children: [
             for (var k = 6; k >= 0; k--)
               Expanded(
