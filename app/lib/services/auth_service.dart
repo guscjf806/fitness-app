@@ -159,7 +159,7 @@ class AuthService {
   /// 서버에 동의 기록 표가 생기면 그 기록으로 바꾼다
   static bool get isNewAccount {
     final u = _user;
-    if (u == null || demo.consentedAccounts.contains(u.id)) return false;
+    if (u == null || demo.consentedAccounts.contains(u.id) || _consentedOnAccount(u)) return false;
     final created = DateTime.tryParse(u.createdAt);
     if (created == null) return false;
     return DateTime.now().toUtc().difference(created.toUtc()) < const Duration(days: 1);
@@ -211,6 +211,23 @@ class AuthService {
     if (_googleNonce != null) await GoogleSignIn.instance.signOut().then((_) {}, onError: (_) {});
   }
 
+  /// 계정(서버)에 남긴 동의 기록. 폰을 바꾸거나 다른 브라우저로 로그인해도 같은 계정이면 다시 묻지 않게 (상사 의견 12/11)
+  /// 회원 정보 표 없이 로그인 계정에 붙는 메모(user_metadata)에 동의한 날과 선택 동의만 남긴다
+  static bool _consentedOnAccount(User u) => u.userMetadata?['consented_at'] != null;
+
+  /// 동의하고 시작하기·선택 동의 바꾸기 때 계정에도 남긴다. 실패해도 이 폰 기록은 남아 있으니 조용히 넘어간다
+  static Future<void> saveConsent({required bool marketing, DateTime? at}) async {
+    if (!enabled || _user == null) return;
+    try {
+      await Supabase.instance.client.auth.updateUser(UserAttributes(data: {
+        if (at != null) 'consented_at': at.toUtc().toIso8601String(),
+        'marketing_opt_in': marketing,
+      }));
+    } catch (_) {
+      debugPrint('save consent failed');
+    }
+  }
+
   static void _enter(User user) {
     final nav = demoNavigatorKey.currentState;
     if (nav == null) return;
@@ -221,16 +238,23 @@ class AuthService {
     demo.update(() {
       demo.role = 'user';
       demo.entered = true;
-      // 이 폰에서 이미 동의한 계정이면 다시 묻지 않는다 (결정 d1111-3)
-      if (demo.consentedAccounts.contains(user.id)) {
+      // 이 폰에서 이미 동의한 계정이면 다시 묻지 않는다 (결정 d1111-3).
+      // 다른 폰·브라우저에서 동의한 계정도 계정에 남은 기록으로 알아본다 (상사 의견 12/11)
+      final meta = user.userMetadata ?? const {};
+      if (demo.consentedAccounts.contains(user.id) || _consentedOnAccount(user)) {
         demo.consented = true;
-        demo.marketingOptIn = demo.marketingAccounts.contains(user.id);
+        demo.consentedAt ??= DateTime.tryParse('${meta['consented_at'] ?? ''}')?.toLocal();
+        demo.consentedAccounts.add(user.id);
+        final marketing = meta['marketing_opt_in'] is bool ? meta['marketing_opt_in'] as bool : demo.marketingAccounts.contains(user.id);
+        demo.marketingOptIn = marketing;
+        marketing ? demo.marketingAccounts.add(user.id) : demo.marketingAccounts.remove(user.id);
       }
       demo.lastLoginProvider = provider ?? demo.lastLoginProvider;
     });
     final name = _nickname(user);
-    toast(nav.context, name == null ? '로그인했어요' : '$name님, 로그인했어요');
     if (demo.consented) {
+      // 동의 화면이 뜰 때는 알림 띠가 '동의하고 시작하기' 버튼을 가리지 않게, 바로 들어갈 때만 알린다 (상사 의견 12/11)
+      toast(nav.context, name == null ? '로그인했어요' : '$name님, 로그인했어요');
       continueAfterLogin(nav.context);
     } else if (fromLogin) {
       nav.pushReplacementNamed(Routes.consent, arguments: wasEntered);

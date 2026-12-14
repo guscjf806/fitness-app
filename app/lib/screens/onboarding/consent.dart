@@ -88,6 +88,8 @@ class _ConsentScreenState extends State<ConsentScreen> {
                   demo.marketingOptIn ? demo.marketingAccounts.add(id) : demo.marketingAccounts.remove(id);
                 }
               });
+              // 계정에도 남겨 다른 폰·브라우저에서 다시 로그인해도 묻지 않게 (상사 의견 12/11)
+              AuthService.saveConsent(marketing: demo.marketingOptIn, at: demo.consentedAt);
               continueAfterLogin(context);
             }
           : null),
