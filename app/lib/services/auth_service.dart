@@ -215,18 +215,27 @@ class AuthService {
   /// 회원 정보 표 없이 로그인 계정에 붙는 메모(user_metadata)에 동의한 날과 선택 동의만 남긴다
   static bool _consentedOnAccount(User u) => u.userMetadata?['consented_at'] != null;
 
-  /// 동의하고 시작하기·선택 동의 바꾸기 때 계정에도 남긴다. 실패해도 이 폰 기록은 남아 있으니 조용히 넘어간다
-  static Future<void> saveConsent({required bool marketing, DateTime? at}) async {
-    if (!enabled || _user == null) return;
+  /// 동의하고 시작하기·선택 동의 바꾸기 때 계정에도 남긴다. 저장했으면(또는 남길 계정이 없으면) true.
+  /// 광고 알림 철회처럼 꼭 남아야 하는 값은 실패를 화면에 알린다 (리뷰 12/15 #1)
+  static Future<bool> saveConsent({required bool marketing, DateTime? at}) async {
+    if (saveConsentOverride case final f?) return f(marketing: marketing, at: at);
+    if (!enabled || _user == null) return true;
     try {
-      await Supabase.instance.client.auth.updateUser(UserAttributes(data: {
+      final res = await Supabase.instance.client.auth.updateUser(UserAttributes(data: {
         if (at != null) 'consented_at': at.toUtc().toIso8601String(),
         'marketing_opt_in': marketing,
       }));
+      if (res.user != null) _user = res.user;
+      return true;
     } catch (_) {
       debugPrint('save consent failed');
+      return false;
     }
   }
+
+  /// 시험에서 계정 저장 실패를 흉내 낸다
+  @visibleForTesting
+  static Future<bool> Function({required bool marketing, DateTime? at})? saveConsentOverride;
 
   static void _enter(User user) {
     final nav = demoNavigatorKey.currentState;

@@ -97,16 +97,23 @@ class ProfileTab extends StatelessWidget {
         title: '이벤트·혜택 알림',
         subtitle: '새 기능, 할인 소식 (선택)',
         value: demo.marketingOptIn,
-        onChanged: (v) {
-          demo.update(() {
-            demo.marketingOptIn = v;
-            final id = AuthService.userId;
-            if (id != null) v ? demo.marketingAccounts.add(id) : demo.marketingAccounts.remove(id);
-          });
-          AuthService.saveConsent(marketing: v);
+        onChanged: (v) async {
+          void apply(bool on) => demo.update(() {
+                demo.marketingOptIn = on;
+                final id = AuthService.userId;
+                if (id != null) on ? demo.marketingAccounts.add(id) : demo.marketingAccounts.remove(id);
+              });
+          final messenger = ScaffoldMessenger.of(context);
+          apply(v);
+          // 계정에 저장하지 못했으면 스위치를 되돌린다. 끈 줄 알았는데 다시 로그인하면 켜져 있지 않게 (리뷰 12/15 #1)
+          if (!await AuthService.saveConsent(marketing: v)) {
+            apply(!v);
+            toastOn(messenger, '저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요');
+            return;
+          }
           // 광고 알림 동의·철회는 처리 결과를 날짜와 함께 알린다 (리뷰 11/17 #2)
           final now = DateTime.now();
-          toast(context, '${now.month}월 ${now.day}일, 이벤트·혜택 알림 ${v ? '받기에 동의했어요' : '받지 않기로 했어요'}');
+          toastOn(messenger, '${now.month}월 ${now.day}일, 이벤트·혜택 알림 ${v ? '받기에 동의했어요' : '받지 않기로 했어요'}');
         },
       ),
       if (role != 'trainer')
