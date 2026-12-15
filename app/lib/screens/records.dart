@@ -140,8 +140,9 @@ class _CalendarDay extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: done ? AppColors.primaryDark : (rest ? AppColors.primarySoft : null),
-          border: ago == 0 ? Border.all(color: AppColors.text, width: 2) : null,
+          color: done ? AppColors.dayDone : (rest ? AppColors.dayRest : null),
+          // 오늘 테두리는 최근 7일 동그라미와 같은 청록 (디자인 리뷰 12/15 #1)
+          border: ago == 0 ? Border.all(color: AppColors.dayToday, width: 2) : null,
         ),
         // 운동한 날: 청록 동그라미에 흰 숫자, 불꽃은 숫자 아래 작게 (결정 dd1030-calendar-done)
         // 폰 글씨를 크게 키워도 칸을 넘지 않게 줄여서 그린다 (리뷰 11/06 #7)

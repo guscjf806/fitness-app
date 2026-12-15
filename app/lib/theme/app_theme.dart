@@ -37,6 +37,13 @@ class AppColors {
   /// 진행 막대·빈 점 배경
   static const track = Color(0xFFDBE6E3);
 
+  /// 날 상태 색. 홈·내 기록의 최근 7일 동그라미와 내 기록 달력이 같이 쓴다 (디자인 리뷰 12/15 #1)
+  /// 운동한 날 = 진한 청록, 쉬는 날(기록 인정) = 연한 청록, 안 한 날 = 회색, 오늘 = 청록 테두리
+  static const dayDone = primaryDark;
+  static const dayRest = primarySoft;
+  static const dayEmpty = track;
+  static const dayToday = primaryDark;
+
   /// 누르는 부품(빈 체크 동그라미 등)의 테두리. 흰 바탕과 대비 3:1 이상(약 3.4:1) (디자인 리뷰 12/02-2 #2)
   static const controlBorder = Color(0xFF7F8F8C);
 

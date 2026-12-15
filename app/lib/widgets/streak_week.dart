@@ -63,8 +63,9 @@ class _Day extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: done ? AppColors.primaryDark : AppColors.primarySoft,
-            border: today && !done ? Border.all(color: AppColors.primaryDark, width: 2) : null,
+            // 안 한 날은 회색. 연한 청록은 달력에서 '쉬는 날' 색이라 겹치지 않게. 오늘 아직이면 채우지 않고 테두리만 (디자인 리뷰 12/15 #1)
+            color: done ? AppColors.dayDone : (today ? null : AppColors.dayEmpty),
+            border: today && !done ? Border.all(color: AppColors.dayToday, width: 2) : null,
           ),
           child: done ? Icon(Icons.local_fire_department, color: AppColors.streakFireOnDark, size: size * 0.6) : null,
         ),
