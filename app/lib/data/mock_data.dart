@@ -343,7 +343,8 @@ const demoToday = 12;
 final demoTodayDate = DateTime(2026, 10, demoToday);
 
 /// 내 기록 달력의 예시 기록: 오늘부터 며칠 전에 운동했는지·쉬었는지. 이번 달 안의 날만 보인다 (리뷰 12/10 #1)
-const recentDoneDaysAgo = [3, 4, 6, 7, 9, 10, 11];
+// 7일 전은 비워 둬서 '현재 연속 기록 6일'과 맞춘다 (디자인 리뷰 12/15 #2)
+const recentDoneDaysAgo = [3, 4, 6, 9, 10, 11];
 const recentRestDaysAgo = [1, 2, 5, 8];
 
 /// 지난달까지의 최장 연속 기록 (목업)
