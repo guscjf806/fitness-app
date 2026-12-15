@@ -62,6 +62,39 @@ void main() {
     expect(demo.aiUsed, 5, reason: 'AI 횟수는 그대로');
   });
 
+  testWidgets('d1210-1 오늘 기록만 한 글은 AI 답변 받기를 누르면 답변을 받고 1회 쓴다', (tester) async {
+    final slot = demo.todayMeals.first.title;
+    final post = MealPost('오늘 $slot', '기록만 한 점심', '', isToday: true, replied: false, recordOnly: true);
+    demo.mealPosts.insert(0, post);
+    await openApp(tester);
+    demo.update(() => demo.tab = 1);
+    await tester.pumpAndSettle();
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(findText('기록만 한 점심'), 200, scrollable: page);
+    await tester.tap(findText('기록만 한 점심'));
+    await tester.pumpAndSettle();
+    await tester.tap(findText('AI 답변 받기 · 1회'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(demo.mealPosts.first.recordOnly, isFalse);
+    expect(demo.mealPosts.first.replied, isTrue);
+    expect(demo.aiUsed, 3);
+  });
+
+  testWidgets('d1210-1 지난 글에는 AI 답변 받기가 없다', (tester) async {
+    final post = MealPost('어제 점심', '지난 기록', '', replied: false, recordOnly: true);
+    demo.mealPosts.insert(0, post);
+    addTearDown(() => demo.mealPosts.remove(post));
+    await openApp(tester);
+    demo.update(() => demo.tab = 1);
+    await tester.pumpAndSettle();
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(findText('지난 기록'), 200, scrollable: page);
+    await tester.tap(findText('지난 기록'));
+    await tester.pumpAndSettle();
+    expect(findText('AI 답변 받기 · 1회'), findsNothing);
+  });
+
   testWidgets('d1211-1 어제 기록으로 남기면 어제 날짜 운동으로 내 기록·최근 7일에 들어간다', (tester) async {
     resetStaleSessionAsk();
     final x = SessionExercise('벤치프레스', '8~12개', 2);

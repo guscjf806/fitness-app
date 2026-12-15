@@ -9,6 +9,7 @@ import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/failure.dart';
 import 'meal_post.dart';
 import 'meal_reply.dart';
 import 'onboarding/result.dart';
@@ -115,6 +116,20 @@ void _openRecordOnly(BuildContext context, MealPost post) {
             pickMealAmount(context, _slotOf(post), _planKcal(post)!);
           },
         ),
+      // 오늘 기록만 한 글은 그날 안에 AI 답변을 받을 수 있다. 구독하거나 횟수가 생겼을 때 오늘 칼로리를 맞추게 (결정 d1210-1)
+      if (post.isToday)
+        AppButton('AI 답변 받기 · 1회', onPressed: () {
+          Navigator.pop(sheetContext);
+          if (demo.quotaExhausted) {
+            showQuotaExhausted(context);
+            return;
+          }
+          final i = demo.mealPosts.indexOf(post);
+          if (i < 0) return;
+          demo.update(() => demo.mealPosts[i] =
+              MealPost(post.date, post.note, sampleMealReply, isToday: true, hasPhoto: post.hasPhoto, replied: false));
+          Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(i, fresh: true));
+        }),
       AppButton('닫기', kind: ButtonKind.soft, onPressed: () => Navigator.pop(sheetContext)),
       // 보려고 연 창이라 닫기를 위에, 되돌릴 수 있는 지우기는 아래 빨간 글씨로 (디자인 리뷰 12/10 #1)
       Center(child: DangerTextButton('지우기', onPressed: () {
