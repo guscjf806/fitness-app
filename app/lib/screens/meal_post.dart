@@ -6,6 +6,7 @@ import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import 'meal.dart' show pickMealAmount;
 import 'meal_reply.dart';
 
 /// 지금 시각에 맞는 끼니 (식단 올리기의 처음 값)
@@ -47,8 +48,12 @@ class _MealPostScreenState extends State<MealPostScreen> {
       demo.update(() => demo.mealPosts.insert(
           0, MealPost('오늘 $slot', note.isEmpty ? '(설명 없음)' : note, '', isToday: true, hasPhoto: photoPicked, replied: false, recordOnly: true)));
       final messenger = ScaffoldMessenger.of(context);
-      Navigator.pop(context);
+      final nav = Navigator.of(context);
+      nav.pop();
       toastOn(messenger, '$slot을 기록했어요. AI 답변 없이 저장했어요');
+      // 칼로리가 0으로 남지 않게 먹은 양을 바로 묻는다. 식단표 칼로리로 대략 센다 (결정 d1212-1)
+      final plan = demo.todayMeals.where((m) => m.title == slot).firstOrNull?.kcal;
+      if (plan != null) pickMealAmount(nav.context, slot, plan);
       return;
     }
     demo.update(() => demo.mealPosts.insert(

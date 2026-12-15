@@ -41,6 +41,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('d1212-1 기록만 하면 먹은 양을 묻고, 식단표 칼로리로 오늘 먹은 칼로리에 센다', (tester) async {
+    demo.aiUsed = 5;
+    await openApp(tester);
+    demoNavigatorKey.currentState!.pushNamed(Routes.mealPost);
+    await tester.pumpAndSettle();
+    final slot = demo.todayMeals.first.title;
+    await tester.tap(findText(slot).first);
+    await tester.enterText(find.byType(TextFormField), '샐러드');
+    await tester.pumpAndSettle();
+    final go = findText('기록만 하기');
+    await tester.ensureVisible(go);
+    await tester.tap(go);
+    await tester.pumpAndSettle();
+    expect(findText('$slot, 얼마나 먹었어요?'), findsOneWidget);
+    expect(demo.todayEatenKcal, 0);
+    await tester.tap(findTextContaining('다 먹음 · 약'));
+    await tester.pumpAndSettle();
+    expect(demo.todayEatenKcal, demo.todayMeals.first.kcal);
+    expect(demo.aiUsed, 5, reason: 'AI 횟수는 그대로');
+  });
+
   testWidgets('d1211-1 어제 기록으로 남기면 어제 날짜 운동으로 내 기록·최근 7일에 들어간다', (tester) async {
     resetStaleSessionAsk();
     final x = SessionExercise('벤치프레스', '8~12개', 2);

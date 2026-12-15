@@ -87,6 +87,11 @@ class _MealTabState extends State<MealTab> {
   }
 }
 
+String _slotOf(MealPost post) => post.date.replaceFirst('오늘 ', '');
+
+/// 그 끼니의 오늘 식단표 칼로리. 식단표에 없는 끼니면 null
+int? _planKcal(MealPost post) => demo.todayMeals.where((m) => m.title == _slotOf(post)).firstOrNull?.kcal;
+
 /// 메모 없이 사진만 올린 글은 빈 줄을 남기지 않는다 (디자인 리뷰 12/13 #2). 올릴 때 빈 메모는 '(설명 없음)'으로 저장된다
 bool _hasNote(String note) => note.trim().isNotEmpty && note != '(설명 없음)';
 
@@ -99,6 +104,17 @@ void _openRecordOnly(BuildContext context, MealPost post) {
       const Muted('AI 답변 없이 기록만 했어요'),
       if (post.hasPhoto) const MealPhotoBox(label: '식단 사진'),
       if (_hasNote(post.note)) Text(post.note),
+      // 먹은 양으로 오늘 칼로리를 센다. 오늘 끼니만 고칠 수 있다 (결정 d1212-1)
+      if (post.isToday && _planKcal(post) != null)
+        LineRow(
+          left: const Text('먹은 양'),
+          right: Muted(demo.eatenMeals.contains(_slotOf(post)) ? demo.eatenAmount(_slotOf(post)) : '고르기', bottom: 0),
+          showArrow: true,
+          onTap: () {
+            Navigator.pop(sheetContext);
+            pickMealAmount(context, _slotOf(post), _planKcal(post)!);
+          },
+        ),
       AppButton('닫기', kind: ButtonKind.soft, onPressed: () => Navigator.pop(sheetContext)),
       // 보려고 연 창이라 닫기를 위에, 되돌릴 수 있는 지우기는 아래 빨간 글씨로 (디자인 리뷰 12/10 #1)
       Center(child: DangerTextButton('지우기', onPressed: () {
@@ -164,7 +180,7 @@ class _MealCard extends StatelessWidget {
                 } else if (posted >= 0) {
                   Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(posted));
                 } else {
-                  _pickAmount(context, meal.title, meal.kcal);
+                  pickMealAmount(context, meal.title, meal.kcal);
                 }
               },
               child: ConstrainedBox(
@@ -198,14 +214,21 @@ String _checkLabel(String slot) {
   if (demo.postedReplying(slot)) return '올림 · 답변 받는 중';
   // 답변을 못 받은 끼니는 칼로리 없이 알린다 (결정 d1113-2)
   if (demo.postedUnreplied(slot)) return '올림 · 답변 못 받음';
-  if (demo.postedRecordOnly(slot)) return '올림 · 기록만';
+  if (demo.postedRecordOnly(slot)) {
+    // 양을 골랐으면 식단표 칼로리로 센 값을 같이 보여 준다 (결정 d1212-1)
+    if (!demo.eatenMeals.contains(slot)) return '올림 · 기록만';
+    final plan = demo.todayMeals.where((m) => m.title == slot).firstOrNull?.kcal ?? 0;
+    final kcal = (plan * (AppConfig.mealAmountFactors[demo.eatenAmount(slot)] ?? 1.0)).round();
+    return '기록만 · ${demo.eatenAmount(slot)} · 약 $kcal kcal';
+  }
   final kcal = demo.postedKcal(slot);
   if (kcal == null) return demo.eatenMeals.contains(slot) ? '먹었어요 · ${demo.eatenAmount(slot)}' : '먹었어요';
   return demo.postedKcalEdited(slot) ? '올림 · $kcal kcal (고친 값)' : '올림 · 약 $kcal kcal';
 }
 
 /// '먹었어요'를 누르면 먹은 양을 고른다. 이미 고른 끼니는 양을 바꾸거나 되돌릴 수 있다 (결정 d1112-2)
-void _pickAmount(BuildContext context, String slot, int planKcal) {
+/// AI 답변 없이 기록만 한 끼니도 이 창으로 양을 골라 식단표 칼로리로 센다 (결정 d1212-1)
+void pickMealAmount(BuildContext context, String slot, int planKcal) {
   final eaten = demo.eatenMeals.contains(slot);
   showAppSheet<void>(
     context,
