@@ -572,6 +572,7 @@ class DemoState extends ChangeNotifier {
     daysPerWeek = '3일';
     lastWeights.clear();
     favorites.clear();
+    extraWorkoutDays.clear();
     mealPosts
       ..clear()
       ..addAll(initialMealPosts);
@@ -656,6 +657,7 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('allergies', allergies);
     await p.setStringList('painAreas', painAreas);
     await p.setStringList('weightLogs', [for (final w in weightLogs) '${w.date}|${w.kg}']);
+    await p.setStringList('extraWorkoutDays', extraWorkoutDays.toList());
     // 이번 달 AI 사용 횟수는 달과 함께. 새로고침해도 이어지고, 달이 바뀌면 0부터 (리뷰 12/10 #4)
     await p.setString('aiUsedMonth', _month(DateTime.now()));
     await p.setInt('aiUsed', aiUsed);
@@ -670,7 +672,13 @@ class DemoState extends ChangeNotifier {
 
   /// 어제 하던 운동을 기록으로 남긴다: 체크한 세트의 무게를 다음 운동에 채우고, 진행 중인 운동은 닫는다.
   /// 오늘 체크·완료에는 넣지 않는다 (어제 한 운동이라서)
+  /// 나중에 기록으로 남긴 운동 날짜('2026-12-14'). 어제 하던 운동을 '어제 기록으로 남기기'하면 들어간다.
+  /// 내 기록 달력·최근 7일·연속 기록에 그날 운동한 것으로 센다 (결정 d1211-1)
+  final Set<String> extraWorkoutDays = {};
+  bool didWorkoutOn(DateTime d) => extraWorkoutDays.contains(_day(d));
+
   void keepStaleSession() => update(() {
+        if (session case final s?) extraWorkoutDays.add(_day(s.startedAt));
         for (final x in session?.items ?? const <SessionExercise>[]) {
           final kg = x.sets.where((s) => s.done && s.kg.trim().isNotEmpty).lastOrNull?.kg.trim();
           if (kg != null) lastWeights[x.name] = kg;
@@ -765,6 +773,9 @@ class DemoState extends ChangeNotifier {
     }
     allergies = p.getStringList('allergies') ?? allergies;
     painAreas = p.getStringList('painAreas') ?? painAreas;
+    extraWorkoutDays
+      ..clear()
+      ..addAll(p.getStringList('extraWorkoutDays') ?? const []);
     weightLogs = [
       for (final s in p.getStringList('weightLogs') ?? <String>[])
         WeightLog(s.split('|').first, double.tryParse(s.split('|').last) ?? 0),

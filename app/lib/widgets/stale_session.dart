@@ -73,7 +73,7 @@ Future<bool> askStaleSession(BuildContext context) async {
       builder: (dialog) => AlertDialog(
         scrollable: true,
         title: const Text('어제 하던 운동이 있어요'),
-        content: WordText('$done개 운동 · $sets세트를 체크했어요. 어제 운동으로 기록할까요? 기록하면 체크한 무게가 다음 운동에 채워져요.'),
+        content: WordText('$done개 운동 · $sets세트를 체크했어요. 어제 운동으로 기록할까요? 기록하면 내 기록과 연속 기록에 어제 운동으로 들어가고, 체크한 무게가 다음 운동에 채워져요.'),
         actions: [
           // 기록이 사라지는 버튼은 다른 확인 창처럼 빨간 글씨 (디자인 리뷰 12/10 #2)
           DangerTextButton('지우기', onPressed: () => Navigator.pop(dialog, false)),
@@ -83,7 +83,7 @@ Future<bool> askStaleSession(BuildContext context) async {
     );
     if (keep == true) {
       demo.keepStaleSession();
-      toastOn(messenger, '어제 운동으로 기록했어요. 오늘 운동은 새로 시작해요');
+      toastOn(messenger, '어제 운동으로 기록했어요. 내 기록과 연속 기록에도 들어가요');
     } else {
       drop('어제 하던 운동을 지웠어요');
     }

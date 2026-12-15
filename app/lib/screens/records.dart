@@ -39,7 +39,9 @@ class _RecordsScreenState extends State<RecordsScreen> {
 
   List<Widget> _streak(BuildContext context) {
     // 고정 숫자 대신 데이터에서 계산한다 (리뷰 11/03 #7)
-    final monthCount = recentDoneDaysAgo.where((ago) => ago < demo.today.day).length + (demo.workoutDone ? 1 : 0);
+    final today = demo.today;
+    final extra = [for (var d = 1; d < today.day; d++) if (!recentDoneDaysAgo.contains(today.day - d) && demo.didWorkoutOn(DateTime(today.year, today.month, d))) d];
+    final monthCount = recentDoneDaysAgo.where((ago) => ago < today.day).length + extra.length + (demo.workoutDone ? 1 : 0);
     final longest = math.max(pastLongestStreak, demo.streak);
     final badges = [
       ('첫 식단', demo.mealPosts.isNotEmpty, '식단을 처음 올리면 받아요'),
@@ -126,7 +128,9 @@ class _CalendarDay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ago = demo.today.day - day;
-    final done = recentDoneDaysAgo.contains(ago) || (ago == 0 && demo.workoutDone);
+    // 어제 하던 운동을 나중에 기록으로 남긴 날도 운동한 날 (결정 d1211-1)
+    final done = recentDoneDaysAgo.contains(ago) || (ago == 0 && demo.workoutDone) ||
+        (ago > 0 && demo.didWorkoutOn(DateTime(demo.today.year, demo.today.month, day)));
     final rest = recentRestDaysAgo.contains(ago);
     final future = ago < 0;
     return Center(

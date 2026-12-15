@@ -10,7 +10,9 @@ const _weekdayNames = ['월', '화', '수', '목', '금', '토', '일'];
 String recentDayName(int k) => k == 0 ? '오늘' : _weekdayNames[demo.today.subtract(Duration(days: k)).weekday - 1];
 
 /// 오늘 아직 안 했으면 어제까지가 연속 기록
-bool recentDayDone(int k) => k == 0 ? demo.recordedToday : k <= demo.streak - (demo.recordedToday ? 1 : 0);
+/// 나중에 기록으로 남긴 날(어제 하던 운동)도 센다 (결정 d1211-1)
+bool recentDayDone(int k) =>
+    k == 0 ? demo.recordedToday : (k <= demo.streak - (demo.recordedToday ? 1 : 0) || demo.didWorkoutOn(demo.today.subtract(Duration(days: k))));
 
 /// 홈의 연속 기록을 최근 7일 동그라미로 보여 준다 (사용자 요청 2026-12-07).
 /// 기록한 날은 청록 동그라미에 불꽃, 오늘은 테두리. 홈의 연속 기록 줄 안에 들어가 그 줄을 누르면 내 기록으로
