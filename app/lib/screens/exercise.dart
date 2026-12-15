@@ -169,8 +169,15 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                     tooltip: '즐겨찾기',
                     icon: Icon(demo.favorites.contains(e.id) ? Icons.favorite : Icons.favorite_border,
                         color: demo.favorites.contains(e.id) ? AppColors.primaryDark : AppColors.textSub),
-                    onPressed: () => setState(() => demo.update(() => demo.favorites.contains(e.id) ? demo.favorites.remove(e.id) : demo.favorites.add(e.id))),
+                    // 고르려다 하트를 눌러도 무엇이 바뀌었는지 알 수 있게 알린다 (리뷰 12/15 #2)
+                    onPressed: () {
+                      final had = demo.favorites.contains(e.id);
+                      setState(() => demo.update(() => had ? demo.favorites.remove(e.id) : demo.favorites.add(e.id)));
+                      toast(context, had ? '${e.name}을(를) 즐겨찾기에서 뺐어요' : '${e.name}을(를) 즐겨찾기에 넣었어요');
+                    },
                   ),
+                  // 하트와 체크 사이를 띄워 잘못 누르지 않게 (리뷰 12/15 #2)
+                  const SizedBox(width: AppSpace.s),
                   // 고른 운동은 색뿐 아니라 체크 표시로도 알린다 (리뷰 10/27 #3)
                   CheckCircle(selected.contains(e.id)),
                 ]),

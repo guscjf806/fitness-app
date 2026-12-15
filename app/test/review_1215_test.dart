@@ -1,4 +1,5 @@
 import 'package:fitness_app/main.dart';
+import 'package:fitness_app/routes.dart';
 import 'package:fitness_app/services/auth_service.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/widgets/common.dart';
@@ -40,5 +41,18 @@ void main() {
     expect(demo.marketingOptIn, isTrue, reason: '저장 못 했으면 켜진 그대로');
     expect(findTextContaining('저장하지 못했어요'), findsOneWidget);
     expect(findTextContaining('받지 않기로 했어요'), findsNothing);
+  });
+  testWidgets('#2 운동 고르기에서 하트를 누르면 즐겨찾기 바뀐 것을 알리고, 고르기는 그대로', (tester) async {
+    demo.favorites.clear();
+    addTearDown(demo.favorites.clear);
+    await openApp(tester);
+    demoNavigatorKey.currentState!.pushNamed(Routes.exercisePick);
+    await tester.pumpAndSettle();
+    final heart = find.byTooltip('즐겨찾기').first;
+    await tester.ensureVisible(heart);
+    await tester.tap(heart);
+    await tester.pumpAndSettle();
+    expect(demo.favorites, hasLength(1));
+    expect(findTextContaining('즐겨찾기에 넣었어요'), findsOneWidget);
   });
 }
