@@ -173,7 +173,16 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                     onPressed: () {
                       final had = demo.favorites.contains(e.id);
                       setState(() => demo.update(() => had ? demo.favorites.remove(e.id) : demo.favorites.add(e.id)));
-                      toast(context, had ? '${e.name}을(를) 즐겨찾기에서 뺐어요' : '${e.name}을(를) 즐겨찾기에 넣었어요');
+                      final name = withObjectParticle(e.name);
+                      if (!had) {
+                        toast(context, '$name 즐겨찾기에 넣었어요');
+                        return;
+                      }
+                      // '즐겨찾기'만 모아 볼 때는 줄이 바로 사라지니 되돌릴 수 있게 (디자인 리뷰 12/17 #5)
+                      toast(context, '$name 즐겨찾기에서 뺐어요', actionLabel: '되돌리기', onAction: () {
+                        demo.update(() => demo.favorites.add(e.id));
+                        if (mounted) setState(() {});
+                      });
                     },
                   ),
                   // 하트와 체크 사이를 띄워 잘못 누르지 않게 (리뷰 12/15 #2)

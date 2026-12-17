@@ -48,7 +48,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
       demo.addedExercises.remove(name);
       demo.checkedAdded.remove(name);
     });
-    toast(context, '$name을(를) 오늘 루틴에서 뺐어요',
+    toast(context, '${withObjectParticle(name)} 오늘 루틴에서 뺐어요',
         actionLabel: '되돌리기',
         onAction: () => demo.update(() {
               demo.addedExercises.insert(at.clamp(0, demo.addedExercises.length), name);

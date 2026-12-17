@@ -180,5 +180,12 @@ class Disclaimer extends StatelessWidget {
       Padding(padding: const EdgeInsets.only(top: AppSpace.sPlus), child: Muted(text));
 }
 
+/// 이름 뒤에 받침에 맞춰 '을'이나 '를'을 붙인다. 한글로 끝나지 않으면 '을(를)' 그대로 (디자인 리뷰 12/17 #5)
+String withObjectParticle(String name) {
+  final last = name.isEmpty ? 0 : name.codeUnitAt(name.length - 1);
+  if (last < 0xAC00 || last > 0xD7A3) return '$name을(를)';
+  return (last - 0xAC00) % 28 == 0 ? '$name를' : '$name을';
+}
+
 String formatNumber(int n) => n.toString().replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');

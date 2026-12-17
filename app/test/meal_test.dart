@@ -153,6 +153,11 @@ void main() {
     expect(post.recordOnly, isTrue);
     expect(demo.aiUsed, 5, reason: '기록만 하면 AI 횟수를 쓰지 않는다');
     expect(demo.mealPostedToday, isTrue);
+    // 식단표에 있는 끼니면 먹은 양 창을 닫은 뒤에 알림이 뜬다 (디자인 리뷰 12/17 #2)
+    if (findTextContaining('얼마나 먹었어요?').evaluate().isNotEmpty) {
+      demoNavigatorKey.currentState!.pop();
+      await tester.pumpAndSettle();
+    }
     expect(findTextContaining('AI 답변 없이 저장했어요'), findsOneWidget);
     expect(demo.postedRecordOnly(post.date.substring(3)), isTrue);
     expect(demo.postedUnreplied(post.date.substring(3)), isFalse);
