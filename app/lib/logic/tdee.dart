@@ -7,7 +7,6 @@ class TdeeResult {
     required this.usedKatchMcArdle,
     required this.clampedToFloor,
     required this.floor,
-    required this.teen,
   });
 
   final int bmr;
@@ -16,23 +15,18 @@ class TdeeResult {
   final bool usedKatchMcArdle;
   final bool clampedToFloor;
   final int floor;
-
-  /// 만 14~18세: 감량 폭을 줄이고 하한선을 높여 계산했다
-  final bool teen;
 }
 
 /// '안 함'은 운동을 거의 안 하고 앉아서 지내는 사람 (결정 d1029-no-exercise). 1.2는 트레이너 확인 필요
 const activityFactor = {'안 함': 1.2, '하': 1.375, '중': 1.55, '상': 1.725};
 const goalFactor = {'감량': 0.82, '유지': 1.0, '증량': 1.12};
 
-/// 성장기(만 14~18세) 규칙 — 초안 값, 출시 전 전문가 검토
-const teenMaxAge = 18;
-const teenLossFactor = 0.9; // 성인 −18% 대신 −10%
-const teenFloor = {'남': 1800, '여': 1500};
-const adultFloor = {'남': 1500, '여': 1200};
+/// 목표 칼로리 하한선
+const calorieFloor = {'남': 1500, '여': 1200};
 
 /// 입력 범위 (이 밖이면 다음으로 넘어가지 않는다)
-const minAge = 14, maxAge = 100;
+/// 가입 나이는 만 19세(성인)부터 (사용자 결정 2026-12-17). 화면 문구도 이 값을 따라간다
+const minAge = 19, maxAge = 100;
 const minHeight = 120.0, maxHeight = 230.0;
 const minWeight = 30.0, maxWeight = 250.0;
 
@@ -55,10 +49,8 @@ TdeeResult calcTdee({
       ? 370 + 21.6 * (weightKg - fat)
       : 10 * weightKg + 6.25 * heightCm - 5 * age + (sex == '남' ? 5 : -161);
   final tdee = bmr * activityFactor[currentIntensity]!;
-  final teen = age <= teenMaxAge;
-  final factor = teen && goal == '감량' ? teenLossFactor : goalFactor[goal]!;
-  final rawTarget = _round10(tdee * factor);
-  final floor = (teen ? teenFloor : adultFloor)[sex]!;
+  final rawTarget = _round10(tdee * goalFactor[goal]!);
+  final floor = calorieFloor[sex]!;
   return TdeeResult(
     bmr: _round10(bmr),
     tdee: _round10(tdee),
@@ -66,12 +58,11 @@ TdeeResult calcTdee({
     usedKatchMcArdle: useKatch,
     clampedToFloor: rawTarget < floor,
     floor: floor,
-    teen: teen,
   );
 }
 
-/// 만 14세 미만일 때의 안내 (화면에서 이 문구로 미성년 안내를 띄운다)
-const underAgeError = '만 14세 이상만 이용할 수 있어요';
+/// 가입 나이보다 어릴 때의 안내 (화면에서 이 문구로 미성년 안내를 띄운다)
+const underAgeError = '만 $minAge세 이상만 이용할 수 있어요';
 
 /// 몸 정보 입력 확인. 문제가 있으면 칸별 안내 문구를 돌려준다.
 /// 무엇이 틀렸는지 알 수 있게 문장으로 쓴다 (리뷰 10/29 #2)

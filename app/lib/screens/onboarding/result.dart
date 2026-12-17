@@ -39,8 +39,6 @@ class ResultScreen extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Muted('${demo.goal} 목표 칼로리', bottom: AppSpace.xxs),
           BigNumber('${formatNumber(r.target)} kcal'),
-          if (r.teen && demo.goal == '감량')
-            const Muted('성장기라 감량 폭을 줄여서(−10%) 계산했어요.', bottom: 0),
           if (r.clampedToFloor) WarningBox('너무 낮은 칼로리는 위험해서 최소 ${formatNumber(r.floor)} kcal로 맞췄어요.', top: AppSpace.s),
         ]),
       ),

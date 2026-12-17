@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../logic/tdee.dart' show minAge;
 import 'common.dart';
 
 // 동의 화면과 내 정보 > 도움·약관이 같이 쓰는 약관 부품 (디자인 리뷰 12/04 #3)
 
 /// 동의 항목 (이름, 필수인지). 내 정보 > 동의한 내용도 같은 목록을 보여 준다 (리뷰 12/03 #2)
 const consentItems = [
-  ('만 14세 이상이에요', true),
+  ('만 $minAge세 이상이에요', true),
   ('이용약관 동의', true),
   ('개인정보 수집·이용 동의', true),
   ('건강정보(몸 정보, 식단 사진) 수집·이용 동의', true),

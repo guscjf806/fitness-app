@@ -164,18 +164,18 @@ void main() {
     expect(findText('시작하기 전에'), findsNothing);
   });
 
-  testWidgets('1번: 만 14세 미만은 넘어가지 못하고, 청소년 감량은 −10%로 계산한다', (tester) async {
+  testWidgets('1번: 만 19세 미만은 넘어가지 못하고, 만 19세부터 넘어간다', (tester) async {
     await start(tester);
     await tapText(tester, '내 칼로리 계산하기');
-    await tester.enterText(find.widgetWithText(TextFormField, '나이 (만)'), '13');
+    await tester.enterText(find.widgetWithText(TextFormField, '나이 (만)'), '18');
     await tester.pumpAndSettle();
     await tapText(tester, '다음');
-    expect(findText('몸 정보'), findsOneWidget, reason: '13세는 다음으로 못 간다');
-    expect(findTextContaining('만 14세 미만은'), findsOneWidget);
+    expect(findText('몸 정보'), findsOneWidget, reason: '18세는 다음으로 못 간다');
+    expect(findTextContaining('만 19세 미만은'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, '나이 (만)'), '16');
+    await tester.enterText(find.widgetWithText(TextFormField, '나이 (만)'), '19');
     await tester.pumpAndSettle();
-    expect(findTextContaining('성장기에는'), findsOneWidget);
+    expect(findTextContaining('만 19세 미만은'), findsNothing);
     // 앞에서 뜬 안내 토스트가 '다음' 버튼을 가리지 않게 닫는다
     ScaffoldMessenger.of(tester.element(findText('몸 정보'))).removeCurrentSnackBar();
     await tester.pumpAndSettle();

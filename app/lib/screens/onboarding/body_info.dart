@@ -41,7 +41,6 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
   @override
   Widget build(BuildContext context) {
     final errors = tried ? _check() : const <String, String>{};
-    final teen = (int.tryParse(demo.age) ?? 99) >= minAge && (int.tryParse(demo.age) ?? 99) <= teenMaxAge;
     return SetupPage(title: '몸 정보', step: 1, canSave: _valid, onNext: () => Navigator.pushNamed(context, Routes.condition), children: [
       // 로그인 전에 넣은 정보가 어디에 있는지 알린다 (결정 d1029-local-notice)
       if (demo.isGuest) const Muted('입력한 정보는 이 폰에만 저장돼요. 로그인하기 전엔 어디에도 보내지 않아요'),
@@ -53,7 +52,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       NumField(label: '나이 (만)', value: demo.age, error: errors['age'], onChanged: (v) => demo.update(() => demo.age = v)),
       // 놓치면 안 되는 안내는 큰 경고 상자로, 나이 칸 바로 아래에 (리뷰 10/29 #6, 디자인 리뷰 11/05 #5)
       if (errors['age'] == underAgeError)
-        const WarningBox('만 14세 미만은 보호자 동의 절차가 필요해서 지금은 이용할 수 없어요.'),
+        const WarningBox('만 $minAge세 미만은 이용할 수 없어요. 생일이 지났는지 만 나이로 확인해 주세요.'),
       const SizedBox(height: AppSpace.m),
       NumField(label: '몸무게 (kg)', value: demo.weight, error: errors['weight'], onChanged: (v) => demo.update(() => demo.weight = v)),
       const SizedBox(height: AppSpace.m),
@@ -80,12 +79,6 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       ),
       const FieldLabel('목표'),
       Seg(options: const ['감량', '유지', '증량'], value: demo.goal, onChanged: (v) => demo.update(() => demo.goal = v)),
-      if (teen && demo.goal == '감량')
-        const AppCard(
-          accent: true,
-          child: WordText('성장기에는 키가 크는 데도 에너지가 필요해요. 그래서 감량 폭을 줄여서 계산해요. '
-              '보호자나 전문가와 상의하며 천천히 관리하는 걸 권해요.'),
-        ),
     ]);
   }
 }
