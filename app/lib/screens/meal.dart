@@ -258,9 +258,9 @@ String _checkLabel(String slot) {
 
 /// '먹었어요'를 누르면 먹은 양을 고른다. 이미 고른 끼니는 양을 바꾸거나 되돌릴 수 있다 (결정 d1112-2)
 /// AI 답변 없이 기록만 한 끼니도 이 창으로 양을 골라 식단표 칼로리로 센다 (결정 d1212-1)
-void pickMealAmount(BuildContext context, String slot, int planKcal) {
+Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) {
   final eaten = demo.eatenMeals.contains(slot);
-  showAppSheet<void>(
+  return showAppSheet<void>(
     context,
     builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle('$slot, 얼마나 먹었어요?'),

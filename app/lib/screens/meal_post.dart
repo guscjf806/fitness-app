@@ -32,7 +32,7 @@ class _MealPostScreenState extends State<MealPostScreen> {
   /// 어느 끼니인지. 늘 '점심'으로 저장되지 않게 고른다 (리뷰 11/01 #4)
   String slot = mealSlotFor(DateTime.now());
 
-  void _post() {
+  Future<void> _post() async {
     // 무료 PT 회원은 하루 사진 수로 막는다 (사용자 결정 2026-11-19)
     if (demo.photoLimitReached) {
       toast(context, '오늘 올릴 수 있는 ${AppConfig.ptDailyPhotoLimit}번을 다 썼어요. 내일 다시 올려 주세요');
@@ -50,10 +50,11 @@ class _MealPostScreenState extends State<MealPostScreen> {
       final messenger = ScaffoldMessenger.of(context);
       final nav = Navigator.of(context);
       nav.pop();
-      toastOn(messenger, '$slot을 기록했어요. AI 답변 없이 저장했어요');
       // 칼로리가 0으로 남지 않게 먹은 양을 바로 묻는다. 식단표 칼로리로 대략 센다 (결정 d1212-1)
       final plan = demo.todayMeals.where((m) => m.title == slot).firstOrNull?.kcal;
-      if (plan != null) pickMealAmount(nav.context, slot, plan);
+      // 알림 띠가 창에 가려지지 않게 창이 닫힌 뒤에 띄운다 (디자인 리뷰 12/17 #2)
+      if (plan != null) await pickMealAmount(nav.context, slot, plan);
+      toastOn(messenger, '$slot을 기록했어요. AI 답변 없이 저장했어요');
       return;
     }
     demo.update(() => demo.mealPosts.insert(
