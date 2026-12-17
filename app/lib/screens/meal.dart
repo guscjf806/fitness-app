@@ -137,9 +137,24 @@ void _openRecordOnly(BuildContext context, MealPost post) {
         final index = demo.mealPosts.indexOf(post);
         Navigator.pop(sheetContext);
         if (index < 0) return;
-        demo.update(() => demo.mealPosts.removeAt(index));
+        // 같은 끼니의 다른 오늘 글이 없으면 고른 먹은 양도 함께 지운다. 지난 글은 오늘 값을 건드리지 않는다 (디자인 리뷰 12/17 #1)
+        final slot = _slotOf(post);
+        String? amount;
+        demo.update(() {
+          demo.mealPosts.removeAt(index);
+          if (post.isToday && !demo.postedToday(slot) && demo.eatenMeals.contains(slot)) {
+            amount = demo.eatenAmount(slot);
+            demo.eatenMeals.remove(slot);
+            demo.eatenAmounts.remove(slot);
+          }
+        });
         toastOn(messenger, '${post.date} 기록을 지웠어요',
-            actionLabel: '되돌리기', onAction: () => demo.update(() => demo.mealPosts.insert(index.clamp(0, demo.mealPosts.length), post)));
+            actionLabel: '되돌리기',
+            onAction: () => demo.update(() {
+                  demo.mealPosts.insert(index.clamp(0, demo.mealPosts.length), post);
+                  // 그사이 양을 다시 골랐으면 새로 고른 값을 둔다
+                  if (amount != null && demo.eatenMeals.add(slot)) demo.eatenAmounts[slot] = amount!;
+                }));
       })),
     ]),
   );
