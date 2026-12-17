@@ -117,8 +117,11 @@ void _openRecordOnly(BuildContext context, MealPost post) {
           },
         ),
       // 오늘 기록만 한 글은 그날 안에 AI 답변을 받을 수 있다. 구독하거나 횟수가 생겼을 때 오늘 칼로리를 맞추게 (결정 d1210-1)
-      if (post.isToday)
-        AppButton('AI 답변 받기 · 1회', onPressed: () {
+      if (post.isToday) ...[
+        // 횟수를 다 썼으면 누르기 전에 알리고 버튼을 옅게, PT 무료 회원은 횟수를 세지 않으니 '1회'를 뺀다 (디자인 리뷰 12/17 #3)
+        if (demo.quotaExhausted) const Muted('이번 달 무료 횟수를 다 써서 지금은 답변을 받을 수 없어요', top: AppSpace.s, bottom: 0),
+        AppButton(demo.ptFree ? 'AI 답변 받기' : 'AI 답변 받기 · 1회',
+            kind: demo.quotaExhausted ? ButtonKind.soft : ButtonKind.primary, onPressed: () {
           Navigator.pop(sheetContext);
           if (demo.quotaExhausted) {
             showQuotaExhausted(context);
@@ -130,6 +133,7 @@ void _openRecordOnly(BuildContext context, MealPost post) {
               MealPost(post.date, post.note, sampleMealReply, isToday: true, hasPhoto: post.hasPhoto, replied: false));
           Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(i, fresh: true));
         }),
+      ],
       AppButton('닫기', kind: ButtonKind.soft, onPressed: () => Navigator.pop(sheetContext)),
       // 보려고 연 창이라 닫기를 위에, 되돌릴 수 있는 지우기는 아래 빨간 글씨로 (디자인 리뷰 12/10 #1)
       Center(child: DangerTextButton('지우기', onPressed: () {
