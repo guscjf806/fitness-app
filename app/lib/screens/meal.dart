@@ -3,13 +3,13 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../config.dart';
 import '../data/mock_data.dart';
 import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/failure.dart';
+import '../widgets/meal_amount_sheet.dart';
 import 'meal_post.dart';
 import 'meal_reply.dart';
 import 'onboarding/result.dart';
@@ -252,42 +252,10 @@ String _checkLabel(String slot) {
     // 양을 골랐으면 식단표 칼로리로 센 값을 같이 보여 준다 (결정 d1212-1)
     if (!demo.eatenMeals.contains(slot)) return '올림 · 기록만';
     final plan = demo.todayMeals.where((m) => m.title == slot).firstOrNull?.kcal ?? 0;
-    final kcal = (plan * (AppConfig.mealAmountFactors[demo.eatenAmount(slot)] ?? 1.0)).round();
+    final kcal = formatNumber(amountKcal(plan, demo.eatenAmount(slot)));
     return '기록만 · ${demo.eatenAmount(slot)} · 약 $kcal kcal';
   }
   final kcal = demo.postedKcal(slot);
   if (kcal == null) return demo.eatenMeals.contains(slot) ? '먹었어요 · ${demo.eatenAmount(slot)}' : '먹었어요';
-  return demo.postedKcalEdited(slot) ? '올림 · $kcal kcal (고친 값)' : '올림 · 약 $kcal kcal';
-}
-
-/// '먹었어요'를 누르면 먹은 양을 고른다. 이미 고른 끼니는 양을 바꾸거나 되돌릴 수 있다 (결정 d1112-2)
-/// AI 답변 없이 기록만 한 끼니도 이 창으로 양을 골라 식단표 칼로리로 센다 (결정 d1212-1)
-Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) {
-  final eaten = demo.eatenMeals.contains(slot);
-  return showAppSheet<void>(
-    context,
-    builder: (sheet) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SheetTitle('$slot, 얼마나 먹었어요?'),
-      // 쉬운 말로, 고르기 전에 칼로리를 보여 준다 (리뷰 11/17 #6)
-      const Muted('고른 양에 맞춰 오늘 먹은 칼로리를 대략 계산해요.'),
-      for (final MapEntry(key: amount, value: factor) in AppConfig.mealAmountFactors.entries)
-        AppButton('$amount · 약 ${formatNumber((planKcal * factor).round())} kcal',
-            kind: eaten && demo.eatenAmount(slot) == amount ? ButtonKind.primary : ButtonKind.soft,
-            selected: eaten && demo.eatenAmount(slot) == amount, onPressed: () {
-          demo.update(() {
-            demo.eatenMeals.add(slot);
-            demo.eatenAmounts[slot] = amount;
-          });
-          Navigator.pop(sheet);
-        }),
-      if (eaten)
-        AppButton('안 먹은 걸로 되돌리기', kind: ButtonKind.quiet, onPressed: () {
-          demo.update(() {
-            demo.eatenMeals.remove(slot);
-            demo.eatenAmounts.remove(slot);
-          });
-          Navigator.pop(sheet);
-        }),
-    ]),
-  );
+  return demo.postedKcalEdited(slot) ? '올림 · ${formatNumber(kcal)} kcal (고친 값)' : '올림 · 약 ${formatNumber(kcal)} kcal';
 }

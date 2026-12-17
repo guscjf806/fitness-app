@@ -25,6 +25,9 @@ class WeightLog {
   final double kg;
 }
 
+/// 식단표 칼로리에 고른 먹은 양을 곱한 값 (디자인 리뷰 12/17 #4)
+int amountKcal(int planKcal, String amount) => (planKcal * (AppConfig.mealAmountFactors[amount] ?? 1.0)).round();
+
 class DemoState extends ChangeNotifier {
   /// guest(비회원) / user(일반) / member(PT 회원) / trainer(선생님)
   String role = 'guest';
@@ -456,7 +459,7 @@ class DemoState extends ChangeNotifier {
       if (posted != null) {
         sum += posted;
       } else if (eatenMeals.contains(m.title)) {
-        sum += (m.kcal * (AppConfig.mealAmountFactors[eatenAmount(m.title)] ?? 1.0)).round();
+        sum += amountKcal(m.kcal, eatenAmount(m.title));
       }
     }
     return sum;
@@ -485,7 +488,7 @@ class DemoState extends ChangeNotifier {
       !postedReplying(slot) &&
       mealPosts.any((p) => p.isToday && p.date == '오늘 $slot' && !p.recordOnly);
 
-  /// 오늘 그 끼니를 AI 답변 없이 기록만 했는지 (결정 d1201-1). 먹은 것으로 체크하고 칼로리는 안 더한다
+  /// 오늘 그 끼니를 AI 답변 없이 기록만 했는지 (결정 d1201-1). 먹은 것으로 체크하고, 먹은 양을 고르면 식단표 칼로리로 센다 (결정 d1212-1)
   bool postedRecordOnly(String slot) =>
       postedKcal(slot) == null && mealPosts.any((p) => p.isToday && p.date == '오늘 $slot' && p.recordOnly);
 

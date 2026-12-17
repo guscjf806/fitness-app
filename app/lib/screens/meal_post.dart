@@ -6,7 +6,7 @@ import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
-import 'meal.dart' show pickMealAmount;
+import '../widgets/meal_amount_sheet.dart';
 import 'meal_reply.dart';
 
 /// 지금 시각에 맞는 끼니 (식단 올리기의 처음 값)
