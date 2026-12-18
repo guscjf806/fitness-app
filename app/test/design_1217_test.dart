@@ -99,8 +99,10 @@ void main() {
     demo.aiUsed = 5;
     await openRecord(tester);
     expect(findTextContaining('다 써서 지금은 답변을 받을 수 없어요'), findsOneWidget);
-    final button = tester.widget<AppButton>(find.byWidgetPredicate((w) => w is AppButton && w.label == 'AI 답변 받기 · 1회'));
+    final button = tester.widget<AppButton>(find.byWidgetPredicate((w) => w is AppButton && w.label == 'AI 답변 받는 방법 보기'));
     expect(button.kind, ButtonKind.soft);
+    // 디자인 리뷰 12/18 #1: 다 썼으면 '· 1회'를 빼고 안내와 말을 맞춘다
+    expect(findText('AI 답변 받기 · 1회'), findsNothing);
   });
 
   testWidgets("#3 PT 무료 회원은 '1회'가 안 붙는다", (tester) async {
