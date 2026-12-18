@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/mock_data.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
@@ -9,13 +10,25 @@ const _weekdayNames = ['월', '화', '수', '목', '금', '토', '일'];
 /// k일 전 칸의 요일 이름(0이면 '오늘')과 기록 여부. 홈과 내 기록이 같은 계산을 쓴다 (리뷰 12/10 #1)
 String recentDayName(int k) => k == 0 ? '오늘' : _weekdayNames[demo.today.subtract(Duration(days: k)).weekday - 1];
 
-/// 오늘 아직 안 했으면 어제까지가 연속 기록
-/// 나중에 기록으로 남긴 날(어제 하던 운동)도 센다 (결정 d1211-1)
-bool recentDayDone(int k) =>
-    k == 0 ? demo.recordedToday : (k <= demo.streak - (demo.recordedToday ? 1 : 0) || demo.didWorkoutOn(demo.today.subtract(Duration(days: k))));
+/// 하루의 표시: 운동한 날, 쉬는 날(연속 기록은 이어짐), 안 한 날
+enum DayMark { workout, rest, none }
+
+/// [ago]일 전이 어떤 날인지. 최근 7일 동그라미와 내 기록 달력이 같은 계산을 쓴다 (결정 dd1215-restday)
+DayMark dayMarkAgo(int ago) {
+  final date = demo.today.subtract(Duration(days: ago));
+  // 어제 하던 운동을 나중에 기록으로 남긴 날도 운동한 날 (결정 d1211-1)
+  if (recentDoneDaysAgo.contains(ago) || (ago == 0 && demo.workoutDone) || (ago > 0 && demo.didWorkoutOn(date))) {
+    return DayMark.workout;
+  }
+  return recentRestDaysAgo.contains(ago) ? DayMark.rest : DayMark.none;
+}
+
+/// 최근 7일 칸의 표시. 오늘은 식단만 올려도 연속 기록에 들어가서 채운다
+DayMark recentDayMark(int k) => k == 0 && demo.recordedToday ? DayMark.workout : dayMarkAgo(k);
 
 /// 홈의 연속 기록을 최근 7일 동그라미로 보여 준다 (사용자 요청 2026-12-07).
-/// 기록한 날은 청록 동그라미에 불꽃, 오늘은 테두리. 홈의 연속 기록 줄 안에 들어가 그 줄을 누르면 내 기록으로
+/// 운동한 날은 진한 청록에 불꽃, 쉬는 날은 달력처럼 연한 청록에 '쉼', 안 한 날은 회색, 오늘은 테두리 (결정 dd1215-restday).
+/// 홈의 연속 기록 줄 안에 들어가 그 줄을 누르면 내 기록으로
 class StreakWeek extends StatelessWidget {
   const StreakWeek({super.key, this.top = AppSpace.s});
 
@@ -25,9 +38,11 @@ class StreakWeek extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = scaledIcon(context, 32, max: 48);
-    final doneCount = [for (var k = 0; k < 7; k++) recentDayDone(k)].where((d) => d).length;
+    final marks = [for (var k = 0; k < 7; k++) recentDayMark(k)];
+    final workouts = marks.where((m) => m == DayMark.workout).length;
+    final rests = marks.where((m) => m == DayMark.rest).length;
     return Semantics(
-      label: '최근 7일 중 $doneCount일 기록했어요',
+      label: '최근 7일 중 운동 $workouts일, 쉼 $rests일',
       child: ExcludeSemantics(
         child: Padding(
           padding: EdgeInsets.only(top: top),
@@ -36,7 +51,7 @@ class StreakWeek extends StatelessWidget {
               Expanded(
                 child: _Day(
                   name: recentDayName(k),
-                  done: recentDayDone(k),
+                  mark: marks[k],
                   today: k == 0,
                   size: size,
                 ),
@@ -49,34 +64,44 @@ class StreakWeek extends StatelessWidget {
 }
 
 class _Day extends StatelessWidget {
-  const _Day({required this.name, required this.done, required this.today, required this.size});
+  const _Day({required this.name, required this.mark, required this.today, required this.size});
   final String name;
-  final bool done;
+  final DayMark mark;
   final bool today;
   final double size;
 
   @override
-  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            // 안 한 날은 회색. 연한 청록은 달력에서 '쉬는 날' 색이라 겹치지 않게. 오늘 아직이면 채우지 않고 테두리만 (디자인 리뷰 12/15 #1)
-            color: done ? AppColors.dayDone : (today ? null : AppColors.dayEmpty),
-            border: today && !done ? Border.all(color: AppColors.dayToday, width: 2) : null,
-          ),
-          child: done ? Icon(Icons.local_fire_department, color: AppColors.streakFireOnDark, size: size * 0.6) : null,
+  Widget build(BuildContext context) {
+    final done = mark == DayMark.workout, rest = mark == DayMark.rest;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          // 안 한 날은 회색, 쉬는 날은 달력과 같은 연한 청록. 오늘 아직이면 채우지 않고 테두리만 (디자인 리뷰 12/15 #1, 결정 dd1215-restday)
+          color: done ? AppColors.dayDone : rest ? AppColors.dayRest : (today ? null : AppColors.dayEmpty),
+          border: today && !done ? Border.all(color: AppColors.dayToday, width: 2) : null,
         ),
-        const SizedBox(height: AppSpace.xxs),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(name,
-              style: AppText.caption.copyWith(
-                color: today ? AppColors.text : AppColors.textSub,
-                fontWeight: today ? FontWeight.w700 : FontWeight.w400,
-              )),
-        ),
-      ]);
+        child: done
+            ? Icon(Icons.local_fire_department, color: AppColors.streakFireOnDark, size: size * 0.6)
+            : rest
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('쉼', style: AppText.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
+                  )
+                : null,
+      ),
+      const SizedBox(height: AppSpace.xxs),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(name,
+            style: AppText.caption.copyWith(
+              color: today ? AppColors.text : AppColors.textSub,
+              fontWeight: today ? FontWeight.w700 : FontWeight.w400,
+            )),
+      ),
+    ]);
+  }
 }

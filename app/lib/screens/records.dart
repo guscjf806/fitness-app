@@ -128,10 +128,9 @@ class _CalendarDay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ago = demo.today.day - day;
-    // 어제 하던 운동을 나중에 기록으로 남긴 날도 운동한 날 (결정 d1211-1)
-    final done = recentDoneDaysAgo.contains(ago) || (ago == 0 && demo.workoutDone) ||
-        (ago > 0 && demo.didWorkoutOn(DateTime(demo.today.year, demo.today.month, day)));
-    final rest = recentRestDaysAgo.contains(ago);
+    // 최근 7일 동그라미와 같은 계산 (결정 dd1215-restday)
+    final mark = dayMarkAgo(ago);
+    final done = mark == DayMark.workout, rest = mark == DayMark.rest;
     final future = ago < 0;
     return Center(
       child: Container(

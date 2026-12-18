@@ -110,7 +110,7 @@ void main() {
     await tester.tap(findText('어제 기록으로 남기기'));
     await tester.pumpAndSettle();
     expect(demo.didWorkoutOn(demo.today.subtract(const Duration(days: 1))), isTrue);
-    expect(recentDayDone(1), isTrue);
+    expect(recentDayMark(1), DayMark.workout);
     expect(findTextContaining('연속 기록에도 들어가요'), findsOneWidget);
     // 새로고침해도 남는다
     await demo.save();
