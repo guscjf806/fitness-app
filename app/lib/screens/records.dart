@@ -78,9 +78,10 @@ class _RecordsScreenState extends State<RecordsScreen> {
   }
 
   List<Widget> _stats() {
-    final done = demo.workoutDone ? 1 : 0;
     // 오늘이 든 달. 1일의 요일만큼 앞에 빈칸 (리뷰 12/10 #1)
     final today = demo.today;
+    // 이번 주 월요일부터 오늘까지 운동한 날. 위 달력과 같은 계산 (리뷰 12/19 #3)
+    final done = [for (var ago = 0; ago < today.weekday; ago++) dayMarkAgo(ago)].where((m) => m == DayMark.workout).length;
     final blanks = DateTime(today.year, today.month, 1).weekday - 1;
     final cells = <int?>[for (var i = 0; i < blanks; i++) null, for (var d = 1; d <= DateUtils.getDaysInMonth(today.year, today.month); d++) d];
     return [

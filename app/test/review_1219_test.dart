@@ -1,5 +1,6 @@
 import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/main.dart';
+import 'package:fitness_app/screens/records.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/state/workout_session.dart';
 import 'package:fitness_app/widgets/stale_session.dart';
@@ -103,5 +104,17 @@ void main() {
     await demo.load();
     expect(demo.workoutDone, isFalse);
     expect(demo.didWorkoutOn(yesterday), isTrue);
+  });
+
+  testWidgets("#3 '이번 주 운동 완료율'은 월요일부터 오늘까지 운동한 날을 센다", (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    addTearDown(tester.view.reset);
+    demo.dateOverride = DateTime(2026, 12, 12); // 토요일
+    final done = [for (var ago = 0; ago < 6; ago++) dayMarkAgo(ago)].where((m) => m == DayMark.workout).length;
+    expect(done, greaterThan(1));
+    await tester.pumpWidget(const MaterialApp(home: RecordsScreen()));
+    await tester.tap(findText('통계'));
+    await tester.pumpAndSettle();
+    expect(findText('$done / ${demo.workoutDaysThisWeek}일 완료'), findsOneWidget);
   });
 }
