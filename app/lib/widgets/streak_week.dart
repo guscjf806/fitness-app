@@ -39,10 +39,12 @@ class StreakWeek extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = scaledIcon(context, 32, max: 48);
     final marks = [for (var k = 0; k < 7; k++) recentDayMark(k)];
-    final workouts = marks.where((m) => m == DayMark.workout).length;
+    // 운동 수는 달력과 같게 센다. 식단만 올린 오늘은 불꽃은 켜지지만 운동한 날은 아니다 (디자인 리뷰 12/19 #1)
+    final workouts = [for (var k = 0; k < 7; k++) dayMarkAgo(k)].where((m) => m == DayMark.workout).length;
+    final mealOnly = demo.recordedToday && !demo.workoutDone;
     final rests = marks.where((m) => m == DayMark.rest).length;
     return Semantics(
-      label: '최근 7일 중 운동 $workouts일, 쉼 $rests일',
+      label: '최근 7일 중 운동 $workouts일, 쉼 $rests일${mealOnly ? ', 오늘 식단 기록함' : ''}',
       child: ExcludeSemantics(
         child: Padding(
           padding: EdgeInsets.only(top: top),

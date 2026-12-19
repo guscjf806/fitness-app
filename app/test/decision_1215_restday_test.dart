@@ -31,11 +31,24 @@ void main() {
     await tester.pumpAndSettle();
     final week = find.byType(StreakWeek).first;
     final rests = [for (var k = 1; k < 7; k++) if (recentRestDaysAgo.contains(k)) k].length;
-    final workouts = [for (var k = 0; k < 7; k++) recentDayMark(k)].where((m) => m == DayMark.workout).length;
+    final workouts = [for (var k = 0; k < 7; k++) dayMarkAgo(k)].where((m) => m == DayMark.workout).length;
     expect(rests, greaterThan(0));
     expect(find.descendant(of: week, matching: findText('쉼')), findsNWidgets(rests));
     // 홈에서는 연속 기록 줄 버튼이 문구를 합쳐 읽으므로, 동그라미 묶음에 붙인 문구 자체를 확인한다
     final label = tester.widget<Semantics>(find.descendant(of: week, matching: find.byType(Semantics)).first).properties.label;
     expect(label, '최근 7일 중 운동 $workouts일, 쉼 $rests일');
+  });
+
+  testWidgets('디자인 리뷰 12/19 #1 오늘 식단만 올리면 운동 수에 넣지 않고 식단을 기록했다고 읽는다', (tester) async {
+    expect(demo.workoutDone, isFalse);
+    final before = [for (var k = 0; k < 7; k++) dayMarkAgo(k)].where((m) => m == DayMark.workout).length;
+    final slot = demo.todayMeals.first.title;
+    demo.eatenMeals.add(slot);
+    addTearDown(() => demo.eatenMeals.remove(slot));
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: StreakWeek())));
+    final label = tester.widget<Semantics>(find.descendant(of: find.byType(StreakWeek), matching: find.byType(Semantics)).first).properties.label;
+    expect(label, startsWith('최근 7일 중 운동 $before일, '));
+    expect(label, endsWith(', 오늘 식단 기록함'));
+    expect(recentDayMark(0), DayMark.workout, reason: '오늘 불꽃은 그대로 켜진다');
   });
 }
