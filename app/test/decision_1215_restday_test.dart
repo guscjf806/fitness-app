@@ -1,6 +1,7 @@
 import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/widgets/streak_week.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,5 +51,26 @@ void main() {
     expect(label, startsWith('최근 7일 중 운동 $before일, '));
     expect(label, endsWith(', 오늘 식단 기록함'));
     expect(recentDayMark(0), DayMark.workout, reason: '오늘 불꽃은 그대로 켜진다');
+  });
+
+  testWidgets('디자인 리뷰 12/19 #2 큰 글씨·좁은 폰에서 동그라미가 붙지 않고 윗선이 나란하다', (tester) async {
+    Future<List<Rect>> circles(double scale) async {
+      await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(size: const Size(360, 800), textScaler: TextScaler.linear(scale)),
+          child: const Scaffold(body: Align(alignment: Alignment.topLeft, child: SizedBox(width: 290, child: StreakWeek()))),
+        ),
+      ));
+      final found = find.byWidgetPredicate((w) => w is Container && w.decoration is BoxDecoration && (w.decoration! as BoxDecoration).shape == BoxShape.circle);
+      return [for (final e in found.evaluate()) tester.getRect(find.byWidget(e.widget))];
+    }
+
+    final big = await circles(2);
+    expect(big, hasLength(7));
+    for (var i = 1; i < 7; i++) {
+      expect(big[i].left - big[i - 1].right, greaterThanOrEqualTo(AppSpace.xs - 0.01));
+      expect(big[i].top, big.first.top);
+    }
+    expect((await circles(1)).first.width, 32, reason: '보통 글씨에서는 크기가 그대로');
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../data/mock_data.dart';
@@ -37,7 +39,7 @@ class StreakWeek extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = scaledIcon(context, 32, max: 48);
+    final wanted = scaledIcon(context, 32, max: 48);
     final marks = [for (var k = 0; k < 7; k++) recentDayMark(k)];
     // 운동 수는 달력과 같게 센다. 식단만 올린 오늘은 불꽃은 켜지지만 운동한 날은 아니다 (디자인 리뷰 12/19 #1)
     final workouts = [for (var k = 0; k < 7; k++) dayMarkAgo(k)].where((m) => m == DayMark.workout).length;
@@ -48,17 +50,21 @@ class StreakWeek extends StatelessWidget {
       child: ExcludeSemantics(
         child: Padding(
           padding: EdgeInsets.only(top: top),
-          child: Row(children: [
-            for (var k = 6; k >= 0; k--)
-              Expanded(
-                child: _Day(
-                  name: recentDayName(k),
-                  mark: marks[k],
-                  today: k == 0,
-                  size: size,
+          // 큰 글씨·좁은 폰에서 동그라미가 서로 붙지 않게 한 칸 폭보다 작게, 윗선은 나란히 (디자인 리뷰 12/19 #2)
+          child: LayoutBuilder(builder: (context, box) {
+            final size = math.min(wanted, box.maxWidth / 7 - AppSpace.xs);
+            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (var k = 6; k >= 0; k--)
+                Expanded(
+                  child: _Day(
+                    name: recentDayName(k),
+                    mark: marks[k],
+                    today: k == 0,
+                    size: size,
+                  ),
                 ),
-              ),
-          ]),
+            ]);
+          }),
         ),
       ),
     );
