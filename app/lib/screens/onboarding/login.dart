@@ -100,7 +100,9 @@ class _LoginScreenState extends State<LoginScreen> with WidgetsBindingObserver {
     // 로그인 화면을 뒤로 나가면 만들던 식단·루틴으로 이어 가지 않는다. 다른 창으로 나갔다 오는 실제 로그인은 pop이 아니라 그대로 (리뷰 11/06 #6)
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop && demo.continueToGenerate) demo.update(() => demo.continueToGenerate = false);
+        if (didPop && (demo.continueToGenerate || demo.continueToPtCode)) {
+          demo.update(() => demo.continueToGenerate = demo.continueToPtCode = false);
+        }
       },
       child: AppPage(title: '로그인', children: [
       const H1('간편하게 시작해요'),
@@ -125,6 +127,11 @@ void continueAfterLogin(BuildContext context) {
   if (demo.continueToGenerate) {
     demo.update(() => demo.continueToGenerate = false);
     Navigator.pushReplacementNamed(context, Routes.generate);
+  } else if (demo.continueToPtCode) {
+    // 코드 화면에서 뒤로 가면 홈이 나오게 (결정 d1203-1)
+    demo.update(() => demo.continueToPtCode = false);
+    Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false);
+    demoNavigatorKey.currentState?.pushNamed(Routes.ptCode);
   } else {
     Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false);
   }

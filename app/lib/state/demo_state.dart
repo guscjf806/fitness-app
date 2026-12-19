@@ -37,6 +37,9 @@ class DemoState extends ChangeNotifier {
   int tab = 0;
   bool continueToGenerate = false;
 
+  /// 시작 화면의 'PT 코드가 있어요'로 로그인하러 간 경우. 로그인을 마치면 PT 코드 화면으로 이어 간다 (결정 d1203-1)
+  bool continueToPtCode = false;
+
   /// 로그인 직후 동의 화면(S05-1)을 마쳤는지
   bool consented = false;
 
@@ -627,6 +630,7 @@ class DemoState extends ChangeNotifier {
     planMade = newRole != 'guest';
     tab = 0;
     continueToGenerate = false;
+    continueToPtCode = false;
     notifyListeners();
     save();
     demoNavigatorKey.currentState?.pushNamedAndRemoveUntil(
@@ -656,6 +660,7 @@ class DemoState extends ChangeNotifier {
     await p.setBool('marketingOptIn', marketingOptIn);
     await p.setStringList('marketingAccounts', marketingAccounts.toList());
     await p.setBool('continueToGenerate', continueToGenerate);
+    await p.setBool('continueToPtCode', continueToPtCode);
     await p.setStringList('profile', [
       sex, height, age, weight, muscle, '$muscleUnknown', bodyFat, '$bodyFatUnknown', goal,
       '$calorieCalculated', currentIntensity, desiredIntensity, place, '', noise, minutes,
@@ -784,6 +789,7 @@ class DemoState extends ChangeNotifier {
       ..addAll(p.getStringList('marketingAccounts') ?? const []);
     // 로그인 창에 나간 사이 앱이 닫혀도 만들던 식단·루틴으로 이어 간다 (리뷰 11/05 #6)
     continueToGenerate = p.getBool('continueToGenerate') ?? continueToGenerate;
+    continueToPtCode = p.getBool('continueToPtCode') ?? continueToPtCode;
     // 동의를 마치지 않은 채 앱이 꺼졌으면 로그인하지 않은 상태로 본다 (리뷰 10/29 #1)
     if (role != 'guest' && !consented) role = 'guest';
     final f = p.getStringList('profile');

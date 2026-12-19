@@ -142,8 +142,8 @@ class ProfileTab extends StatelessWidget {
       ],
       HelpRows(showPtInquiry: recordsTab),
       const H2('계정'),
-      // 1차는 트레이너 기능을 숨긴다 (리뷰 12/01 #1)
-      if (role == 'user' && AppConfig.trainerFeatures)
+      // 1차에도 내 PT 회원이 연결할 수 있게 한 줄 둔다 (결정 d1203-1, 리뷰 12/01 #1에서 숨겼던 것)
+      if (role == 'user')
         LineRow(left: const Text('PT 코드 입력'), showArrow: true, onTap: () => Navigator.pushNamed(context, Routes.ptCode)),
       // 회원도 끊을 수 있고 선생님께 알린다 (결정 d1104-2). 받은 일지는 남는다 (결정 d1104-1)
       if (role == 'member')

@@ -33,6 +33,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
       demo.entered = wasEntered;
       demo.role = 'guest';
       demo.continueToGenerate = false;
+      demo.continueToPtCode = false;
     });
     // 동의하지 않았으면 서버에 만든 계정을 지우고 로그인도 끊는다 (결정 d1105-2)
     final messenger = ScaffoldMessenger.of(context);

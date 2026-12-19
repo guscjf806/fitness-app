@@ -42,6 +42,17 @@ class StartScreen extends StatelessWidget {
         ),
       ),
       const Muted('예시 식단·운동 루틴과 칼로리 계산을 써 볼 수 있어요.', align: TextAlign.center),
+      // 선생님께 코드를 받은 회원이 처음부터 연결하게. 코드는 계정에 연결하니 로그인부터 (결정 d1203-1)
+      Center(
+        child: TextButton(
+          onPressed: () {
+            demo.update(() => demo.continueToPtCode = true);
+            toast(context, 'PT 코드는 내 계정에 연결해요. 로그인하면 코드 입력으로 이어져요');
+            Navigator.pushNamed(context, Routes.login);
+          },
+          child: const Text('PT 코드가 있어요'),
+        ),
+      ),
     ]);
   }
 }

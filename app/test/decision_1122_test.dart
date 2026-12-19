@@ -171,7 +171,7 @@ void main() {
     expect(findTextContaining('선생님이 내 식단 기록'), findsOneWidget);
   });
 
-  testWidgets('리뷰 12/01 #1 트레이너 기능이 꺼져 있으면 일반 회원 내 정보에 PT 코드 입력이 없다', (tester) async {
+  testWidgets('결정 d1203-1 트레이너 기능이 꺼져 있어도 일반 회원 내 정보에 PT 코드 입력이 있다', (tester) async {
     tester.view.physicalSize = const Size(1200, 3000);
     addTearDown(tester.view.reset);
     demo.switchRole('user');
@@ -179,7 +179,9 @@ void main() {
     await tester.pumpWidget(const FitnessApp());
     await tester.pumpAndSettle();
     expect(AppConfig.trainerFeatures, isFalse);
-    expect(findText('PT 코드 입력'), findsNothing);
+    // 앱 화면 높이가 860까지라 아래 줄은 스크롤해야 나온다
+    await tester.scrollUntilVisible(findText('PT 코드 입력'), 300, scrollable: find.byType(Scrollable).first);
+    expect(findText('PT 코드 입력'), findsOneWidget);
   });
 
   group('화면', () {
