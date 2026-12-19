@@ -102,7 +102,9 @@ class _RecordsScreenState extends State<RecordsScreen> {
               ],
             ),
           ),
-          const Muted('진한 색과 불꽃 = 운동한 날 · 연한 색 = 쉬는 날(기록으로 인정)', bottom: 0),
+          // 뜻 중간에서 줄이 바뀌지 않게 두 줄로 (디자인 리뷰 12/19 #4)
+          const Muted('진한 색과 불꽃 = 운동한 날', top: AppSpace.s, bottom: AppSpace.xxs),
+          const Muted('연한 색 = 쉬는 날(기록으로 인정)', bottom: 0),
         ]),
       ),
       AppCard(
