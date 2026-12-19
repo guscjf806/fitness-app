@@ -366,6 +366,7 @@ class DemoState extends ChangeNotifier {
   String failMode = '정상';
 
   void update(VoidCallback change) {
+    _clearIfNewDay(); // 켜 둔 채 자정을 넘겼으면 어제 값에 이어 쓰지 않게 (리뷰 12/19 #2)
     final wasActive = ptActive;
     change();
     // PT가 끝난 날을 기억해 유예 기간을 센다. 다시 등록하면 지운다
@@ -682,6 +683,33 @@ class DemoState extends ChangeNotifier {
   /// 내 기록 달력·최근 7일·연속 기록에 그날 운동한 것으로 센다 (결정 d1211-1)
   final Set<String> extraWorkoutDays = {};
   bool didWorkoutOn(DateTime d) => extraWorkoutDays.contains(_day(d));
+
+  /// 앱을 켜 둔 채 날짜가 바뀌었으면 오늘 값만 비운다. 앱이 다시 앞으로 올 때 부른다 (리뷰 12/19 #2)
+  void startNewDay() {
+    if (_clearIfNewDay()) update(() {});
+  }
+
+  /// 완료한 운동은 그 날짜의 기록으로 남기고, 진행 중인 운동은 지우지 않는다(어제 운동을 묻는 창에서 정리).
+  /// 올린 식단 글은 지우지 않고 그 날짜의 지난 글로 바꾼다
+  bool _clearIfNewDay() {
+    final now = DateTime.now();
+    if (_day(stateDay) == _day(now)) return false;
+    // 답변을 받는 중인 글이 있으면 1~2초 뒤 답변이 온 다음에 비운다. 글을 바꾸면 답변이 갈 곳을 잃는다
+    if (replyPending.isNotEmpty) return false;
+    if (workoutDone) extraWorkoutDays.add(_day(stateDay));
+    workoutDone = false;
+    checked.clear();
+    checkedAdded.clear();
+    addedExercises.clear();
+    eatenMeals.clear();
+    eatenAmounts.clear();
+    for (var i = 0; i < mealPosts.length; i++) {
+      if (mealPosts[i].isToday) mealPosts[i] = mealPosts[i].asPast('${stateDay.month}월 ${stateDay.day}일');
+    }
+    if (_month(stateDay) != _month(now)) aiUsed = 0;
+    stateDay = now;
+    return true;
+  }
 
   void keepStaleSession() => update(() {
         if (session case final s?) extraWorkoutDays.add(_day(s.startedAt));

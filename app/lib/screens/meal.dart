@@ -28,9 +28,12 @@ class MealTab extends StatefulWidget {
 class _MealTabState extends State<MealTab> {
   /// 처음에는 오늘 요일 칸을 연다 (리뷰 12/05 #2)
   int day = demo.todayIndex;
+  int _openedOn = demo.todayIndex;
 
   @override
   Widget build(BuildContext context) {
+    // 켜 둔 채 날짜가 바뀌면 새 오늘 칸으로 (리뷰 12/19 #2)
+    if (_openedOn != demo.todayIndex) day = _openedOn = demo.todayIndex;
     final meals = demo.mealsOn(day);
     final total = meals.fold<int>(0, (sum, m) => sum + m.kcal);
     if (demo.isGuest) {

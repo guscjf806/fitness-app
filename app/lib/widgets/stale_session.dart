@@ -24,7 +24,9 @@ class _StaleSessionAskState extends State<StaleSessionAsk> with WidgetsBindingOb
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _ask();
+    if (state != AppLifecycleState.resumed) return;
+    demo.startNewDay(); // 날짜가 바뀌었으면 어제 값을 비운 뒤 묻는다 (리뷰 12/19 #2)
+    _ask();
   }
 
   /// 운동 진행 화면처럼 다른 화면이 위에 떠 있으면 묻지 않는다. 자정을 넘겨 운동하던 중에 하던 운동이 사라지지 않게.

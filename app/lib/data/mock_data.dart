@@ -207,6 +207,10 @@ class MealPost {
   MealPost withReply(int value, {bool seen = true}) =>
       MealPost(date, note, reply, isToday: isToday, hasPhoto: hasPhoto, kcal: value, replied: true, seen: seen);
 
+  /// 날짜가 바뀌어 지난 글이 된 글. '오늘 점심' → '12월 18일 점심' (리뷰 12/19 #2)
+  MealPost asPast(String day) => MealPost(date.replaceFirst('오늘', day), note, reply,
+      hasPhoto: hasPhoto, kcal: kcal, kcalEdited: kcalEdited, replied: replied, seen: seen, recordOnly: recordOnly);
+
   /// 회원이 답변 화면을 열어 본 글
   MealPost withSeen() =>
       MealPost(date, note, reply, isToday: isToday, hasPhoto: hasPhoto, kcal: kcal, kcalEdited: kcalEdited, replied: replied);

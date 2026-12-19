@@ -1,8 +1,14 @@
+import 'package:fitness_app/data/mock_data.dart';
+import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/state/workout_session.dart';
 import 'package:fitness_app/widgets/stale_session.dart';
 import 'package:fitness_app/widgets/streak_week.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'finders.dart';
 
 String _key(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
@@ -47,5 +53,55 @@ void main() {
     await demo.load();
     expect(demo.workoutDone, isTrue);
     expect(demo.extraWorkoutDays, isEmpty);
+  });
+
+  testWidgets('#2 켜 둔 채 날짜가 바뀌면 다시 열 때 오늘 값만 비우고, 완료한 날·진행 중인 운동은 남긴다', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    demo.todayOverride = 0;
+    demo.tab = 2;
+    demo.workoutDone = true;
+    demo.checked.add(0);
+    demo.eatenMeals.add(demo.todayMeals.first.title);
+    demo.mealPosts.insert(0, const MealPost('오늘 점심', '비빔밥', '', isToday: true, recordOnly: true, replied: false));
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pumpAndSettle();
+    expect(findText('오늘 운동 완료'), findsOneWidget);
+
+    // 하루가 지난 것처럼: 오늘 값은 어제 것, 요일은 다음 운동일
+    demo.stateDay = yesterday;
+    demo.todayOverride = 2;
+    final running = SessionExercise('벤치프레스', '8~12개', 2);
+    running.sets.first.done = true;
+    demo.session = WorkoutSession([running], atHome: false, startedAt: yesterday);
+    for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused,
+      AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(st);
+    }
+    await tester.pumpAndSettle();
+    expect(demo.workoutDone, isFalse);
+    expect(demo.didWorkoutOn(yesterday), isTrue);
+    expect(demo.checked, isEmpty);
+    expect(demo.todayEatenKcal, 0);
+    expect(demo.mealPosts.first.isToday, isFalse);
+    expect(demo.mealPosts.first.date, '${yesterday.month}월 ${yesterday.day}일 점심');
+    expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
+    expect(demo.session, isNotNull);
+    await tester.tap(findText('어제 기록으로 남기기'));
+    await tester.pumpAndSettle();
+    expect(findText('운동 시작'), findsOneWidget, reason: '새 오늘 칸이 열려 있다');
+  });
+
+  test('#2 자정이 지난 뒤 저장해도 어제 값이 오늘로 굳지 않는다', () async {
+    demo.workoutDone = true;
+    demo.stateDay = yesterday;
+    await demo.save();
+    demo.workoutDone = false; // 앱을 새로 켠 상태
+    demo.extraWorkoutDays.clear();
+    await demo.load();
+    expect(demo.workoutDone, isFalse);
+    expect(demo.didWorkoutOn(yesterday), isTrue);
   });
 }

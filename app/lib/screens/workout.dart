@@ -22,6 +22,7 @@ class WorkoutTab extends StatefulWidget {
 
 class _WorkoutTabState extends State<WorkoutTab> {
   int weekday = demo.todayIndex; // 처음에는 오늘 요일 칸 (리뷰 12/05 #2)
+  int _openedOn = demo.todayIndex;
 
   void _finish() {
     if (demo.isGuest) {
@@ -81,6 +82,8 @@ class _WorkoutTabState extends State<WorkoutTab> {
 
   @override
   Widget build(BuildContext context) {
+    // 켜 둔 채 날짜가 바뀌면 새 오늘 칸으로 (리뷰 12/19 #2)
+    if (_openedOn != demo.todayIndex) weekday = _openedOn = demo.todayIndex;
     final day = demo.week[weekday];
     final isToday = weekday == demo.todayIndex;
     // 운동 직전에 한 손으로 바로 누르게 '운동 시작'은 화면 아래에 고정 (리뷰 10/30 #3)
