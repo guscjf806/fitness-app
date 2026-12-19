@@ -183,7 +183,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
       if (!isToday && !day.isRest)
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.sPlus),
-          child: Muted('운동 완료는 오늘(${dayLabels[0]}) 루틴에서만 누를 수 있어요.'),
+          child: Muted('운동 완료는 오늘(${dayLabels[demo.todayIndex]}) 루틴에서만 누를 수 있어요.'),
         ),
       const Disclaimer(),
       ])),

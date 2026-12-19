@@ -117,4 +117,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('$done / ${demo.workoutDaysThisWeek}일 완료'), findsOneWidget);
   });
+
+  testWidgets('#4 운동 탭 안내의 오늘 요일은 실제 요일이다', (tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    demo.todayOverride = 5;
+    demo.tab = 2;
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pumpAndSettle();
+    await tester.tap(findText('월'));
+    await tester.pumpAndSettle();
+    expect(findTextContaining('운동 완료는 오늘(토) 루틴에서만'), findsOneWidget);
+  });
 }
