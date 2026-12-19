@@ -667,6 +667,9 @@ class DemoState extends ChangeNotifier {
     await saveWorkout();
   }
 
+  /// '오늘' 값(운동 완료·체크·먹은 끼니)이 어느 날 것인지. 날짜가 바뀐 뒤 저장해도 새 날짜로 굳지 않게 따로 둔다 (리뷰 12/19 #1)
+  DateTime stateDay = DateTime.now();
+
   static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
   static String _month(DateTime d) => '${d.year}-${d.month}';
 
@@ -675,7 +678,7 @@ class DemoState extends ChangeNotifier {
 
   /// 어제 하던 운동을 기록으로 남긴다: 체크한 세트의 무게를 다음 운동에 채우고, 진행 중인 운동은 닫는다.
   /// 오늘 체크·완료에는 넣지 않는다 (어제 한 운동이라서)
-  /// 나중에 기록으로 남긴 운동 날짜('2026-12-14'). 어제 하던 운동을 '어제 기록으로 남기기'하면 들어간다.
+  /// 지난 운동 날짜('2026-12-14'). 완료한 날은 날짜가 바뀔 때 들어가고 (리뷰 12/19 #1), 어제 하던 운동은 '어제 기록으로 남기기'하면 들어간다.
   /// 내 기록 달력·최근 7일·연속 기록에 그날 운동한 것으로 센다 (결정 d1211-1)
   final Set<String> extraWorkoutDays = {};
   bool didWorkoutOn(DateTime d) => extraWorkoutDays.contains(_day(d));
@@ -701,7 +704,7 @@ class DemoState extends ChangeNotifier {
       }
       return;
     }
-    await p.setString('workoutDay', _day(DateTime.now()));
+    await p.setString('workoutDay', _day(stateDay));
     await p.setBool('workoutDone', workoutDone);
     await p.setStringList('checked', [for (final i in checked) '$i']);
     await p.setStringList('checkedAdded', checkedAdded.toList());
@@ -783,8 +786,11 @@ class DemoState extends ChangeNotifier {
       for (final s in p.getStringList('weightLogs') ?? <String>[])
         WeightLog(s.split('|').first, double.tryParse(s.split('|').last) ?? 0),
     ];
-    // 오늘 체크·완료·먹은 끼니는 같은 날에만 이어 받는다. 날짜가 바뀌면 빈 채로 시작
-    if (p.getString('workoutDay') == _day(DateTime.now())) {
+    // 오늘 체크·완료·먹은 끼니는 같은 날에만 이어 받는다. 날짜가 바뀌면 빈 채로 시작하고, 완료한 운동은 그 날짜의 기록으로 남긴다 (리뷰 12/19 #1)
+    stateDay = DateTime.now();
+    final savedDay = p.getString('workoutDay');
+    if (savedDay != null && savedDay != _day(stateDay) && (p.getBool('workoutDone') ?? false)) extraWorkoutDays.add(savedDay);
+    if (savedDay == _day(stateDay)) {
       workoutDone = p.getBool('workoutDone') ?? workoutDone;
       checked.addAll([for (final s in p.getStringList('checked') ?? const <String>[]) ?int.tryParse(s)]);
       checkedAdded.addAll(p.getStringList('checkedAdded') ?? const []);
