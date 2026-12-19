@@ -405,7 +405,19 @@ class DemoState extends ChangeNotifier {
   /// 조건(장소·장비·소음·시간·통증)을 반영한 이번 주 루틴
   List<WorkoutDay> get week => demoWeek(
       place: place, homeGear: homeGear, noise: noise, minutes: minutes, painAreas: painAreas, daysPerWeek: daysPerWeek,
-      desiredIntensity: desiredIntensity, currentIntensity: currentIntensity);
+      desiredIntensity: desiredIntensity, currentIntensity: currentIntensity,
+      startDay: inFirstWeek ? planStartedOn!.weekday - 1 : null);
+
+  /// 처음 루틴을 만든 날. 그 주에는 이날부터 남은 날에 운동일을 넣는다 (결정 d1205-1)
+  DateTime? planStartedOn;
+
+  /// 주 중간에 처음 시작한 그 주인지. 월요일에 시작했으면 보통 주와 같다
+  bool get inFirstWeek {
+    final s = planStartedOn;
+    if (s == null || s.weekday == DateTime.monday) return false;
+    final monday = DateTime(s.year, s.month, s.day - (s.weekday - 1));
+    return !today.isBefore(DateTime(s.year, s.month, s.day)) && today.isBefore(DateTime(monday.year, monday.month, monday.day + 7));
+  }
 
   String get conditionText {
     final where = switch (place) {
@@ -585,6 +597,7 @@ class DemoState extends ChangeNotifier {
     replyPending.clear();
     planOutdated = false;
     planMade = false;
+    planStartedOn = null;
     marketingOptIn = false;
     checked.clear();
     checkedAdded.clear();
@@ -634,6 +647,11 @@ class DemoState extends ChangeNotifier {
     }
     await p.setBool('planOutdated', planOutdated);
     await p.setBool('planMade', planMade);
+    if (planStartedOn == null) {
+      await p.remove('planStartedOn');
+    } else {
+      await p.setString('planStartedOn', planStartedOn!.toIso8601String());
+    }
     await p.setStringList('consentedAccounts', consentedAccounts.toList());
     await p.setBool('marketingOptIn', marketingOptIn);
     await p.setStringList('marketingAccounts', marketingAccounts.toList());
@@ -756,6 +774,7 @@ class DemoState extends ChangeNotifier {
     consentedAt = DateTime.tryParse(p.getString('consentedAt') ?? '');
     planOutdated = p.getBool('planOutdated') ?? planOutdated;
     planMade = p.getBool('planMade') ?? planMade;
+    planStartedOn = DateTime.tryParse(p.getString('planStartedOn') ?? '');
     consentedAccounts
       ..clear()
       ..addAll(p.getStringList('consentedAccounts') ?? const []);

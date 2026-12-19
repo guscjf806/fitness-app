@@ -39,6 +39,8 @@ class _GenerateScreenState extends State<GenerateScreen> {
     demo.update(() {
       // 다시 만들면 1회 센다. 조건이 바뀌어 다시 만드는 건 안전 문제라 세지 않는다 (리뷰 11/13 #3, 결정 d1107-1)
       if (demo.planMade && !demo.planOutdated && !demo.ptFree) demo.aiUsed++;
+      // 처음 만든 날부터 첫 주 운동일을 넣는다. 다시 만들 때는 바꾸지 않는다 (결정 d1205-1)
+      if (!demo.planMade) demo.planStartedOn = demo.today;
       demo.planMade = true;
       demo.tab = 0;
       demo.planOutdated = false;

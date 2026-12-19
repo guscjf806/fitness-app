@@ -75,6 +75,22 @@ const trainingDays = {
   6: [0, 1, 2, 3, 4, 5], // 월~토
 };
 
+/// 주 중간에 처음 시작한 주의 운동 요일: 시작한 날([start], 0=월)을 첫 운동일로, 남은 날에 나눠 넣는다 (결정 d1205-1).
+/// 다음 주 월요일 운동과 붙지 않게 일요일은 비운다(일요일에 시작했으면 그날만).
+/// 주 2~3일은 하루 이상 쉬고, 주 4일은 이틀 하고 하루 쉬고, 주 5~6일은 이어서. 남은 날이 모자라면 줄인다
+List<int> firstWeekDays(int perWeek, int start) {
+  final full = trainingDays[perWeek] ?? trainingDays[3]!;
+  if (start <= 0) return full;
+  final left = start >= 6 ? 1 : 6 - start;
+  if (full.length >= 4) {
+    final open = [for (var i = 0; i < left; i++) if (full.length > 4 || i % 3 != 2) start + i];
+    return open.take(full.length).toList();
+  }
+  final room = (left + 1) ~/ 2;
+  final count = room < full.length ? room : full.length;
+  return [for (var i = 0; i < count; i++) start + (count == 1 ? 0 : (i * (left - 1) / (count - 1)).round())];
+}
+
 /// 목업 루틴: 운동하는 요일마다 세션을 차례로 배치한 7일(월~일)을 만들고 안전망을 거친다.
 /// (실제 앱에서는 AI가 만든 루틴이 이 자리에 들어간다)
 List<WorkoutDay> demoWeek({
@@ -86,6 +102,7 @@ List<WorkoutDay> demoWeek({
   required String daysPerWeek,
   String desiredIntensity = '중',
   String currentIntensity = '중',
+  int? startDay,
 }) {
   final quiet = noise == '예';
   final intensity = effectiveIntensity(desired: desiredIntensity, current: currentIntensity);
@@ -96,8 +113,11 @@ List<WorkoutDay> demoWeek({
       WorkoutDay(d.title, [for (final x in d.items) quiet || x.loudAlt == null ? x : Exercise(x.loudAlt!, x.amount, x.sets)],
           atHome: true),
   ];
-  final days = trainingDays[int.tryParse(daysPerWeek.replaceAll('일', '')) ?? 3] ?? trainingDays[3]!;
-  var gymIndex = 0, homeIndex = 0;
+  // [startDay]가 있으면 처음 시작한 주라 그날부터 남은 날에 운동일을 넣는다 (결정 d1205-1)
+  final days = firstWeekDays(int.tryParse(daysPerWeek.replaceAll('일', '')) ?? 3, startDay ?? 0);
+  // 일요일에 시작하면 다음 날 월요일과 같은 부위가 이어지지 않게 두 번째 세션부터
+  final first = startDay == 6 ? 1 : 0;
+  var gymIndex = first, homeIndex = first;
   WorkoutDay session(int n) => switch (place) {
         '헬스장' => gymSessions[gymIndex++ % gymSessions.length],
         '집' => home[homeIndex++ % home.length],
