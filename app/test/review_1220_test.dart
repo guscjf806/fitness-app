@@ -164,4 +164,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(demo.didWorkoutOn(yesterday), isFalse);
   });
+
+  testWidgets('#5 첫 주에서 시작하기 전 요일은 휴식이 아니라 시작 전이다', (tester) async {
+    demo.dateOverride = DateTime(2026, 12, 10); // 목요일
+    demo.todayOverride = 3;
+    demo.planStartedOn = DateTime(2026, 12, 10);
+    await openApp(tester, tab: 2);
+    expect(findText('휴식'), findsNWidgets([4, 5, 6].where((i) => demo.week[i].isRest).length));
+    await tester.tap(findText('화'));
+    await tester.pumpAndSettle();
+    expect(findText('시작하기 전이에요. 첫 운동일은 목요일이에요.'), findsOneWidget);
+    expect(findTextContaining('쉬는 날도 기록으로 인정돼요'), findsNothing);
+  });
 }

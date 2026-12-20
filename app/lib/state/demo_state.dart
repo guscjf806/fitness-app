@@ -431,6 +431,9 @@ class DemoState extends ChangeNotifier {
   /// 처음 루틴을 만든 날. 그 주에는 이날부터 남은 날에 운동일을 넣는다 (결정 d1205-1)
   DateTime? planStartedOn;
 
+  /// 첫 주에서 시작하기 전 요일인지. 쉰 날이 아니라 앱을 쓰기 전이다 (리뷰 12/20 #5)
+  bool beforeStart(int weekday) => inFirstWeek && weekday < planStartedOn!.weekday - 1;
+
   /// 주 중간에 처음 시작한 그 주인지. 월요일에 시작했으면 보통 주와 같다
   bool get inFirstWeek {
     final s = planStartedOn;
