@@ -206,6 +206,19 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     }
     final minutes = DateTime.now().difference(session.startedAt).inMinutes;
     final sets = session.doneSets;
+    // 어제 시작해 12시를 넘겨 끝냈으면 시작한 날의 기록으로. 오늘 완료·체크는 건드리지 않는다 (리뷰 12/20 #3)
+    if (demo.staleSession) {
+      demo.startNewDay();
+      final s = _finished = session;
+      final weights = {...demo.lastWeights};
+      final had = demo.didWorkoutOn(s.startedAt);
+      demo.keepStaleSession();
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.pop(context);
+      toastOn(messenger, '어제 운동으로 기록했어요. 총 $sets세트 · $minutes분',
+          actionLabel: '되돌리기', onAction: () => demo.undoKeepSession(s, hadRecord: had, weights: weights));
+      return;
+    }
     final todayItems = demo.todayWorkout.items;
     // 다음 운동으로 알고 잘못 눌렀을 때 되돌릴 수 있게 지금 상태를 기억한다 (리뷰 12/06 #3)
     final beforeChecked = {...demo.checked};

@@ -130,4 +130,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('아직 예시예요'), findsNothing);
   });
+
+  testWidgets('#3 어제 시작해 12시를 넘겨 끝낸 운동은 어제 기록이고 오늘은 그대로다', (tester) async {
+    await openApp(tester, tab: 2);
+    final s = demo.session = running(startedAt: yesterday);
+    await finishSession(tester);
+    expect(demo.didWorkoutOn(yesterday), isTrue);
+    expect(demo.workoutDone, isFalse);
+    expect(demo.checked, isEmpty);
+    expect(demo.session, isNull);
+    expect(demo.lastWeights['벤치프레스'], '40');
+    expect(findTextContaining('어제 운동으로 기록했어요'), findsOneWidget);
+    expect(findText('운동 시작'), findsOneWidget);
+    await tester.tap(findText('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(demo.didWorkoutOn(yesterday), isFalse);
+    expect(demo.session, same(s));
+    expect(demo.lastWeights.containsKey('벤치프레스'), isFalse);
+  });
+
+  testWidgets('#3 12시 전에 체크해 두고 지나서 완료 체크를 누르면 어제 기록이다', (tester) async {
+    await openApp(tester, tab: 2);
+    demo.update(() => demo.checked.add(0));
+    await tester.pumpAndSettle();
+    demo.stateDay = yesterday;
+    await tester.scrollUntilVisible(findText('기록 없이 완료 체크만 하기'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(findText('기록 없이 완료 체크만 하기'));
+    await tester.pumpAndSettle();
+    expect(demo.workoutDone, isFalse);
+    expect(demo.checked, isEmpty);
+    expect(demo.didWorkoutOn(yesterday), isTrue);
+    await tester.tap(findText('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(demo.didWorkoutOn(yesterday), isFalse);
+  });
 }

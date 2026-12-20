@@ -34,6 +34,12 @@ class _WorkoutTabState extends State<WorkoutTab> {
       toast(context, '체크한 종목이 없어요. 종목을 체크해 주세요');
       return;
     }
+    // 12시 전에 체크해 두고 12시가 지나 눌렀으면 어제 운동이다 (리뷰 12/20 #3)
+    if (demo.dayChanged) {
+      final undo = demo.finishPastDay();
+      toast(context, '어제 운동으로 기록했어요', actionLabel: '되돌리기', onAction: undo);
+      return;
+    }
     demo.update(demo.markWorkoutDone);
     // 실수로 눌렀으면 바로 되돌릴 수 있게 (리뷰 10/30 #1). 배지 문구는 실제로 7일째일 때만 (리뷰 10/30 #5)
     toast(context, '오늘 운동 완료! 연속 ${demo.streak}일째예요${demo.streak == 7 ? ' · 7일 연속 배지를 얻었어요' : ''}',

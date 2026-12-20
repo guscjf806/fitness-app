@@ -766,6 +766,25 @@ class DemoState extends ChangeNotifier {
         session = null;
       });
 
+  /// '어제 기록으로 남기기'를 되돌린다. 그날 이미 있던 기록([hadRecord])은 지우지 않는다 (리뷰 12/20 #3)
+  void undoKeepSession(WorkoutSession s, {required bool hadRecord, required Map<String, String> weights}) => update(() {
+        session = s;
+        if (!hadRecord) extraWorkoutDays.remove(_day(s.startedAt));
+        lastWeights
+          ..clear()
+          ..addAll(weights);
+      });
+
+  /// 화면의 체크가 어제 것인지. 자정이 지났는데 아직 오늘 값을 비우지 않은 상태 (리뷰 12/20 #3)
+  bool get dayChanged => _day(stateDay) != _day(DateTime.now());
+
+  /// 자정 전에 체크해 둔 운동을 자정이 지나 완료하면 그날 기록으로 넣고 오늘은 빈 채로 시작한다. 되돌릴 때 쓸 함수를 돌려준다 (리뷰 12/20 #3)
+  VoidCallback finishPastDay() {
+    final day = _day(stateDay);
+    update(() => extraWorkoutDays.add(day));
+    return () => update(() => extraWorkoutDays.remove(day));
+  }
+
   void dropStaleSession() => update(() => session = null);
 
   /// 오늘 운동(체크·추가한 운동·완료)·먹은 끼니와 진행 중인 운동을 폰에 저장한다. 새로고침·앱 종료에도 남게 (리뷰 12/06 #1)
