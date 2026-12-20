@@ -26,6 +26,9 @@ void main() {
     await tester.tap(findText('PT 코드가 있어요'));
     await tester.pumpAndSettle();
     expect(findText('간편하게 시작해요'), findsOneWidget);
+    // 디자인 리뷰 12/20 #1 왜 로그인하는지 화면에 남아 있고, 버튼을 가리는 알림 띠는 없다
+    expect(findText('PT 코드는 내 계정에 연결해요. 로그인하면 코드 입력으로 이어져요.'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
   }
 
   testWidgets('시작 화면에서 누르고 로그인하면 PT 코드 화면으로 이어지고, 뒤로 가면 홈이다', (tester) async {

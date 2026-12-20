@@ -47,7 +47,6 @@ class StartScreen extends StatelessWidget {
         child: TextButton(
           onPressed: () {
             demo.update(() => demo.continueToPtCode = true);
-            toast(context, 'PT 코드는 내 계정에 연결해요. 로그인하면 코드 입력으로 이어져요');
             Navigator.pushNamed(context, Routes.login);
           },
           child: const Text('PT 코드가 있어요'),
