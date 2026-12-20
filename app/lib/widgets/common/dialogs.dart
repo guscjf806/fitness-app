@@ -22,7 +22,7 @@ void toastOn(ScaffoldMessengerState messenger, String message, {String? actionLa
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message),
+      content: WordText(message), // 단어 중간에서 줄이 바뀌지 않게 (디자인 리뷰 12/20 #2)
       // 버튼이 있어도 저절로 사라지게. 운동 중에도 누를 수 있게 조금 길게 띄운다 (리뷰 11/05 #1)
       persist: false,
       // 긴 안내는 다 읽을 수 있게 25자마다 1초씩, 최대 8초 (디자인 리뷰 11/11 #4)
