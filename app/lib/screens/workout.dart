@@ -233,7 +233,7 @@ class _ExerciseRow extends StatelessWidget {
         const SizedBox(width: AppSpace.sPlus),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name),
+            WordText(name), // 큰 글씨에서 단어 중간에 끊기지 않게 (디자인 리뷰 12/20 #3)
             if (painHit.isNotEmpty) PainTag(painHit),
           ]),
         ),
@@ -262,7 +262,7 @@ class _IntensityGuide extends StatelessWidget {
     // 평소엔 한 줄로 접어 두고 누르면 펼친다 (결정 d1030-3). 강도를 낮춰 시작한다는 안내는 늘 보인다
     return AppCard(
       child: FoldTile(
-        title: Text('강도 $applied · 세트 사이 휴식 ${rule.restText}', style: AppText.bodyStrong),
+        title: WordText('강도 $applied · 세트 사이 휴식 ${rule.restText}', style: AppText.bodyStrong),
         subtitle: applied != demo.desiredIntensity
             ? Muted('지금 강도가 낮아서 첫 $rampUpWeeks주는 \'중\'으로 시작해요. 그다음 \'${demo.desiredIntensity}\'로 올려요.', bottom: 0)
             : null,
