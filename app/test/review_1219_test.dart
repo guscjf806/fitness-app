@@ -56,7 +56,7 @@ void main() {
     expect(demo.extraWorkoutDays, isEmpty);
   });
 
-  testWidgets('#2 켜 둔 채 날짜가 바뀌면 다시 열 때 오늘 값만 비우고, 완료한 날·진행 중인 운동은 남긴다', (tester) async {
+  testWidgets('#2 켜 둔 채 날짜가 바뀌면 다시 열 때 오늘 값만 비우고, 완료한 날은 남긴다', (tester) async {
     tester.view.physicalSize = const Size(1200, 3600);
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.view.reset);
@@ -74,9 +74,6 @@ void main() {
     // 하루가 지난 것처럼: 오늘 값은 어제 것, 요일은 다음 운동일
     demo.stateDay = yesterday;
     demo.todayOverride = 2;
-    final running = SessionExercise('벤치프레스', '8~12개', 2);
-    running.sets.first.done = true;
-    demo.session = WorkoutSession([running], atHome: false, startedAt: yesterday);
     for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused,
       AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
       tester.binding.handleAppLifecycleStateChanged(st);
@@ -88,11 +85,22 @@ void main() {
     expect(demo.todayEatenKcal, 0);
     expect(demo.mealPosts.first.isToday, isFalse);
     expect(demo.mealPosts.first.date, '${yesterday.month}월 ${yesterday.day}일 점심');
-    expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
-    expect(demo.session, isNotNull);
-    await tester.tap(findText('어제 기록으로 남기기'));
-    await tester.pumpAndSettle();
     expect(findText('운동 시작'), findsOneWidget, reason: '새 오늘 칸이 열려 있다');
+  });
+
+  test('#2 날짜가 바뀌어도 끝내지 않은 운동은 남기고, 완료까지 한 운동은 닫는다 (리뷰 12/20 #1)', () {
+    WorkoutSession running() => WorkoutSession([SessionExercise('벤치프레스', '8~12개', 2)], atHome: false, startedAt: yesterday);
+    demo.session = running();
+    demo.stateDay = yesterday;
+    demo.startNewDay();
+    expect(demo.session, isNotNull);
+
+    demo.session = running();
+    demo.workoutDone = true;
+    demo.stateDay = yesterday;
+    demo.startNewDay();
+    expect(demo.session, isNull);
+    expect(demo.didWorkoutOn(yesterday), isTrue);
   });
 
   test('#2 자정이 지난 뒤 저장해도 어제 값이 오늘로 굳지 않는다', () async {
