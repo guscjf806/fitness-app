@@ -34,13 +34,13 @@ class _WorkoutTabState extends State<WorkoutTab> {
       toast(context, '체크한 종목이 없어요. 종목을 체크해 주세요');
       return;
     }
-    demo.update(() => demo.workoutDone = true);
+    demo.update(demo.markWorkoutDone);
     // 실수로 눌렀으면 바로 되돌릴 수 있게 (리뷰 10/30 #1). 배지 문구는 실제로 7일째일 때만 (리뷰 10/30 #5)
     toast(context, '오늘 운동 완료! 연속 ${demo.streak}일째예요${demo.streak == 7 ? ' · 7일 연속 배지를 얻었어요' : ''}',
         actionLabel: '되돌리기', onAction: _undoFinish);
   }
 
-  void _undoFinish() => demo.update(() => demo.workoutDone = false);
+  void _undoFinish() => demo.update(demo.unmarkWorkoutDone);
 
   /// 잘못 추가한 운동을 빼고, 스낵바로 되돌릴 수 있게 한다 (리뷰 10/30 #2)
   void _removeAdded(String name) {

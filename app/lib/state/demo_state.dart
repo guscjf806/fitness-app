@@ -110,6 +110,23 @@ class DemoState extends ChangeNotifier {
 
   /// 진행 중인 운동 (S23 운동 진행)
   WorkoutSession? session;
+
+  /// 오늘 '운동 완료'로 끝낸 운동. 되돌리거나 완료를 취소하면 세트 기록 그대로 다시 이어 간다 (리뷰 12/20 #1)
+  WorkoutSession? finishedSession;
+
+  /// 오늘 운동 완료. 하던 운동은 닫아서 다음 날 '어제 하던 운동'으로 또 묻지 않게 (리뷰 12/20 #1)
+  void markWorkoutDone() {
+    workoutDone = true;
+    if (session == null || staleSession) return;
+    finishedSession = session;
+    session = null;
+  }
+
+  void unmarkWorkoutDone() {
+    workoutDone = false;
+    session ??= finishedSession;
+    finishedSession = null;
+  }
   bool workoutDone = false;
   bool restMode = false;
 
@@ -606,6 +623,7 @@ class DemoState extends ChangeNotifier {
     checkedAdded.clear();
     addedExercises.clear();
     session = null;
+    finishedSession = null;
     workoutDone = false;
     restMode = false;
     firstLogSeen = false;
@@ -719,7 +737,12 @@ class DemoState extends ChangeNotifier {
     if (_day(stateDay) == _day(now)) return false;
     // 답변을 받는 중인 글이 있으면 1~2초 뒤 답변이 온 다음에 비운다. 글을 바꾸면 답변이 갈 곳을 잃는다
     if (replyPending.isNotEmpty) return false;
-    if (workoutDone) extraWorkoutDays.add(_day(stateDay));
+    if (workoutDone) {
+      extraWorkoutDays.add(_day(stateDay));
+      // 완료까지 한 운동은 이미 기록했으니 또 묻지 않는다 (리뷰 12/20 #1)
+      if (session != null && _day(session!.startedAt) == _day(stateDay)) session = null;
+    }
+    finishedSession = null;
     workoutDone = false;
     checked.clear();
     checkedAdded.clear();
@@ -750,7 +773,7 @@ class DemoState extends ChangeNotifier {
   Future<void> saveWorkout() async {
     final p = await SharedPreferences.getInstance();
     if (isGuest) {
-      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session', 'eatenMeals', 'mealPostsToday']) {
+      for (final k in const ['workoutDay', 'workoutDone', 'checked', 'checkedAdded', 'addedExercises', 'session', 'finishedSession', 'eatenMeals', 'mealPostsToday']) {
         await p.remove(k);
       }
       return;
@@ -768,6 +791,11 @@ class DemoState extends ChangeNotifier {
       await p.remove('session');
     } else {
       await p.setString('session', jsonEncode(session!.toJson()));
+    }
+    if (finishedSession == null) {
+      await p.remove('finishedSession');
+    } else {
+      await p.setString('finishedSession', jsonEncode(finishedSession!.toJson()));
     }
   }
 
@@ -873,6 +901,17 @@ class DemoState extends ChangeNotifier {
       } catch (_) {
         session = null;
       }
+    }
+    finishedSession = null;
+    if (savedDay == _day(stateDay)) {
+      try {
+        finishedSession = WorkoutSession.fromJson(jsonDecode(p.getString('finishedSession') ?? 'null'));
+      } catch (_) {}
+    }
+    // 예전 버전은 완료한 운동도 '진행 중'으로 저장했다. 같은 규칙으로 닫는다 (리뷰 12/20 #1)
+    if (session != null && (p.getBool('workoutDone') ?? false) && _day(session!.startedAt) == savedDay) {
+      if (savedDay == _day(stateDay)) finishedSession = session;
+      session = null;
     }
   }
 }

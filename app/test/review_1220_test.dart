@@ -1,0 +1,105 @@
+import 'dart:convert';
+
+import 'package:fitness_app/main.dart';
+import 'package:fitness_app/routes.dart';
+import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/state/workout_session.dart';
+import 'package:fitness_app/widgets/stale_session.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'finders.dart';
+
+String _key(DateTime d) => '${d.year}-${d.month}-${d.day}';
+
+/// 사용자 리뷰 12/20
+void main() {
+  final now = DateTime.now();
+  final yesterday = DateTime(now.year, now.month, now.day - 1, 23, 30);
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    demo.logout();
+    demo.switchRole('user');
+    resetStaleSessionAsk();
+  });
+  tearDown(() {
+    demo.logout();
+    demo.stateDay = DateTime.now();
+    demo.dateOverride = DateTime(2026, 12, 7);
+    demo.todayOverride = 0;
+  });
+
+  Future<void> openApp(WidgetTester tester, {int tab = 0}) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    demo.tab = tab;
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pumpAndSettle();
+  }
+
+  WorkoutSession running({DateTime? startedAt}) {
+    final x = SessionExercise('벤치프레스', '8~12개', 2);
+    x.sets.first
+      ..kg = '40'
+      ..done = true;
+    return WorkoutSession([x], atHome: false, startedAt: startedAt);
+  }
+
+  /// 운동 진행 화면에서 '운동 완료'를 누른다
+  Future<void> finishSession(WidgetTester tester) async {
+    demoNavigatorKey.currentState!.pushNamed(Routes.session);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(findText('운동 완료'));
+    await tester.tap(findText('운동 완료'));
+    await tester.pump();
+    expect(findTextContaining('진행 중인 운동이 없어요'), findsNothing);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('#1 운동을 끝내면 닫히고, 되돌리거나 완료를 취소하면 세트 기록 그대로 다시 이어 간다', (tester) async {
+    await openApp(tester, tab: 2);
+    final s = demo.session = running();
+    await finishSession(tester);
+    expect(demo.workoutDone, isTrue);
+    expect(demo.session, isNull);
+    await tester.tap(findText('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(demo.workoutDone, isFalse);
+    expect(demo.session, same(s));
+    expect(findText('이어서 하기'), findsOneWidget);
+
+    demo.update(demo.markWorkoutDone);
+    await demo.save();
+    demo.workoutDone = false;
+    demo.finishedSession = null;
+    await demo.load(); // 앱을 다시 켜도
+    demo.update(demo.unmarkWorkoutDone);
+    expect(demo.session!.doneSets, 1);
+  });
+
+  testWidgets('#1 예전 버전에서 완료해 둔 운동도 다음 날 다시 묻지 않는다', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'role': 'user', 'entered': true, 'consented': true, 'workoutDay': _key(yesterday), 'workoutDone': true,
+      'session': jsonEncode(running(startedAt: yesterday).toJson()),
+    });
+    await demo.load();
+    expect(demo.session, isNull);
+    expect(demo.didWorkoutOn(yesterday), isTrue);
+    await openApp(tester);
+    expect(findText('어제 하던 운동이 있어요'), findsNothing);
+  });
+
+  testWidgets('#1 완료하지 않은 어제 운동은 그대로 묻는다', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'role': 'user', 'entered': true, 'consented': true, 'workoutDay': _key(yesterday), 'workoutDone': false,
+      'session': jsonEncode(running(startedAt: yesterday).toJson()),
+    });
+    await demo.load();
+    await openApp(tester);
+    expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
+  });
+}

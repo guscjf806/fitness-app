@@ -28,7 +28,9 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   int index = 0;
   Timer? ticker;
 
-  WorkoutSession get session => demo.session!;
+  /// 막 끝낸 운동. 화면이 닫히는 동안 '진행 중인 운동이 없어요'가 비치지 않게 (리뷰 12/20 #1)
+  WorkoutSession? _finished;
+  WorkoutSession get session => _finished ?? demo.session!;
   SessionExercise get current => session.items[index];
 
   /// 세트를 체크하거나 무게를 적을 때마다 폰에 저장한다 (리뷰 12/06 #1)
@@ -209,13 +211,14 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     final beforeChecked = {...demo.checked};
     final beforeAdded = {...demo.checkedAdded};
     final beforeWeights = {...demo.lastWeights};
+    _finished = session;
     demo.update(() {
       // 다음 운동에 미리 채울 무게
       for (final x in session.items) {
         final kg = x.sets.where((s) => s.done && s.kg.trim().isNotEmpty).lastOrNull?.kg.trim();
         if (kg != null) demo.lastWeights[x.name] = kg;
       }
-      demo.workoutDone = true;
+      demo.markWorkoutDone();
       demo.checked.addAll([for (var i = 0; i < todayItems.length; i++) if (doneNames.contains(todayItems[i].name)) i]);
       demo.checkedAdded.addAll(demo.addedExercises.where(doneNames.contains));
     });
@@ -224,7 +227,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     toastOn(messenger, '오늘 운동 완료! 총 $sets세트 · $minutes분 · 연속 ${demo.streak}일째예요',
         actionLabel: '되돌리기',
         onAction: () => demo.update(() {
-              demo.workoutDone = false;
+              demo.unmarkWorkoutDone();
               demo.checked
                 ..clear()
                 ..addAll(beforeChecked);
@@ -240,7 +243,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   @override
   Widget build(BuildContext context) {
     // 새로고침 등으로 진행 중인 운동이 없으면 빈 화면 대신 안내와 나가는 길 (리뷰 12/06 #1)
-    if (demo.session == null) {
+    if (demo.session == null && _finished == null) {
       return Scaffold(
         appBar: AppBar(),
         body: TabBody(children: [
