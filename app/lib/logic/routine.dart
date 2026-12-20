@@ -75,6 +75,12 @@ const trainingDays = {
   6: [0, 1, 2, 3, 4, 5], // 월~토
 };
 
+/// '3일' → 3. 숫자로 못 바꾸면 3 (디자인 리뷰 12/20 #4)
+int perWeekOf(String daysPerWeek) => int.tryParse(daysPerWeek.replaceAll('일', '')) ?? 3;
+
+/// '3일' → 보통 주의 운동 요일 [0, 2, 4]. 표에 없는 값이면 주 3일 요일 (디자인 리뷰 12/20 #4)
+List<int> trainingDaysFor(String daysPerWeek) => trainingDays[perWeekOf(daysPerWeek)] ?? trainingDays[3]!;
+
 /// 주 중간에 처음 시작한 주의 운동 요일: 시작한 날([start], 0=월)을 첫 운동일로, 남은 날에 나눠 넣는다 (결정 d1205-1).
 /// 다음 주 월요일 운동과 붙지 않게 일요일은 비운다(일요일에 시작했으면 그날만).
 /// 주 2~3일은 하루 이상 쉬고, 주 4일은 이틀 하고 하루 쉬고, 주 5~6일은 이어서. 남은 날이 모자라면 줄인다
@@ -114,7 +120,7 @@ List<WorkoutDay> demoWeek({
           atHome: true),
   ];
   // [startDay]가 있으면 처음 시작한 주라 그날부터 남은 날에 운동일을 넣는다 (결정 d1205-1)
-  final days = firstWeekDays(int.tryParse(daysPerWeek.replaceAll('일', '')) ?? 3, startDay ?? 0);
+  final days = firstWeekDays(perWeekOf(daysPerWeek), startDay ?? 0);
   // 일요일에 시작하면 다음 날 월요일과 같은 부위가 이어지지 않게 두 번째 세션부터
   final first = startDay == 6 ? 1 : 0;
   var gymIndex = first, homeIndex = first;

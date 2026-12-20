@@ -145,4 +145,11 @@ void main() {
       }
     }
   });
+
+  test('디자인 리뷰 12/20 #4 운동 요일은 한 함수로 찾고, 모르는 값이면 주 3일 요일', () {
+    expect(trainingDaysFor('5일'), [0, 1, 2, 3, 4]);
+    expect(trainingDaysFor('3일'), [0, 2, 4]);
+    expect(trainingDaysFor('모름'), [0, 2, 4]);
+    expect(trainingDaysFor('9일'), [0, 2, 4]);
+  });
 }

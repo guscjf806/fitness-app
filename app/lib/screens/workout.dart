@@ -98,7 +98,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
       Muted(demo.conditionText),
       // 요일이 다음 주에 바뀌는 까닭을 알린다 (결정 d1205-1)
       if (demo.inFirstWeek)
-        Muted('첫 주는 시작한 날부터 운동일을 넣었어요. 다음 주부터는 ${[for (final d in trainingDays[int.tryParse(demo.daysPerWeek.replaceAll('일', '')) ?? 3]!) dayLabels[d]].join('·')}요일에 운동해요.'),
+        Muted('첫 주는 시작한 날부터 운동일을 넣었어요. 다음 주부터는 ${[for (final d in trainingDaysFor(demo.daysPerWeek)) dayLabels[d]].join('·')}요일에 운동해요.'),
       _IntensityGuide(),
       // 7일을 모두 보여 주고, 쉬는 날은 칩에 '휴식'으로 표시한다
       DayChips(
