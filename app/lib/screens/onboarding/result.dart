@@ -52,6 +52,11 @@ class ResultScreen extends StatelessWidget {
 
 /// '식단·운동 루틴 만들기': 로그인했으면 기간 선택(S06)으로, 아니면 로그인 안내 후 S06으로 이어진다.
 void openPlanMaker(BuildContext context) {
+  // 몸 정보를 적은 적이 없으면 기본값(남·30세·175cm)으로 만들지 않고 몸 정보부터 묻는다 (리뷰 12/20 #2)
+  if (demo.loggedIn && !demo.planMade && !demo.calorieCalculated) {
+    Navigator.pushNamed(context, Routes.body);
+    return;
+  }
   // 로그인만 하고 동의를 안 했으면 동의 화면부터 (리뷰 10/29 #1)
   if (demo.loggedIn && !demo.consented) {
     demo.update(() => demo.continueToGenerate = true);

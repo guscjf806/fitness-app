@@ -33,6 +33,7 @@ class HomeTab extends StatelessWidget {
     return TabBody(children: [
       if (!AppConfig.showDemoBar) const HomeRoleSwitch(),
       H1(demo.greeting),
+      PlanExampleBanner(onMake: () => openPlanMaker(context)),
       // 확정된 다음 수업을 홈 맨 위에. 없으면 안 보인다 (리뷰 11/19 #5)
       if (demo.role == 'member' && !demo.ptEnded) const _NextLessonCard(),
       // 선생님이 취소한 수업을 모르고 센터에 오지 않게 홈 맨 위에 (리뷰 11/23 #1)

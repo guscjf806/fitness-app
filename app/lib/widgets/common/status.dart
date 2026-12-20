@@ -172,6 +172,29 @@ class MealPostStatus extends StatelessWidget {
       };
 }
 
+/// 로그인했지만 식단·루틴을 만든 적이 없는 회원에게, 보이는 것이 예시라고 알리고 만들기로 보낸다 (리뷰 12/20 #2)
+class PlanExampleBanner extends StatelessWidget {
+  const PlanExampleBanner({super.key, required this.onMake});
+  final VoidCallback onMake;
+
+  @override
+  Widget build(BuildContext context) {
+    if (demo.planMade || demo.isGuest || demo.role == 'trainer') return const SizedBox.shrink();
+    return AppCard(
+      accent: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('아직 예시예요', style: AppText.bodyStrong),
+        Muted(
+            demo.calorieCalculated
+                ? '만들기를 누르면 적어 주신 몸 정보에 맞춰 만들어요.'
+                : '몸 정보를 적으면 내 것으로 만들어요. 못 먹는 음식과 아픈 부위도 그때 빼 드려요.',
+            bottom: 0),
+        AppButton('내 식단·루틴 만들기', onPressed: onMake),
+      ]),
+    );
+  }
+}
+
 /// 못 먹는 음식·아픈 부위를 고치고 '나중에'를 눌렀을 때 식단·운동 탭 맨 위에 둔다 (결정 d1111-1).
 /// 안전을 위한 수정이라 새로 만들어도 무료 횟수를 쓰지 않는다 (결정 d1107-1)
 class PlanOutdatedBanner extends StatelessWidget {

@@ -49,6 +49,7 @@ class _MealTabState extends State<MealTab> {
     }
     return TabBody(children: [
       const H1('식단'),
+      PlanExampleBanner(onMake: () => openPlanMaker(context)),
       PlanOutdatedBanner(onRegenerate: () => openPlanMaker(context)),
       DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: (i) => setState(() => day = i)),
       const Muted("g(그램) 수와 칼로리는 AI가 추정한 값이에요. 같은 음식이 없으면 '없으면 →' 뒤의 음식으로 바꿔 드세요.", bottom: AppSpace.sPlus),

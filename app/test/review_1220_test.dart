@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/routes.dart';
+import 'package:fitness_app/screens/onboarding/body_info.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/state/workout_session.dart';
 import 'package:fitness_app/widgets/stale_session.dart';
@@ -101,5 +102,32 @@ void main() {
     await demo.load();
     await openApp(tester);
     expect(findText('어제 하던 운동이 있어요'), findsOneWidget);
+  });
+
+  testWidgets('#2 루틴을 만든 적이 없으면 예시라고 알리고, 만들기는 몸 정보부터 묻는다', (tester) async {
+    demo.planMade = false;
+    for (final tab in [2, 1, 0]) {
+      await openApp(tester, tab: tab);
+      expect(findText('아직 예시예요'), findsOneWidget, reason: '탭 $tab');
+    }
+    await tester.tap(findText('내 식단·루틴 만들기'));
+    await tester.pumpAndSettle();
+    expect(findText('기간 선택'), findsNothing);
+    expect(find.byType(BodyInfoScreen), findsOneWidget);
+  });
+
+  testWidgets('#2 몸 정보를 적었으면 바로 기간 선택으로, 만든 뒤에는 안내가 없다', (tester) async {
+    demo.planMade = false;
+    demo.calorieCalculated = true;
+    await openApp(tester);
+    await tester.tap(findText('내 식단·루틴 만들기'));
+    await tester.pumpAndSettle();
+    expect(findText('기간 선택'), findsOneWidget);
+    demo.planMade = true;
+    demoNavigatorKey.currentState!.pop();
+    await tester.pumpAndSettle();
+    demo.update(() {});
+    await tester.pumpAndSettle();
+    expect(findText('아직 예시예요'), findsNothing);
   });
 }
