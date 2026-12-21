@@ -165,7 +165,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                         // 제목과 왼쪽 시작선을 맞춘다 (디자인 리뷰 11/30 #1)
                         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.sheet),
                         leading: ExerciseThumb(session.items[i].name),
-                        title: Text(session.items[i].name),
+                        title: WordText(session.items[i].name),
                         subtitle: Text('${session.items[i].sets.where((s) => s.done).length}/${session.items[i].sets.length}세트'),
                         trailing: ReorderableDragStartListener(
                           index: i,
