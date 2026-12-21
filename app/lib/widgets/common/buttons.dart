@@ -207,9 +207,10 @@ class DayChips extends StatelessWidget {
   /// 두 줄 칩: 위는 요일, 아래는 작은 글씨로 '오늘'/'휴식' (결정 dd1031-daychip).
   /// labels의 '화 휴식'을 나눠 쓴다. 칩 높이가 같게 아랫줄이 비어도 자리를 둔다
   Widget _label(int i) {
-    final parts = labels[i].split(' ');
-    final day = parts.first;
-    final notes = [if (i == today) '오늘', ...parts.skip(1)];
+    // 첫 빈칸에서만 나눈다. '시작 전'이 '시작·전'이 되지 않게 (디자인 리뷰 12/21 #5)
+    final cut = labels[i].indexOf(' ');
+    final day = cut < 0 ? labels[i] : labels[i].substring(0, cut);
+    final notes = [if (i == today) '오늘', if (cut >= 0) labels[i].substring(cut + 1)];
     final on = i == selected;
     // 칩 폭이 들쭉날쭉하지 않게 최소 폭. '오늘·휴식'처럼 길어질 수 있어 고정 폭은 쓰지 않는다
     return ConstrainedBox(
