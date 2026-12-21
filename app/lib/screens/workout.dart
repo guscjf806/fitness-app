@@ -151,19 +151,21 @@ class _WorkoutTabState extends State<WorkoutTab> {
                 : () => demo.update(() => demo.checkedAdded.contains(name) ? demo.checkedAdded.remove(name) : demo.checkedAdded.add(name)),
             onRemove: demo.workoutDone ? null : () => _removeAdded(name),
           ),
+      // 완료한 뒤 추가하면 체크도 빼기도 못 하니 감춘다. '완료 취소'하면 다시 보인다 (디자인 리뷰 12/21 #1)
       // 일지 '+ 종목 추가'·운동 중 '+ 세트 추가'와 같은 연한 버튼으로 (디자인 리뷰 12/06 #1)
-      AppButton(
-        '+ 운동 추가',
-        kind: ButtonKind.soft,
-        onPressed: () async {
-          final picked = await Navigator.pushNamed(context, Routes.exercisePick);
-          if (picked is List<String> && picked.isNotEmpty) {
-            demo.update(() => demo.addedExercises.addAll(picked.where((n) => !demo.addedExercises.contains(n))));
-            if (context.mounted) toast(context, '${picked.length}개 운동을 오늘 루틴에 추가했어요');
-            setState(() => weekday = demo.todayIndex);
-          }
-        },
-      ),
+      if (!demo.workoutDone)
+        AppButton(
+          '+ 운동 추가',
+          kind: ButtonKind.soft,
+          onPressed: () async {
+            final picked = await Navigator.pushNamed(context, Routes.exercisePick);
+            if (picked is List<String> && picked.isNotEmpty) {
+              demo.update(() => demo.addedExercises.addAll(picked.where((n) => !demo.addedExercises.contains(n))));
+              if (context.mounted) toast(context, '${picked.length}개 운동을 오늘 루틴에 추가했어요');
+              setState(() => weekday = demo.todayIndex);
+            }
+          },
+        ),
       if (demo.painAreas.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.s),
