@@ -399,6 +399,9 @@ class DemoState extends ChangeNotifier {
   bool get loggedIn => role != 'guest';
   bool get isGuest => role == 'guest';
 
+  /// 식단·루틴을 만든 적이 없어 예시를 보고 있는 회원인지 (디자인 리뷰 12/21 #4)
+  bool get showsExamplePlan => !planMade && !isGuest && role != 'trainer';
+
   /// 홈 첫 줄 인사. 로그인 안 했으면 낯선 '게스트님' 없이 (리뷰 11/04 #7)
   String get greeting => switch (role) {
         'trainer' => '안녕하세요, 선생님',

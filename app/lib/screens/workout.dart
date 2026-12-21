@@ -208,6 +208,8 @@ class _WorkoutTabState extends State<WorkoutTab> {
               // 어제 남은 운동은 이어지지 않고 정리 창이 뜨니, 누를 때 무슨 일이 생기는지 글로 알린다 (디자인 리뷰 12/12 #2)
               demo.staleSession ? '어제 운동 정리하기' : (demo.session == null ? '운동 시작' : '이어서 하기'),
               top: 0,
+              // 예시를 볼 때는 '만들기'가 먼저 보이게 연한 버튼으로. 하던 운동이 있으면 그대로 (디자인 리뷰 12/21 #4)
+              kind: demo.showsExamplePlan && demo.session == null ? ButtonKind.soft : ButtonKind.primary,
               onPressed: () => _start(day)),
         ),
     ]);

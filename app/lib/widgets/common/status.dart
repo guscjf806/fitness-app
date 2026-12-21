@@ -179,7 +179,7 @@ class PlanExampleBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (demo.planMade || demo.isGuest || demo.role == 'trainer') return const SizedBox.shrink();
+    if (!demo.showsExamplePlan) return const SizedBox.shrink();
     return AppCard(
       accent: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
