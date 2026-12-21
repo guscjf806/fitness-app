@@ -157,7 +157,8 @@ void main() {
       await tester.ensureVisible(slot.first);
       await tester.tap(slot.first);
       await tester.pump();
-      expect(findTextContaining('재등록'), findsOneWidget);
+      // 위쪽 '남은 PT가 1회예요' 안내에도 '재등록'이 있어서 막는 글 전체로 찾는다
+      expect(findText('남은 PT가 없어요. 선생님께 재등록을 문의해 주세요'), findsOneWidget);
       expect(demo.ptBookings.length, before);
     });
 
