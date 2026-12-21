@@ -110,7 +110,7 @@ void main() {
       await openApp(tester, tab: tab);
       expect(findText('아직 예시예요'), findsOneWidget, reason: '탭 $tab');
     }
-    await tester.tap(findText('내 식단·루틴 만들기'));
+    await tester.tap(findText('식단·운동 루틴 만들기'));
     await tester.pumpAndSettle();
     expect(findText('기간 선택'), findsNothing);
     expect(find.byType(BodyInfoScreen), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
     demo.planMade = false;
     demo.calorieCalculated = true;
     await openApp(tester);
-    await tester.tap(findText('내 식단·루틴 만들기'));
+    await tester.tap(findText('식단·운동 루틴 만들기'));
     await tester.pumpAndSettle();
     expect(findText('기간 선택'), findsOneWidget);
     demo.planMade = true;

@@ -189,7 +189,7 @@ class PlanExampleBanner extends StatelessWidget {
                 ? '만들기를 누르면 적어 주신 몸 정보에 맞춰 만들어요.'
                 : '몸 정보를 적으면 내 것으로 만들어요. 못 먹는 음식과 아픈 부위도 그때 빼 드려요.',
             bottom: 0),
-        AppButton('내 식단·루틴 만들기', onPressed: onMake),
+        AppButton('식단·운동 루틴 만들기', onPressed: onMake),
       ]),
     );
   }
