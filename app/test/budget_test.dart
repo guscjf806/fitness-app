@@ -9,13 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'finders.dart';
 
-/// 시험용 가격. 모든 재료의 값을 알 때를 본다
-const allPrices = <String, double>{
-  '오트밀': 800, '현미 시리얼': 1000, '두부': 550, '아몬드': 1900, '호두': 1500, '그릭요거트': 2000, '플레인 요거트': 700,
-  '통밀빵': 1000, '호밀빵': 1400, '연어': 4500, '아스파라거스': 2200, '닭안심': 800, '단백질 분말': 2700, '땅콩버터': 1000,
-  '올리브오일': 2200, '참기름': 4000, '들기름': 5000,
-};
-
 void main() {
   final week = [for (var i = 0; i < 7; i++) mealDays[i % 2]];
 
@@ -36,8 +29,7 @@ void main() {
     expect(formatWon(52349), '52,300원');
   });
 
-  test('식단에 나오는 음식은 모두 가격표 이름이나 시험용 가격으로 계산된다', () {
-    foodPrices.addAll(allPrices);
+  test('식단에 나오는 음식은 모두 가격표로 계산된다', () {
     for (final f in mealDays.expand((d) => d).expand((m) => m.foods)) {
       expect(foodCost(f.name, f.grams), isNotNull, reason: f.name);
       expect(foodCost(f.altName, f.altGrams), isNotNull, reason: f.altName);
@@ -45,7 +37,6 @@ void main() {
   });
 
   test('예산이 넉넉하면 그대로, 모자라면 필요한 만큼만 싼 음식으로 바꾼다', () {
-    foodPrices.addAll(allPrices);
     double won(List<List<Meal>> w) => costOf(w.expand((d) => d)).won;
     int swaps(List<List<Meal>> w) => w.expand((d) => d).expand((m) => m.foods).where((f) => f.cheaper).length;
     final full = won(week);
@@ -60,7 +51,6 @@ void main() {
   });
 
   test('못 먹는 음식으로는 바꾸지 않는다', () {
-    foodPrices.addAll(allPrices);
     Iterable<String> names({List<String> a = const [], String note = ''}) =>
         fitToBudget(week, 1, snack: true, allergies: a, allergyNote: note).expand((d) => d).expand((m) => m.foods).map((f) => f.name);
     expect(names(), contains('고등어구이'));
@@ -89,7 +79,6 @@ void main() {
   }
 
   testWidgets('예산을 정하면 금액이 나오고, 끄면 처음으로 돌아간다', (tester) async {
-    foodPrices.addAll(allPrices);
     await openMeal(tester);
     expect(findTextContaining('재료값'), findsNothing);
     await tap(tester, '예산에 맞춰 짜기');
