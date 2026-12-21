@@ -160,6 +160,8 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                         key: ValueKey(session.items[i]),
                         selected: i == index,
                         selectedTileColor: AppColors.primarySoft,
+                        // 연한 바탕에서 잘 읽히게 다른 '선택됨'과 같은 진한 청록 (디자인 리뷰 12/21 #2)
+                        selectedColor: AppColors.primaryDark,
                         // 제목과 왼쪽 시작선을 맞춘다 (디자인 리뷰 11/30 #1)
                         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.sheet),
                         leading: ExerciseThumb(session.items[i].name),
