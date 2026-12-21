@@ -4,9 +4,11 @@ library;
 import 'package:flutter/material.dart';
 
 import '../data/mock_data.dart';
+import '../logic/meal_cost.dart';
 import '../routes.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/budget_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/failure.dart';
 import '../widgets/meal_amount_sheet.dart';
@@ -51,6 +53,7 @@ class _MealTabState extends State<MealTab> {
       const H1('식단'),
       PlanExampleBanner(onMake: () => openPlanMaker(context)),
       PlanOutdatedBanner(onRegenerate: () => openPlanMaker(context)),
+      BudgetCard(),
       DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: (i) => setState(() => day = i)),
       const Muted("g(그램) 수와 칼로리는 AI가 추정한 값이에요. 같은 음식이 없으면 '없으면 →' 뒤의 음식으로 바꿔 드세요.", bottom: AppSpace.sPlus),
       for (final m in meals) _MealCard(m, canCheck: day == demo.todayIndex),
@@ -61,6 +64,12 @@ class _MealTabState extends State<MealTab> {
         // 큰 글씨에서 '합계'가 쪼개지지 않게 숫자를 아래로 (디자인 리뷰 12/02 #2)
         rightBelowOnLargeText: true,
       ),
+      if (demo.weeklyBudget != null)
+        LineRow(
+          left: Text(demo.budgetSnack ? '하루 재료값' : '하루 재료값 (간식 빼고)', style: AppText.bodyStrong),
+          right: Text(costOf(budgetMeals(meals, snack: demo.budgetSnack)).text, style: AppText.bodyStrong),
+          rightBelowOnLargeText: true,
+        ),
       const H2('내가 올린 식단'),
       if (demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요. 아래 버튼으로 첫 끼니를 올려 보세요.'),
       for (var i = 0; i < demo.mealPosts.length; i++)
@@ -182,7 +191,10 @@ class _MealCard extends StatelessWidget {
       child: Column(children: [
         Row(children: [
           Expanded(child: Text(meal.title, style: AppText.bodyStrong)),
-          Muted('${meal.kcal} kcal', bottom: 0),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Muted('${meal.kcal} kcal', bottom: 0),
+            if (demo.weeklyBudget != null && !demo.isGuest) Muted(costOf([meal]).text, bottom: 0),
+          ]),
         ]),
         for (final f in meal.foods)
           Container(
@@ -200,7 +212,7 @@ class _MealCard extends StatelessWidget {
                 // 장 볼 때 보는 정보라 50대 이상도 읽기 쉽게 본문 크기로 (리뷰 11/06 #5, 사용자 선택 14px)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.xxs),
-                  child: WordText('없으면 → ${f.altName} ${f.altGrams}g', style: AppText.bodySub),
+                  child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g', style: AppText.bodySub),
                 ),
               ]),
             ),

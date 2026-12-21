@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
 import '../data/mock_data.dart';
 import '../logic/intensity.dart';
+import '../logic/meal_cost.dart';
 import '../logic/pt_booking.dart';
 import '../logic/routine.dart';
 import '../logic/tdee.dart';
@@ -100,6 +101,11 @@ class DemoState extends ChangeNotifier {
   String allergyNote = '';
   List<String> painAreas = [];
   String daysPerWeek = '3일';
+
+  // 식비 예산. 정하지 않았으면 null (결정 d1215-1)
+  int? weeklyBudget;
+  String budgetEating = '집밥';
+  bool budgetSnack = true;
 
   // 운동·참여 기능
   final Set<int> checked = {};
@@ -470,7 +476,17 @@ class DemoState extends ChangeNotifier {
   WorkoutDay get todayWorkout => week[todayIndex];
 
   /// 요일별 식단. 목업 식단 2개를 요일로 돌려 쓴다
-  List<Meal> mealsOn(int day) => mealDays[day % 2];
+  /// 식비 예산을 정했으면 그 안에 들게 더 싼 음식으로 바꾼 식단 (docs/식비_예산_설계.md)
+  List<Meal> mealsOn(int day) => _weekMeals[day];
+  List<List<Meal>> get _weekMeals {
+    final week = [for (var i = 0; i < 7; i++) mealDays[i % 2]];
+    final budget = weeklyBudget;
+    if (budget == null || isGuest || showsExamplePlan) return week;
+    return fitToBudget(week, budget, snack: budgetSnack, allergies: allergies, allergyNote: allergyNote);
+  }
+
+  /// 이번 주 재료값. 간식을 빼기로 했으면 간식은 세지 않는다
+  MealCost get weekCost => costOf(_weekMeals.expand((d) => budgetMeals(d, snack: budgetSnack)));
   List<Meal> get todayMeals => mealsOn(todayIndex);
 
   /// 이번 주 운동하는 날 수 (쉬는 날 제외)
@@ -612,6 +628,9 @@ class DemoState extends ChangeNotifier {
     minutes = '30분';
     period = '일주일';
     daysPerWeek = '3일';
+    weeklyBudget = null;
+    budgetEating = '집밥';
+    budgetSnack = true;
     lastWeights.clear();
     favorites.clear();
     extraWorkoutDays.clear();
@@ -692,6 +711,13 @@ class DemoState extends ChangeNotifier {
     ]);
     await p.setStringList('homeGear', homeGear);
     await p.setString('bodyFatUnit', bodyFatUnit);
+    if (weeklyBudget == null) {
+      await p.remove('weeklyBudget');
+    } else {
+      await p.setInt('weeklyBudget', weeklyBudget!);
+    }
+    await p.setString('budgetEating', budgetEating);
+    await p.setBool('budgetSnack', budgetSnack);
     await p.setBool('restSound', restSound);
     await p.setBool('ptEnded', ptEnded);
     // 선생님이 넣은 횟수가 앱을 다시 켜도 남게. PT 끝난 날과 함께 저장해야 화면이 어긋나지 않는다 (리뷰 11/22 #2)
@@ -869,6 +895,9 @@ class DemoState extends ChangeNotifier {
     }
     homeGear = p.getStringList('homeGear') ?? homeGear;
     bodyFatUnit = p.getString('bodyFatUnit') ?? bodyFatUnit;
+    weeklyBudget = p.getInt('weeklyBudget');
+    budgetEating = p.getString('budgetEating') ?? budgetEating;
+    budgetSnack = p.getBool('budgetSnack') ?? budgetSnack;
     restSound = p.getBool('restSound') ?? restSound;
     ptEnded = p.getBool('ptEnded') ?? ptEnded;
     ptFinishedAt = DateTime.tryParse(p.getString('ptFinishedAt') ?? '') ?? ptFinishedAt;

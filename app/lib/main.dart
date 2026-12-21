@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'routes.dart';
 import 'services/auth_service.dart';
+import 'services/food_price_service.dart';
 import 'state/demo_state.dart';
 import 'theme/app_theme.dart';
 import 'widgets/demo_bar.dart';
@@ -16,7 +17,10 @@ Future<void> main() async {
   await demo.load();
   await AuthService.init();
   runApp(const FitnessApp());
-  WidgetsBinding.instance.addPostFrameCallback((_) => AuthService.listen());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    AuthService.listen();
+    loadFoodPrices();
+  });
 }
 
 class FitnessApp extends StatelessWidget {

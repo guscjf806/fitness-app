@@ -1,0 +1,167 @@
+import 'package:fitness_app/data/food_prices.dart';
+import 'package:fitness_app/data/mock_data.dart';
+import 'package:fitness_app/logic/meal_cost.dart';
+import 'package:fitness_app/main.dart';
+import 'package:fitness_app/state/demo_state.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'finders.dart';
+
+/// 시험용 가격. 모든 재료의 값을 알 때를 본다
+const allPrices = <String, double>{
+  '오트밀': 800, '현미 시리얼': 1000, '두부': 550, '아몬드': 1900, '호두': 1500, '그릭요거트': 2000, '플레인 요거트': 700,
+  '통밀빵': 1000, '호밀빵': 1400, '연어': 4500, '아스파라거스': 2200, '닭안심': 800, '단백질 분말': 2700, '땅콩버터': 1000,
+  '올리브오일': 2200, '참기름': 4000, '들기름': 5000,
+};
+
+void main() {
+  final week = [for (var i = 0; i < 7; i++) mealDays[i % 2]];
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    foodPrices
+      ..clear()
+      ..addAll(foodPriceSnapshot);
+    demo.logout();
+    demo.switchRole('user');
+  });
+
+  test('밥은 쌀 무게로 바꿔 계산하고, 모르는 재료는 null', () {
+    expect(foodCost('현미밥', 200), closeTo(foodPrices['현미']! * 0.9, 0.01));
+    expect(foodCost('닭가슴살', 170), closeTo(1700, 0.01));
+    foodPrices.remove('오트밀');
+    expect(foodCost('오트밀', 60), isNull);
+    expect(formatWon(52349), '52,300원');
+  });
+
+  test('식단에 나오는 음식은 모두 가격표 이름이나 시험용 가격으로 계산된다', () {
+    foodPrices.addAll(allPrices);
+    for (final f in mealDays.expand((d) => d).expand((m) => m.foods)) {
+      expect(foodCost(f.name, f.grams), isNotNull, reason: f.name);
+      expect(foodCost(f.altName, f.altGrams), isNotNull, reason: f.altName);
+    }
+  });
+
+  test('예산이 넉넉하면 그대로, 모자라면 필요한 만큼만 싼 음식으로 바꾼다', () {
+    foodPrices.addAll(allPrices);
+    double won(List<List<Meal>> w) => costOf(w.expand((d) => d)).won;
+    int swaps(List<List<Meal>> w) => w.expand((d) => d).expand((m) => m.foods).where((f) => f.cheaper).length;
+    final full = won(week);
+    expect(identical(fitToBudget(week, full.ceil(), snack: true), week), isTrue);
+    final little = fitToBudget(week, (full - 1000).round(), snack: true);
+    final lowest = fitToBudget(week, 1, snack: true);
+    expect(won(little), lessThanOrEqualTo(full - 1000));
+    expect(swaps(little), inExclusiveRange(0, swaps(lowest)));
+    expect(won(lowest), lessThan(won(little)));
+    // 끼니 칼로리와 끼니 수는 그대로
+    expect([for (final m in lowest[0]) m.kcal], [for (final m in week[0]) m.kcal]);
+  });
+
+  test('못 먹는 음식으로는 바꾸지 않는다', () {
+    foodPrices.addAll(allPrices);
+    Iterable<String> names({List<String> a = const [], String note = ''}) =>
+        fitToBudget(week, 1, snack: true, allergies: a, allergyNote: note).expand((d) => d).expand((m) => m.foods).map((f) => f.name);
+    expect(names(), contains('고등어구이'));
+    expect(names(a: ['생선']), isNot(contains('고등어구이')));
+    expect(names(note: '고등어'), isNot(contains('고등어구이')));
+  });
+
+  Future<void> openMeal(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 3600);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    demo.update(() => demo.tab = 1);
+    await tester.pumpWidget(const FitnessApp());
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> scrollTo(WidgetTester tester, String text) => tester.scrollUntilVisible(findText(text), 200,
+      scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.ensureVisible(findText(text).last);
+    await tester.pumpAndSettle();
+    await tester.tap(findText(text).last);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+  }
+
+  testWidgets('예산을 정하면 금액이 나오고, 끄면 처음으로 돌아간다', (tester) async {
+    foodPrices.addAll(allPrices);
+    await openMeal(tester);
+    expect(findTextContaining('재료값'), findsNothing);
+    await tap(tester, '예산에 맞춰 짜기');
+    await tap(tester, '이 예산으로 맞추기');
+    expect(findText('일주일 식비를 골라 주세요.'), findsOneWidget);
+    await tap(tester, '10만 원');
+    expect(findTextContaining('한 끼에 약 4,800원'), findsOneWidget);
+    await tap(tester, '이 예산으로 맞추기');
+    expect(demo.weeklyBudget, 100000);
+    expect(findText('일주일 재료값'), findsOneWidget);
+    expect(findText('예산 안에 들어와요'), findsOneWidget);
+    await scrollTo(tester, '하루 재료값');
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+
+    // 3만 원이면 모자란다고 솔직하게 알린다
+    await tap(tester, '예산 바꾸기');
+    await tap(tester, '3만 원');
+    await tap(tester, '이 예산으로 맞추기');
+    expect(findTextContaining('예산보다 약'), findsOneWidget);
+    expect(findTextContaining('예산에 맞춰 바꿨어요'), findsWidgets);
+
+    await tap(tester, '예산 바꾸기');
+    await tap(tester, '예산 맞춤 끄기');
+    expect(demo.weeklyBudget, isNull);
+    expect(findTextContaining('재료값'), findsNothing);
+    expect(findTextContaining('예산에 맞춰 바꿨어요'), findsNothing);
+  });
+
+  testWidgets('직접 적은 금액은 범위를 확인하고, 외식을 고르면 안내한다', (tester) async {
+    await openMeal(tester);
+    await tap(tester, '예산에 맞춰 짜기');
+    await tap(tester, '직접 입력');
+    await tester.enterText(find.byType(TextFormField), '500');
+    await tap(tester, '이 예산으로 맞추기');
+    expect(findTextContaining('10,000원~1,000,000원'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '85000');
+    await tester.pumpAndSettle();
+    await tap(tester, '외식·배달');
+    await tap(tester, '아니요');
+    await tap(tester, '이 예산으로 맞추기');
+    expect(demo.weeklyBudget, 85000);
+    expect(findTextContaining('외식·배달 가격은 준비 중'), findsOneWidget);
+    await scrollTo(tester, '하루 재료값 (간식 빼고)');
+  });
+
+  testWidgets('가격을 모르는 재료가 있으면 예산 안이라고 말하지 않는다', (tester) async {
+    foodPrices.remove('두부');
+    demo.weeklyBudget = 1000000;
+    await openMeal(tester);
+    expect(findTextContaining('가격을 아직 모르는 재료는 빼고 더했어요'), findsOneWidget);
+    expect(findText('예산 안에 들어와요'), findsNothing);
+  });
+
+  testWidgets('비회원과 아직 예시 식단인 회원에게는 묻지 않는다', (tester) async {
+    demo.planMade = false;
+    await openMeal(tester);
+    expect(findText('예산에 맞춰 짜기'), findsNothing);
+    demo.update(() => demo.role = 'guest');
+    await tester.pumpAndSettle();
+    expect(findText('예산에 맞춰 짜기'), findsNothing);
+  });
+
+  test('예산은 앱을 다시 켜도 남는다', () async {
+    demo.weeklyBudget = 70000;
+    demo.budgetEating = '섞어서';
+    demo.budgetSnack = false;
+    await demo.save();
+    demo.weeklyBudget = null;
+    demo.budgetEating = '집밥';
+    demo.budgetSnack = true;
+    await demo.load();
+    expect((demo.weeklyBudget, demo.budgetEating, demo.budgetSnack), (70000, '섞어서', false));
+  });
+}

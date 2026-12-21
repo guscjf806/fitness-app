@@ -2,11 +2,14 @@
 library;
 
 class Food {
-  const Food(this.name, this.grams, this.altName, this.altGrams);
+  const Food(this.name, this.grams, this.altName, this.altGrams, {this.cheaper = false});
   final String name;
   final int grams;
   final String altName;
   final int altGrams;
+
+  /// 식비 예산에 맞추려고 바꿔 넣은 음식인지
+  final bool cheaper;
 }
 
 class Meal {
