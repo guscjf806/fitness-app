@@ -95,13 +95,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // 3만 원이면 모자란다고 솔직하게 알린다
-    await tap(tester, '예산 바꾸기');
+    await tap(tester, '일주일 재료값');
     await tap(tester, '3만 원');
     await tap(tester, '이 예산으로 맞추기');
     expect(findTextContaining('예산보다 약'), findsOneWidget);
+    expect(findText('예산 바꾸기'), findsNothing, reason: '디자인 리뷰 12/22 #1 카드 전체를 누른다');
     expect(findTextContaining('예산에 맞춰 바꿨어요'), findsWidgets);
 
-    await tap(tester, '예산 바꾸기');
+    await tap(tester, '일주일 재료값');
     await tap(tester, '예산 맞춤 끄기');
     expect(demo.weeklyBudget, isNull);
     expect(findTextContaining('재료값'), findsNothing);
@@ -117,11 +118,12 @@ void main() {
     expect(findTextContaining('10,000원~1,000,000원'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '85000');
     await tester.pumpAndSettle();
+    expect(findTextContaining('외식·배달 가격은 준비 중'), findsNothing);
     await tap(tester, '외식·배달');
+    expect(findTextContaining('외식·배달 가격은 준비 중'), findsOneWidget);
     await tap(tester, '아니요');
     await tap(tester, '이 예산으로 맞추기');
     expect(demo.weeklyBudget, 85000);
-    expect(findTextContaining('외식·배달 가격은 준비 중'), findsOneWidget);
     await scrollTo(tester, '하루 재료값 (간식 빼고)');
   });
 
@@ -129,7 +131,7 @@ void main() {
     foodPrices.remove('두부');
     demo.weeklyBudget = 1000000;
     await openMeal(tester);
-    expect(findTextContaining('가격을 아직 모르는 재료는 빼고 더했어요'), findsOneWidget);
+    expect(findText('가격을 모르는 재료 1개는 뺐어요'), findsOneWidget);
     expect(findText('예산 안에 들어와요'), findsNothing);
   });
 

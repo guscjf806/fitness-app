@@ -31,24 +31,19 @@ class BudgetCard extends StatelessWidget {
       );
     }
     final cost = demo.weekCost;
-    final over = cost.won > budget;
+    // 예산을 정한 뒤에도 납작하게. 자세한 안내는 창 안에 둔다 (디자인 리뷰 12/22 #1)
     return AppCard(
+      showArrow: true,
+      onTap: () => showBudgetSheet(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('일주일 재료값', style: AppText.bodyStrong),
-        const SizedBox(height: AppSpace.xs),
         BigNumber(cost.text),
         Muted('예산 ${formatWon(budget)} · ${demo.budgetSnack ? '간식 포함' : '간식 빼고'}', bottom: 0),
-        if (over)
-          WarningBox('더 싼 재료로 바꿔도 예산보다 약 ${formatWon(cost.won - budget)} 많아요. 칼로리는 줄이지 않았으니 예산을 조금 올려 보세요.',
-              top: AppSpace.s, caution: true)
+        if (cost.won > budget)
+          WordText('예산보다 약 ${formatWon(cost.won - budget)} 많아요', style: AppText.captionCaution)
         else if (cost.unknown.isEmpty)
           const Text('예산 안에 들어와요', style: AppText.captionAccent),
-        if (cost.unknown.isNotEmpty)
-          Muted('가격을 아직 모르는 재료는 빼고 더했어요: ${cost.unknown.join(', ')}', top: AppSpace.s, bottom: 0),
-        if (demo.budgetEating != '집밥')
-          const Muted('외식·배달 가격은 준비 중이라 지금은 모두 집에서 해 먹는 값으로 계산했어요.', top: AppSpace.s, bottom: 0),
-        const Muted('먹는 양만큼 계산한 값이에요. 지역과 가게마다 다르고, 포장 단위로 사면 처음에는 더 들 수 있어요.', top: AppSpace.s, bottom: 0),
-        AppButton('예산 바꾸기', kind: ButtonKind.soft, onPressed: () => showBudgetSheet(context)),
+        if (cost.unknown.isNotEmpty) Muted('가격을 모르는 재료 ${cost.unknown.length}개는 뺐어요', bottom: 0),
       ]),
     );
   }
@@ -142,6 +137,11 @@ class _BudgetFormState extends State<_BudgetForm> {
       Seg(options: const ['집밥', '외식·배달', '섞어서'], value: eating, onChanged: (v) => setState(() => eating = v)),
       const FieldLabel('간식 값도 이 예산에 넣을까요?'),
       Seg(options: const ['예', '아니요'], value: snack ? '예' : '아니요', onChanged: (v) => setState(() => snack = v == '예')),
+      // 카드에서 옮겨 온 안내 (디자인 리뷰 12/22 #1)
+      if (eating != '집밥') const Muted('외식·배달 가격은 준비 중이라 지금은 모두 집에서 해 먹는 값으로 계산해요.', top: AppSpace.s, bottom: 0),
+      if (demo.weekCost.unknown.isNotEmpty)
+        Muted('가격을 아직 모르는 재료는 빼고 더해요: ${demo.weekCost.unknown.join(', ')}', top: AppSpace.s, bottom: 0),
+      const Muted('먹는 양만큼 계산한 값이에요. 지역과 가게마다 다르고, 포장 단위로 사면 처음에는 더 들 수 있어요.', top: AppSpace.s, bottom: 0),
       AppButton('이 예산으로 맞추기', onPressed: _save),
       if (editing)
         AppButton('예산 맞춤 끄기', kind: ButtonKind.quiet, onPressed: () {
