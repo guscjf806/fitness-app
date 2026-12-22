@@ -3,7 +3,6 @@ import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/widgets/common.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,33 +30,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final role in ['user', 'guest']) {
-    testWidgets('#1 $role 내 정보에 문의하기·약관·처리방침·앱 버전이 있다', (tester) async {
+  for (final role in ['user', 'guest', 'member']) {
+    testWidgets('#1 $role 내 정보에 PT 문의·약관·처리방침·앱 버전이 있다', (tester) async {
       await openProfile(tester, role);
       expect(findText('도움·약관'), findsOneWidget);
+      expect(findText('PT 문의하기'), findsOneWidget);
+      expect(findText('문의하기'), findsNothing, reason: '사용자 요청 2026-12-23 겹쳐서 없앰');
       expect(findText('이용약관'), findsOneWidget);
       expect(findText('개인정보처리방침'), findsOneWidget);
       expect(findText(AppConfig.appVersion), findsOneWidget);
     });
   }
-
-  testWidgets('#1 문의하기에서 이메일 주소를 보여 주고 복사한다', (tester) async {
-    String? copied;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
-      return null;
-    });
-    await openProfile(tester, 'user');
-    await tester.ensureVisible(findText('문의하기'));
-    await tester.tap(findText('문의하기'));
-    await tester.pumpAndSettle();
-    expect(findText(AppConfig.supportEmail), findsOneWidget);
-    expect(findText('카카오톡으로 문의하기'), findsOneWidget);
-    await tester.tap(findText('복사'));
-    await tester.pumpAndSettle();
-    expect(copied, AppConfig.supportEmail);
-    expect(findText('이메일 주소를 복사했어요'), findsOneWidget);
-  });
 
   testWidgets('#1 개인정보처리방침을 누르면 원문 자리 시트가 열린다', (tester) async {
     await openProfile(tester, 'user');
@@ -103,22 +86,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(findTextContaining('카카오·구글·애플 고유번호'), findsOneWidget);
     expect(findTextContaining('식단·운동 기록'), findsOneWidget);
-  });
-
-  testWidgets('디자인 리뷰 12/04 #1 360px·글씨 2배에서 이메일 주소가 한 줄이고 복사는 아래', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await openProfile(tester, 'user');
-    tester.view.physicalSize = const Size(360 * 3, 760 * 3);
-    tester.view.devicePixelRatio = 3;
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(findText('문의하기'));
-    await tester.tap(findText('문의하기'));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final email = tester.getRect(findText(AppConfig.supportEmail));
-    final line = tester.getRect(findText('이메일'));
-    expect(email.height, lessThan(line.height * 1.5), reason: '주소가 한 줄');
-    expect(tester.getRect(findText('복사')).top, greaterThanOrEqualTo(email.bottom - 1));
   });
 }

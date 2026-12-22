@@ -140,7 +140,7 @@ class ProfileTab extends StatelessWidget {
           onTap: () => Navigator.pushNamed(context, Routes.records),
         ),
       ],
-      HelpRows(showPtInquiry: recordsTab),
+      HelpRows(),
       const H2('계정'),
       // 1차에도 내 PT 회원이 연결할 수 있게 한 줄 둔다 (결정 d1203-1, 리뷰 12/01 #1에서 숨겼던 것)
       if (role == 'user')
@@ -198,7 +198,7 @@ class _GuestProfile extends StatelessWidget {
       ),
       const _ConditionRows(),
       const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', bottom: 0),
-      HelpRows(showPtInquiry: recordsTab),
+      HelpRows(),
     ]);
   }
 }
