@@ -89,6 +89,8 @@ void main() {
     expect(findTextContaining('한 끼에 약 4,800원'), findsOneWidget);
     await tap(tester, '이 예산으로 맞추기');
     expect(demo.weeklyBudget, 100000);
+    // 디자인 리뷰 12/22 #5 바꾼 음식이 있을 때만 '정리했어요'
+    expect(findText('일주일 100,000원에 맞춰 식단을 정리했어요'), findsOneWidget);
     expect(findText('일주일 재료값'), findsOneWidget);
     expect(findText('예산 안에 들어와요'), findsOneWidget);
     await scrollTo(tester, '하루 재료값');
@@ -109,6 +111,10 @@ void main() {
     expect(findText('예산 바꾸기'), findsNothing, reason: '디자인 리뷰 12/22 #1 카드 전체를 누른다');
     expect(findTextContaining('예산에 맞춰 바꿨어요'), findsWidgets);
 
+    // 이미 가장 싸게 바꾼 뒤 같은 예산으로 다시 맞춰도 바꾼 음식이 있으니 '가장 저렴한 재료로 바꿨어요'
+    await tap(tester, '일주일 재료값');
+    await tap(tester, '이 예산으로 맞추기');
+    expect(findText('가장 저렴한 재료로 바꿨어요'), findsOneWidget);
     await tap(tester, '일주일 재료값');
     await tap(tester, '예산 맞춤 끄기');
     expect(demo.weeklyBudget, isNull);
@@ -140,6 +146,16 @@ void main() {
     await openMeal(tester);
     expect(findText('가격을 모르는 재료 1개는 뺐어요'), findsOneWidget);
     expect(findText('예산 안에 들어와요'), findsNothing);
+  });
+
+  testWidgets('이미 예산 안이면 바꾼 것 없이 그렇다고 알린다 (디자인 리뷰 12/22 #5)', (tester) async {
+    await openMeal(tester);
+    await tap(tester, '예산에 맞춰 짜기');
+    await tap(tester, '직접 입력');
+    await tester.enterText(find.byType(TextFormField), '500000');
+    await tester.pumpAndSettle();
+    await tap(tester, '이 예산으로 맞추기');
+    expect(findText('지금 식단이 이미 예산 안에 들어와요'), findsOneWidget);
   });
 
   testWidgets('비회원과 아직 예시 식단인 회원에게는 묻지 않는다', (tester) async {

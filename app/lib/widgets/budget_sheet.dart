@@ -83,13 +83,16 @@ class _BudgetFormState extends State<_BudgetForm> {
     final messenger = ScaffoldMessenger.of(widget.parentContext);
     Navigator.pop(context);
     final cost = demo.weekCost;
+    // 바꾼 음식이 있는지에 따라 알림을 나눈다 (디자인 리뷰 12/22 #5)
+    final swapped = [for (var d = 0; d < 7; d++) ...demo.mealsOn(d)].expand((m) => m.foods).any((f) => f.cheaper);
     toastOn(
         messenger,
-        cost.won > b
-            ? '가장 저렴한 재료로 바꿨어요'
-            : cost.unknown.isEmpty
-                ? '일주일 ${formatWon(b)}에 맞춰 식단을 정리했어요'
-                : '예산에 맞춰 봤어요. 가격을 모르는 재료는 뺐어요');
+        switch ((swapped, cost.won > b)) {
+          (false, false) => '지금 식단이 이미 예산 안에 들어와요',
+          (false, true) => '더 저렴하게 바꿀 재료가 없어요',
+          (true, true) => '가장 저렴한 재료로 바꿨어요',
+          (true, false) => cost.unknown.isEmpty ? '일주일 ${formatWon(b)}에 맞춰 식단을 정리했어요' : '예산에 맞춰 봤어요. 가격을 모르는 재료는 뺐어요',
+        });
   }
 
   @override
