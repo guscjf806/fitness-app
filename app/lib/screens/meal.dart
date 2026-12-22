@@ -64,7 +64,7 @@ class _MealTabState extends State<MealTab> {
         // 큰 글씨에서 '합계'가 쪼개지지 않게 숫자를 아래로 (디자인 리뷰 12/02 #2)
         rightBelowOnLargeText: true,
       ),
-      if (demo.weeklyBudget != null)
+      if (demo.usesBudget)
         LineRow(
           left: Text(demo.budgetSnack ? '하루 재료값' : '하루 재료값 (간식 빼고)', style: AppText.bodyStrong),
           right: Text(costOf(budgetMeals(meals, snack: demo.budgetSnack)).text, style: AppText.bodyStrong),
@@ -193,7 +193,7 @@ class _MealCard extends StatelessWidget {
           Expanded(child: Text(meal.title, style: AppText.bodyStrong)),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Muted('${meal.kcal} kcal', bottom: 0),
-            if (demo.weeklyBudget != null && !demo.isGuest) Muted(costOf([meal]).text, bottom: 0),
+            if (demo.usesBudget) Muted(costOf([meal]).text, bottom: 0),
           ]),
         ]),
         for (final f in meal.foods)

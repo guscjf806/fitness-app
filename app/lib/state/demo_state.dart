@@ -482,9 +482,12 @@ class DemoState extends ChangeNotifier {
   List<List<Meal>> get _weekMeals {
     final week = _baseWeek;
     final budget = weeklyBudget;
-    if (budget == null || isGuest || showsExamplePlan) return week;
+    if (budget == null || !usesBudget) return week;
     return fitToBudget(week, budget, snack: budgetSnack, allergies: allergies, allergyNote: allergyNote);
   }
+
+  /// 식비 예산을 쓰는지. 예산을 정했고, 비회원도 아직 예시 식단도 아닐 때 (디자인 리뷰 12/22 #6)
+  bool get usesBudget => weeklyBudget != null && !isGuest && !showsExamplePlan;
 
   /// 바꿀 수 있는 음식을 모두 싼 것으로 바꿨을 때의 일주일 재료값. 고르기 전에 알려 준다 (디자인 리뷰 12/22 #2)
   double minWeekCost({required bool snack}) => costOf(

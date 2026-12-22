@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 
+export '../../logic/format.dart';
+
 /// 한글이 단어 중간(예: '받/아요')에서 줄바꿈되지 않게, 단어 안 글자 사이에
 /// 보이지 않는 '줄바꿈 금지' 표시(U+2060)를 넣는다. 띄어쓰기에서만 줄이 바뀐다 (디자인 리뷰 11/03 #1)
 /// 줄바꿈(\n)은 그대로 둔다 (디자인 리뷰 11/27 #1)
@@ -188,5 +190,3 @@ String withObjectParticle(String name) {
   return (last - 0xAC00) % 28 == 0 ? '$name를' : '$name을';
 }
 
-String formatNumber(int n) => n.toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');

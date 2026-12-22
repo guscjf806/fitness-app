@@ -3,6 +3,7 @@ library;
 
 import '../data/food_prices.dart';
 import '../data/mock_data.dart';
+import 'format.dart';
 
 /// 지금 쓰는 100g 가격. 앱을 켤 때 서버 값으로 바뀐다 (services/food_price_service.dart)
 final Map<String, double> foodPrices = {...foodPriceSnapshot};
@@ -71,10 +72,7 @@ MealCost costOf(Iterable<Meal> meals) {
 }
 
 /// 100원 단위로 반올림한 '52,300원'
-String formatWon(num won) {
-  final s = '${(won / 100).round() * 100}';
-  return '${s.replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},')}원';
-}
+String formatWon(num won) => '${formatNumber((won / 100).round() * 100)}원';
 
 bool _canEat(String name, List<String> allergies, String note) =>
     !allergies.any((a) => _avoid[a]?.contains(name) ?? false) &&

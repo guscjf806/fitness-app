@@ -19,7 +19,7 @@ class BudgetCard extends StatelessWidget {
     // 아직 예시 식단이면 내 식단부터 만들게 한다
     if (demo.isGuest || demo.showsExamplePlan) return const SizedBox.shrink();
     final budget = demo.weeklyBudget;
-    if (budget == null) {
+    if (!demo.usesBudget || budget == null) {
       // 오늘 식단이 아래로 많이 밀리지 않게 납작한 카드로
       return AppCard(
         showArrow: true,
