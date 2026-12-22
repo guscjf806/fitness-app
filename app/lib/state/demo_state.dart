@@ -478,12 +478,18 @@ class DemoState extends ChangeNotifier {
   /// 요일별 식단. 목업 식단 2개를 요일로 돌려 쓴다
   /// 식비 예산을 정했으면 그 안에 들게 더 싼 음식으로 바꾼 식단 (docs/식비_예산_설계.md)
   List<Meal> mealsOn(int day) => _weekMeals[day];
+  List<List<Meal>> get _baseWeek => [for (var i = 0; i < 7; i++) mealDays[i % 2]];
   List<List<Meal>> get _weekMeals {
-    final week = [for (var i = 0; i < 7; i++) mealDays[i % 2]];
+    final week = _baseWeek;
     final budget = weeklyBudget;
     if (budget == null || isGuest || showsExamplePlan) return week;
     return fitToBudget(week, budget, snack: budgetSnack, allergies: allergies, allergyNote: allergyNote);
   }
+
+  /// 바꿀 수 있는 음식을 모두 싼 것으로 바꿨을 때의 일주일 재료값. 고르기 전에 알려 준다 (디자인 리뷰 12/22 #2)
+  double minWeekCost({required bool snack}) => costOf(
+          fitToBudget(_baseWeek, 0, snack: snack, allergies: allergies, allergyNote: allergyNote).expand((d) => budgetMeals(d, snack: snack)))
+      .won;
 
   /// 이번 주 재료값. 간식을 빼기로 했으면 간식은 세지 않는다
   MealCost get weekCost => costOf(_weekMeals.expand((d) => budgetMeals(d, snack: budgetSnack)));

@@ -85,6 +85,7 @@ void main() {
     await tap(tester, '이 예산으로 맞추기');
     expect(findText('일주일 식비를 골라 주세요.'), findsOneWidget);
     await tap(tester, '10만 원');
+    expect(findTextContaining('가장 저렴한 재료로 바꿔도'), findsNothing);
     expect(findTextContaining('한 끼에 약 4,800원'), findsOneWidget);
     await tap(tester, '이 예산으로 맞추기');
     expect(demo.weeklyBudget, 100000);
@@ -97,6 +98,12 @@ void main() {
     // 3만 원이면 모자란다고 솔직하게 알린다
     await tap(tester, '일주일 재료값');
     await tap(tester, '3만 원');
+    // 디자인 리뷰 12/22 #2 고르기 전에 가장 싼 금액을 알린다
+    final least = formatWon(demo.minWeekCost(snack: true));
+    expect(findText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 $least이 들어요.'), findsOneWidget);
+    await tap(tester, '아니요');
+    expect(findTextContaining(formatWon(demo.minWeekCost(snack: false))), findsOneWidget);
+    await tap(tester, '예');
     await tap(tester, '이 예산으로 맞추기');
     expect(findTextContaining('예산보다 약'), findsOneWidget);
     expect(findText('예산 바꾸기'), findsNothing, reason: '디자인 리뷰 12/22 #1 카드 전체를 누른다');

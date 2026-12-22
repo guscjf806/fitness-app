@@ -132,6 +132,10 @@ class _BudgetFormState extends State<_BudgetForm> {
         Padding(padding: const EdgeInsets.only(top: AppSpace.s), child: WordText(error!, style: AppText.captionCaution)),
       if (b != null && b >= AppConfig.minWeeklyBudget && b <= AppConfig.maxWeeklyBudget)
         Muted('하루 세 끼로 나누면 한 끼에 약 ${formatWon(b / 21)}이에요.', top: AppSpace.s, bottom: 0),
+      // 고른 금액으로는 못 맞추는 것을 고르기 전에 알린다. 고르는 것은 막지 않는다 (디자인 리뷰 12/22 #2)
+      if (b != null && b < demo.minWeekCost(snack: snack))
+        WordText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 ${formatWon(demo.minWeekCost(snack: snack))}이 들어요.',
+            style: AppText.captionCaution),
       const SizedBox(height: AppSpace.m),
       const FieldLabel('주로 어떻게 드세요?'),
       Seg(options: const ['집밥', '외식·배달', '섞어서'], value: eating, onChanged: (v) => setState(() => eating = v)),
