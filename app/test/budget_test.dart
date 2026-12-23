@@ -145,7 +145,7 @@ void main() {
     expect(findTextContaining('예산에 맞춰 바꿨어요'), findsNothing);
   });
 
-  testWidgets('직접 적은 금액은 범위를 확인하고, 외식을 고르면 안내한다', (tester) async {
+  testWidgets('직접 적은 금액은 범위를 확인한다', (tester) async {
     await openMeal(tester);
     await tap(tester, '예산에 맞춰 짜기');
     await tap(tester, '직접 입력');
@@ -162,9 +162,9 @@ void main() {
     expect(findTextContaining('가장 저렴한 재료로 바꿔도'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '85000');
     await tester.pumpAndSettle();
-    expect(findTextContaining('외식·배달 가격은 준비 중'), findsNothing);
-    await tap(tester, '외식·배달');
-    expect(findTextContaining('외식·배달 가격은 준비 중'), findsOneWidget);
+    // 결정 d1223-2 외식 가격이 준비될 때까지 묻지 않는다
+    expect(findText('주로 어떻게 드세요?'), findsNothing);
+    expect(findText('집에서 해 먹는 값이에요.'), findsOneWidget);
     await tap(tester, '아니요');
     await tap(tester, '이 예산으로 맞추기');
     expect(demo.weeklyBudget, 85000);
@@ -242,13 +242,11 @@ void main() {
 
   test('예산은 앱을 다시 켜도 남는다', () async {
     demo.weeklyBudget = 70000;
-    demo.budgetEating = '섞어서';
     demo.budgetSnack = false;
     await demo.save();
     demo.weeklyBudget = null;
-    demo.budgetEating = '집밥';
     demo.budgetSnack = true;
     await demo.load();
-    expect((demo.weeklyBudget, demo.budgetEating, demo.budgetSnack), (70000, '섞어서', false));
+    expect((demo.weeklyBudget, demo.budgetSnack), (70000, false));
   });
 }

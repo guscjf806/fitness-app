@@ -67,7 +67,6 @@ class _BudgetFormState extends State<_BudgetForm> {
 
   /// '직접 입력'을 눌렀을 때만 자판을 바로 연다
   bool typing = false;
-  String eating = demo.budgetEating;
   String? error;
 
   /// 금액 고르는 부분. 오류가 나면 이 자리로 올려 보여 준다
@@ -88,7 +87,6 @@ class _BudgetFormState extends State<_BudgetForm> {
     }
     demo.update(() {
       demo.weeklyBudget = b;
-      demo.budgetEating = eating;
       demo.budgetSnack = snack;
     });
     final messenger = ScaffoldMessenger.of(widget.parentContext);
@@ -119,7 +117,9 @@ class _BudgetFormState extends State<_BudgetForm> {
         // 어림잡아 고르지 않게 지금 금액과 가장 낮출 수 있는 금액을 먼저 보여 준다 (리뷰 12/23 #2)
         Muted(least < now.won
             ? '지금 식단은 일주일에 ${now.text}, 가장 저렴하게 바꾸면 약 ${formatWon(least)}이에요.'
-            : '지금 식단은 일주일에 ${now.text}이에요. 더 저렴하게 바꿀 재료는 없어요.'),
+            : '지금 식단은 일주일에 ${now.text}이에요. 더 저렴하게 바꿀 재료는 없어요.', bottom: 0),
+        // 외식 가격이 준비되면 '주로 어떻게 드세요?'를 다시 묻는다 (결정 d1223-2)
+        const Muted('집에서 해 먹는 값이에요.'),
         ChipWrap([
           for (final v in demo.budgetChoicesFor(snack: snack))
             SelectChip('${v ~/ 10000}만 원', selected: !custom && budget == v, onSelected: (_) => setState(() {
@@ -160,8 +160,6 @@ class _BudgetFormState extends State<_BudgetForm> {
         WordText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 ${formatWon(least)}이 들어요.',
             style: AppText.captionCaution),
       const SizedBox(height: AppSpace.m),
-      const FieldLabel('주로 어떻게 드세요?'),
-      Seg(options: const ['집밥', '외식·배달', '섞어서'], value: eating, onChanged: (v) => setState(() => eating = v)),
       const FieldLabel('간식 값도 이 예산에 넣을까요?'),
       Seg(options: const ['예', '아니요'], value: snack ? '예' : '아니요', onChanged: (v) => setState(() {
             snack = v == '예';
@@ -170,7 +168,6 @@ class _BudgetFormState extends State<_BudgetForm> {
             typing = false;
           })),
       // 카드에서 옮겨 온 안내 (디자인 리뷰 12/22 #1)
-      if (eating != '집밥') const Muted('외식·배달 가격은 준비 중이라 지금은 모두 집에서 해 먹는 값으로 계산해요.', top: AppSpace.s, bottom: 0),
       if (demo.weekCost.unknown.isNotEmpty)
         Muted('가격을 아직 모르는 재료는 빼고 더해요: ${demo.weekCost.unknown.join(', ')}', top: AppSpace.s, bottom: 0),
       const Muted('먹는 양만큼 계산한 값이에요. 지역과 가게마다 다르고, 포장 단위로 사면 처음에는 더 들 수 있어요.', top: AppSpace.s, bottom: 0),

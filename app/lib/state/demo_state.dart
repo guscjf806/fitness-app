@@ -104,7 +104,6 @@ class DemoState extends ChangeNotifier {
 
   // 식비 예산. 정하지 않았으면 null (결정 d1215-1)
   int? weeklyBudget;
-  String budgetEating = '집밥';
   bool budgetSnack = true;
 
   // 운동·참여 기능
@@ -645,7 +644,6 @@ class DemoState extends ChangeNotifier {
     period = '일주일';
     daysPerWeek = '3일';
     weeklyBudget = null;
-    budgetEating = '집밥';
     budgetSnack = true;
     lastWeights.clear();
     favorites.clear();
@@ -732,7 +730,7 @@ class DemoState extends ChangeNotifier {
     } else {
       await p.setInt('weeklyBudget', weeklyBudget!);
     }
-    await p.setString('budgetEating', budgetEating);
+    await p.remove('budgetEating'); // 이제 묻지 않는 값은 폰에도 남기지 않는다 (결정 d1223-2)
     await p.setBool('budgetSnack', budgetSnack);
     await p.setBool('restSound', restSound);
     await p.setBool('ptEnded', ptEnded);
@@ -950,7 +948,6 @@ class DemoState extends ChangeNotifier {
     homeGear = p.getStringList('homeGear') ?? homeGear;
     bodyFatUnit = p.getString('bodyFatUnit') ?? bodyFatUnit;
     weeklyBudget = p.getInt('weeklyBudget');
-    budgetEating = p.getString('budgetEating') ?? budgetEating;
     budgetSnack = p.getBool('budgetSnack') ?? budgetSnack;
     restSound = p.getBool('restSound') ?? restSound;
     ptEnded = p.getBool('ptEnded') ?? ptEnded;
