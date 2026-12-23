@@ -129,6 +129,14 @@ void main() {
     await tester.enterText(find.byType(TextFormField), '500');
     await tap(tester, '이 예산으로 맞추기');
     expect(findTextContaining('10,000원~1,000,000원'), findsOneWidget);
+    // 디자인 리뷰 12/23 #1 적는 중에는 경고하지 않는다
+    expect(findTextContaining('가장 저렴한 재료로 바꿔도'), findsNothing);
+    await tester.enterText(find.byType(TextFormField), '6');
+    await tester.pumpAndSettle();
+    expect(findTextContaining('가장 저렴한 재료로 바꿔도'), findsNothing);
+    await tester.enterText(find.byType(TextFormField), '60000');
+    await tester.pumpAndSettle();
+    expect(findTextContaining('가장 저렴한 재료로 바꿔도'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), '85000');
     await tester.pumpAndSettle();
     expect(findTextContaining('외식·배달 가격은 준비 중'), findsNothing);

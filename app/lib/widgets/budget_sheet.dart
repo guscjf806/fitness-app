@@ -98,6 +98,8 @@ class _BudgetFormState extends State<_BudgetForm> {
   @override
   Widget build(BuildContext context) {
     final b = budget;
+    // 적는 중인 금액('6')에는 안내하지 않는다 (디자인 리뷰 12/23 #1)
+    final valid = b != null && b >= AppConfig.minWeeklyBudget && b <= AppConfig.maxWeeklyBudget;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle(editing ? '식비 예산 바꾸기' : '예산에 맞춰 짜기'),
       const FieldLabel('일주일에 식비로 얼마를 쓰고 싶으세요?'),
@@ -133,10 +135,10 @@ class _BudgetFormState extends State<_BudgetForm> {
         ),
       ] else if (error != null)
         Padding(padding: const EdgeInsets.only(top: AppSpace.s), child: WordText(error!, style: AppText.captionCaution)),
-      if (b != null && b >= AppConfig.minWeeklyBudget && b <= AppConfig.maxWeeklyBudget)
+      if (valid)
         Muted('하루 세 끼로 나누면 한 끼에 약 ${formatWon(b / 21)}이에요.', top: AppSpace.s, bottom: 0),
       // 고른 금액으로는 못 맞추는 것을 고르기 전에 알린다. 고르는 것은 막지 않는다 (디자인 리뷰 12/22 #2)
-      if (b != null && b < demo.minWeekCost(snack: snack))
+      if (valid && b < demo.minWeekCost(snack: snack))
         WordText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 ${formatWon(demo.minWeekCost(snack: snack))}이 들어요.',
             style: AppText.captionCaution),
       const SizedBox(height: AppSpace.m),
