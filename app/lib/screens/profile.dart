@@ -322,9 +322,8 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
         decoration: InputDecoration(
           hintText: '숫자 6자리',
           counterText: '',
-          errorText: error,
           // 안내가 놓치면 안 되는 내용이라 글씨만 본문 크기로
-          errorStyle: AppText.body.copyWith(color: AppColors.warningText),
+          error: fieldError(error, style: AppText.body),
         ),
         onChanged: (v) => setState(() {
           code = v;

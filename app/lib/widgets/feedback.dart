@@ -132,7 +132,7 @@ class _FeedbackFormState extends State<_FeedbackForm> {
           minLines: 3,
           maxLines: 6,
           maxLength: 2000,
-          decoration: InputDecoration(hintText: '불편한 점, 헷갈린 점, 좋았던 점 무엇이든', errorText: error),
+          decoration: InputDecoration(hintText: '불편한 점, 헷갈린 점, 좋았던 점 무엇이든', error: fieldError(error)),
         ),
         AppButton(sending ? '보내는 중…' : '보내기', onPressed: sending ? null : _send),
       ]);

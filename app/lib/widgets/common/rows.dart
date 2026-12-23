@@ -110,6 +110,11 @@ class LineRow extends StatelessWidget {
   }
 }
 
+/// 입력 칸 아래 오류 글. 큰 글씨에서 단어 중간에 줄이 바뀌지 않게 `errorText:` 대신 `error:`에 넣는다 (디자인 리뷰 12/23 #3)
+/// `error:`에는 테마의 errorStyle이 적용되지 않아 크기와 색을 직접 넣는다
+Widget? fieldError(String? text, {TextStyle style = AppText.small}) =>
+    text == null ? null : WordText(text, style: style.copyWith(color: AppColors.warningText));
+
 /// 숫자 입력칸
 class NumField extends StatelessWidget {
   const NumField({super.key, required this.label, required this.value, required this.onChanged, this.hint, this.error, this.enabled = true, this.decimal = true, this.suffix, this.autofocus = false, this.onSubmitted});
@@ -142,7 +147,7 @@ class NumField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        errorText: error,
+        error: fieldError(error),
         // suffixText는 비었을 때 안 보여서 늘 보이는 작은 글자로 (디자인 리뷰 11/07 #5)
         suffixIcon: suffix == null
             ? null

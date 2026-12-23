@@ -98,7 +98,7 @@ class _WeightFormState extends State<_WeightForm> {
         controller: controller,
         autofocus: true,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(labelText: '몸무게 (kg)', errorText: error),
+        decoration: InputDecoration(labelText: '몸무게 (kg)', error: fieldError(error)),
         onSubmitted: (_) => _save(),
       ),
       AppButton(editing ? '고치기' : '기록하기', onPressed: _save),
