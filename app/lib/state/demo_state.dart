@@ -494,6 +494,10 @@ class DemoState extends ChangeNotifier {
           fitToBudget(_baseWeek, 0, snack: snack, allergies: allergies, allergyNote: allergyNote).expand((d) => budgetMeals(d, snack: snack)))
       .won;
 
+  /// 예산 창의 금액 버튼. 이미 예산에 맞춰 바꾼 뒤에도 처음 식단 값으로 정해 버튼이 흔들리지 않게 한다 (결정 d1223-1)
+  List<int> budgetChoicesFor({required bool snack}) =>
+      budgetChoices(minWeekCost(snack: snack), costOf(_baseWeek.expand((d) => budgetMeals(d, snack: snack))).won);
+
   /// 이번 주 재료값. 간식을 빼기로 했으면 간식은 세지 않는다
   MealCost get weekCost => weekCostWith(snack: budgetSnack);
 

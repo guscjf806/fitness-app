@@ -62,9 +62,12 @@ class _BudgetForm extends StatefulWidget {
 class _BudgetFormState extends State<_BudgetForm> {
   final bool editing = demo.weeklyBudget != null;
   late int? budget = demo.weeklyBudget;
-  late bool custom = editing && !AppConfig.weeklyBudgets.contains(budget);
-  String eating = demo.budgetEating;
   bool snack = demo.budgetSnack;
+  late bool custom = editing && !demo.budgetChoicesFor(snack: snack).contains(budget);
+
+  /// '직접 입력'을 눌렀을 때만 자판을 바로 연다
+  bool typing = false;
+  String eating = demo.budgetEating;
   String? error;
 
   /// 금액 고르는 부분. 오류가 나면 이 자리로 올려 보여 준다
@@ -118,7 +121,7 @@ class _BudgetFormState extends State<_BudgetForm> {
             ? '지금 식단은 일주일에 ${now.text}, 가장 저렴하게 바꾸면 약 ${formatWon(least)}이에요.'
             : '지금 식단은 일주일에 ${now.text}이에요. 더 저렴하게 바꿀 재료는 없어요.'),
         ChipWrap([
-          for (final v in AppConfig.weeklyBudgets)
+          for (final v in demo.budgetChoicesFor(snack: snack))
             SelectChip('${v ~/ 10000}만 원', selected: !custom && budget == v, onSelected: (_) => setState(() {
                   custom = false;
                   budget = v;
@@ -126,7 +129,7 @@ class _BudgetFormState extends State<_BudgetForm> {
                 })),
           SelectChip('직접 입력', selected: custom, onSelected: (_) => setState(() {
                 if (custom) return;
-                custom = true;
+                custom = typing = true;
                 budget = null;
                 error = null;
               })),
@@ -139,7 +142,7 @@ class _BudgetFormState extends State<_BudgetForm> {
             hint: '예: 60000',
             suffix: '원',
             decimal: false,
-            autofocus: !editing,
+            autofocus: typing,
             error: error,
             onChanged: (v) => setState(() {
               budget = int.tryParse(v);
@@ -160,7 +163,12 @@ class _BudgetFormState extends State<_BudgetForm> {
       const FieldLabel('주로 어떻게 드세요?'),
       Seg(options: const ['집밥', '외식·배달', '섞어서'], value: eating, onChanged: (v) => setState(() => eating = v)),
       const FieldLabel('간식 값도 이 예산에 넣을까요?'),
-      Seg(options: const ['예', '아니요'], value: snack ? '예' : '아니요', onChanged: (v) => setState(() => snack = v == '예')),
+      Seg(options: const ['예', '아니요'], value: snack ? '예' : '아니요', onChanged: (v) => setState(() {
+            snack = v == '예';
+            // 금액 버튼이 바뀌어도 고른 금액은 그대로 둔다. 버튼에 없으면 직접 입력 칸에 보인다 (결정 d1223-1)
+            if (budget != null) custom = !demo.budgetChoicesFor(snack: snack).contains(budget);
+            typing = false;
+          })),
       // 카드에서 옮겨 온 안내 (디자인 리뷰 12/22 #1)
       if (eating != '집밥') const Muted('외식·배달 가격은 준비 중이라 지금은 모두 집에서 해 먹는 값으로 계산해요.', top: AppSpace.s, bottom: 0),
       if (demo.weekCost.unknown.isNotEmpty)

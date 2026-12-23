@@ -74,6 +74,15 @@ MealCost costOf(Iterable<Meal> meals) {
 /// 100원 단위로 반올림한 '52,300원'
 String formatWon(num won) => '${formatNumber((won / 100).round() * 100)}원';
 
+/// 예산 창의 금액 버튼(원). 내 식단으로 맞출 수 있는 금액만 낮은 것부터 최대 세 개 (결정 d1223-1)
+/// [least]는 가장 저렴하게 바꾼 금액, [full]은 바꾸지 않은 금액. 가격이 매일 조금씩 바뀌어도 맞게 가장 낮은 버튼은 5% 여유를 둔다
+List<int> budgetChoices(double least, double full) {
+  if (full <= 0) return const []; // 가격을 하나도 모르면 직접 적게 한다
+  final low = (least * 1.05 / 10000).ceil(), high = (full / 10000).round();
+  if (high <= low) return [low * 10000];
+  return {low, ((low + high) / 2).round(), high}.map((v) => v * 10000).toList();
+}
+
 bool _canEat(String name, List<String> allergies, String note) =>
     !allergies.any((a) => _avoid[a]?.contains(name) ?? false) &&
     // 직접 적은 못 먹는 음식은 낱말이 겹치면 넣지 않는다

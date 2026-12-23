@@ -61,6 +61,23 @@ void main() {
     expect(names(note: '고등어'), isNot(contains('고등어구이')));
   });
 
+  test('금액 버튼은 모두 맞출 수 있는 금액이다 (결정 d1223-1)', () {
+    for (final snack in [true, false]) {
+      final choices = demo.budgetChoicesFor(snack: snack);
+      expect(choices, snack ? [90000, 110000, 130000] : [70000, 90000, 100000]);
+      for (final v in choices) {
+        demo.weeklyBudget = v;
+        demo.budgetSnack = snack;
+        expect(demo.weekCost.won, lessThanOrEqualTo(v));
+        expect(demo.budgetChoicesFor(snack: snack), choices, reason: '예산을 정한 뒤에도 버튼은 그대로');
+      }
+      demo.weeklyBudget = null;
+    }
+    expect(budgetChoices(80000, 80000), [90000], reason: '바꿀 재료가 없을 때');
+    expect(budgetChoices(80000, 100000), [90000, 100000]);
+    expect(budgetChoices(0, 0), isEmpty);
+  });
+
   Future<void> openMeal(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1200, 3600);
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
@@ -87,13 +104,14 @@ void main() {
     await tap(tester, '예산에 맞춰 짜기');
     await tap(tester, '이 예산으로 맞추기');
     expect(findText('일주일 식비를 골라 주세요.'), findsOneWidget);
-    await tap(tester, '10만 원');
+    expect(findText('3만 원'), findsNothing, reason: '결정 d1223-1 맞출 수 없는 금액은 버튼에 없다');
+    await tap(tester, '11만 원');
     expect(findTextContaining('가장 저렴한 재료로 바꿔도'), findsNothing);
-    expect(findTextContaining('한 끼에 약 4,800원'), findsOneWidget);
+    expect(findTextContaining('한 끼에 약 5,200원'), findsOneWidget);
     await tap(tester, '이 예산으로 맞추기');
-    expect(demo.weeklyBudget, 100000);
+    expect(demo.weeklyBudget, 110000);
     // 디자인 리뷰 12/22 #5 바꾼 음식이 있을 때만 '정리했어요'
-    expect(findText('일주일 100,000원에 맞춰 식단을 정리했어요'), findsOneWidget);
+    expect(findText('일주일 110,000원에 맞춰 식단을 정리했어요'), findsOneWidget);
     expect(findText('일주일 재료값'), findsOneWidget);
     expect(findText('예산 안에 들어와요'), findsOneWidget);
     await scrollTo(tester, '하루 재료값');
@@ -102,7 +120,9 @@ void main() {
 
     // 3만 원이면 모자란다고 솔직하게 알린다
     await tap(tester, '일주일 재료값');
-    await tap(tester, '3만 원');
+    await tap(tester, '직접 입력');
+    await tester.enterText(find.byType(TextFormField), '30000');
+    await tester.pumpAndSettle();
     // 디자인 리뷰 12/22 #2 고르기 전에 가장 싼 금액을 알린다
     final least = formatWon(demo.minWeekCost(snack: true));
     expect(findText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 $least이 들어요.'), findsOneWidget);
@@ -149,6 +169,19 @@ void main() {
     await tap(tester, '이 예산으로 맞추기');
     expect(demo.weeklyBudget, 85000);
     await scrollTo(tester, '하루 재료값 (간식 빼고)');
+  });
+
+  testWidgets('간식을 빼서 금액 버튼이 바뀌어도 고른 금액은 남는다 (결정 d1223-1)', (tester) async {
+    await openMeal(tester);
+    await tap(tester, '예산에 맞춰 짜기');
+    await tap(tester, '13만 원');
+    await tap(tester, '아니요');
+    expect(findText('13만 원'), findsNothing);
+    expect(find.widgetWithText(TextFormField, '130000'), findsOneWidget);
+    await tap(tester, '예');
+    expect(find.byType(TextFormField), findsNothing);
+    await tap(tester, '이 예산으로 맞추기');
+    expect(demo.weeklyBudget, 130000);
   });
 
   testWidgets('가격을 모르는 재료가 있으면 예산 안이라고 말하지 않는다', (tester) async {

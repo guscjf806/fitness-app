@@ -65,8 +65,7 @@ class AppConfig {
   /// '먹었어요'에서 고른 양에 곱하는 값. 식단표 칼로리 × 이 값 (결정 d1112-2, 초안 값)
   static const mealAmountFactors = {'조금': 0.5, '다 먹음': 1.0, '더 먹음': 1.3};
 
-  /// 일주일 식비 예산 선택지와 직접 적을 수 있는 범위(원) (docs/식비_예산_설계.md)
-  static const weeklyBudgets = [30000, 50000, 70000, 100000];
+  /// 일주일 식비를 직접 적을 수 있는 범위(원). 금액 버튼은 식단마다 다르다 (logic/meal_cost.dart budgetChoices)
   static const minWeeklyBudget = 10000;
   static const maxWeeklyBudget = 1000000;
 
