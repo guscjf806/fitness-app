@@ -216,9 +216,11 @@ class _AccountDangerRows extends StatelessWidget {
         onTap: () async {
           final ok = await confirmDialog(context,
               title: '로그아웃할까요?',
-              body: '다시 쓰려면 카카오·구글·애플로 로그인해야 해요. 기록은 계정에 그대로 남아 있어요.',
+              // 서버에 저장하기 전까지는 다시 로그인해도 돌아오지 않는다. 저장이 되면 되돌린다 (리뷰 12/23 #1, docs/출시전_할일.md)
+              body: '몸 정보와 식단·운동 기록은 지금 이 폰에만 있어서, 로그아웃하면 지워지고 되돌릴 수 없어요.',
               keepLabel: '그만두기',
-              okLabel: '로그아웃');
+              okLabel: '로그아웃',
+              danger: true);
           if (ok) {
             clearLogDrafts();
             demo.logout();

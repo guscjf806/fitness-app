@@ -193,7 +193,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
       return;
     }
     if (demo.isGuest) {
-      requireLogin(context, '운동 기록과 연속 기록은 계정에 저장돼요. 로그인하면 오늘부터 기록이 쌓여요.');
+      requireLogin(context, '운동 기록과 연속 기록은 로그인한 뒤부터 쌓여요. 기록은 지금 이 폰에만 저장돼요.');
       return;
     }
     // 일부만 했으면 끝내기 전에 묻고, 한 운동만 체크한다. 연속 기록은 인정 (결정 d1028-partial-finish)
