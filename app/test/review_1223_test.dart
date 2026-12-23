@@ -1,3 +1,5 @@
+import 'package:fitness_app/data/food_prices.dart';
+import 'package:fitness_app/logic/meal_cost.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/widgets/stale_session.dart';
@@ -14,6 +16,9 @@ void main() {
     demo.logout();
     demo.switchRole('user');
     resetStaleSessionAsk();
+    foodPrices
+      ..clear()
+      ..addAll(foodPriceSnapshot);
   });
   tearDown(() {
     demo.logout();
@@ -47,5 +52,16 @@ void main() {
     expect(findTextContaining('계정에 그대로'), findsNothing);
     await tap(tester, '그만두기');
     expect(demo.isGuest, isFalse);
+  });
+
+  testWidgets('#2 예산을 고르기 전에 지금 금액과 가장 저렴한 금액이 보이고, 간식 선택에 따라 바뀐다', (tester) async {
+    await openApp(tester, tab: 1);
+    await tap(tester, '예산에 맞춰 짜기');
+    String line(bool snack) =>
+        '지금 식단은 일주일에 ${demo.weekCostWith(snack: snack).text}, 가장 저렴하게 바꾸면 약 ${formatWon(demo.minWeekCost(snack: snack))}이에요.';
+    expect(line(true), isNot(line(false)));
+    expect(findText(line(true)), findsOneWidget);
+    await tap(tester, '아니요');
+    expect(findText(line(false)), findsOneWidget);
   });
 }

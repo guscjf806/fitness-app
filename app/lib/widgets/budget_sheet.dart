@@ -108,10 +108,15 @@ class _BudgetFormState extends State<_BudgetForm> {
     final b = budget;
     // 적는 중인 금액('6')에는 안내하지 않는다 (디자인 리뷰 12/23 #1)
     final valid = b != null && b >= AppConfig.minWeeklyBudget && b <= AppConfig.maxWeeklyBudget;
+    final now = demo.weekCostWith(snack: snack), least = demo.minWeekCost(snack: snack);
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle(editing ? '식비 예산 바꾸기' : '예산에 맞춰 짜기'),
       Column(key: _amount, crossAxisAlignment: CrossAxisAlignment.start, children: [
         const FieldLabel('일주일에 식비로 얼마를 쓰고 싶으세요?'),
+        // 어림잡아 고르지 않게 지금 금액과 가장 낮출 수 있는 금액을 먼저 보여 준다 (리뷰 12/23 #2)
+        Muted(least < now.won
+            ? '지금 식단은 일주일에 ${now.text}, 가장 저렴하게 바꾸면 약 ${formatWon(least)}이에요.'
+            : '지금 식단은 일주일에 ${now.text}이에요. 더 저렴하게 바꿀 재료는 없어요.'),
         ChipWrap([
           for (final v in AppConfig.weeklyBudgets)
             SelectChip('${v ~/ 10000}만 원', selected: !custom && budget == v, onSelected: (_) => setState(() {
@@ -148,8 +153,8 @@ class _BudgetFormState extends State<_BudgetForm> {
       if (valid)
         Muted('하루 세 끼로 나누면 한 끼에 약 ${formatWon(b / 21)}이에요.', top: AppSpace.s, bottom: 0),
       // 고른 금액으로는 못 맞추는 것을 고르기 전에 알린다. 고르는 것은 막지 않는다 (디자인 리뷰 12/22 #2)
-      if (valid && b < demo.minWeekCost(snack: snack))
-        WordText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 ${formatWon(demo.minWeekCost(snack: snack))}이 들어요.',
+      if (valid && b < least)
+        WordText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 ${formatWon(least)}이 들어요.',
             style: AppText.captionCaution),
       const SizedBox(height: AppSpace.m),
       const FieldLabel('주로 어떻게 드세요?'),

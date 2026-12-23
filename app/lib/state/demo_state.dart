@@ -495,7 +495,10 @@ class DemoState extends ChangeNotifier {
       .won;
 
   /// 이번 주 재료값. 간식을 빼기로 했으면 간식은 세지 않는다
-  MealCost get weekCost => costOf(_weekMeals.expand((d) => budgetMeals(d, snack: budgetSnack)));
+  MealCost get weekCost => weekCostWith(snack: budgetSnack);
+
+  /// 지금 식단의 일주일 재료값. 예산 창에서 간식을 넣을지 고르는 동안에도 쓴다 (리뷰 12/23 #2)
+  MealCost weekCostWith({required bool snack}) => costOf(_weekMeals.expand((d) => budgetMeals(d, snack: snack)));
   List<Meal> get todayMeals => mealsOn(todayIndex);
 
   /// 이번 주 운동하는 날 수 (쉬는 날 제외)

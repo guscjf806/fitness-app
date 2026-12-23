@@ -107,7 +107,7 @@ void main() {
     final least = formatWon(demo.minWeekCost(snack: true));
     expect(findText('지금 식단은 가장 저렴한 재료로 바꿔도 일주일에 약 $least이 들어요.'), findsOneWidget);
     await tap(tester, '아니요');
-    expect(findTextContaining(formatWon(demo.minWeekCost(snack: false))), findsOneWidget);
+    expect(findTextContaining('일주일에 약 ${formatWon(demo.minWeekCost(snack: false))}이 들어요'), findsOneWidget);
     await tap(tester, '예');
     await tap(tester, '이 예산으로 맞추기');
     expect(findTextContaining('예산보다 약'), findsOneWidget);
