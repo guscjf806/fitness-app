@@ -62,8 +62,11 @@ class _InquiryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LineRow(
-        left: const Text('문의하기'),
-        right: const Muted('카카오톡', bottom: 0),
+        // PT를 받지 않는 회원도 여기로 물어보면 된다고 알린다 (결정 d1223-3)
+        left: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('문의하기'),
+          Muted('PT·앱 이용 모두 카카오톡으로', bottom: 0),
+        ]),
         showArrow: true,
         onTap: () => openKakaoChannel(context),
       );
