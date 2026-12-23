@@ -9,7 +9,7 @@ import 'logbook.dart';
 
 // 내 정보 > 도움·약관 묶음. profile.dart가 길어져 나눔 (디자인 리뷰 12/04 #4)
 
-/// PT 문의·약관·앱 버전. 궁금하거나 불안할 때 찾을 곳 (리뷰 12/03 #1)
+/// 문의·약관·앱 버전. 궁금하거나 불안할 때 찾을 곳 (리뷰 12/03 #1)
 /// 약관 원문은 검토 대기라 동의 화면과 같은 초안 자리 시트를 연다
 class HelpRows extends StatelessWidget {
   const HelpRows({super.key});
@@ -18,9 +18,9 @@ class HelpRows extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const H2('도움·약관'),
-      // 문의는 카카오톡으로 가는 이 한 줄만. '문의하기'는 겹쳐서 없앴다 (사용자 요청 2026-12-23)
+      // 문의는 카카오톡으로 가는 이 한 줄만. PT를 받지 않는 회원도 쓰게 이름은 '문의하기' (사용자 요청 2026-12-24)
       // 문의를 받는 선생님에게는 보이지 않는다
-      if (demo.role != 'trainer') const _PtInquiryRow(),
+      if (demo.role != 'trainer') const _InquiryRow(),
       LineRow(left: const Text('이용약관'), showArrow: true, onTap: () => showLegalDraft(context, '이용약관')),
       LineRow(left: const Text('개인정보처리방침'), showArrow: true, onTap: () => showLegalDraft(context, '개인정보처리방침')),
       // 처음 동의한 건강정보·국외 처리를 나중에 다시 확인하는 곳 (리뷰 12/03 #2)
@@ -57,12 +57,12 @@ class HelpRows extends StatelessWidget {
   }
 }
 
-class _PtInquiryRow extends StatelessWidget {
-  const _PtInquiryRow();
+class _InquiryRow extends StatelessWidget {
+  const _InquiryRow();
 
   @override
   Widget build(BuildContext context) => LineRow(
-        left: const Text('PT 문의하기'),
+        left: const Text('문의하기'),
         right: const Muted('카카오톡', bottom: 0),
         showArrow: true,
         onTap: () => openKakaoChannel(context),

@@ -31,11 +31,11 @@ void main() {
   }
 
   for (final role in ['user', 'guest', 'member']) {
-    testWidgets('#1 $role 내 정보에 PT 문의·약관·처리방침·앱 버전이 있다', (tester) async {
+    testWidgets('#1 $role 내 정보에 문의하기·약관·처리방침·앱 버전이 있다', (tester) async {
       await openProfile(tester, role);
       expect(findText('도움·약관'), findsOneWidget);
-      expect(findText('PT 문의하기'), findsOneWidget);
-      expect(findText('문의하기'), findsNothing, reason: '사용자 요청 2026-12-23 겹쳐서 없앰');
+      expect(findText('문의하기'), findsOneWidget);
+      expect(findText('PT 문의하기'), findsNothing, reason: '사용자 요청 2026-12-24 이름을 바꾸고 한 줄만');
       expect(findText('이용약관'), findsOneWidget);
       expect(findText('개인정보처리방침'), findsOneWidget);
       expect(findText(AppConfig.appVersion), findsOneWidget);

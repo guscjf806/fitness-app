@@ -50,7 +50,7 @@ class AppConfig {
   /// 소셜 로그인을 마치고 폰 앱으로 돌아오는 주소 (iOS Info.plist·안드로이드 매니페스트와 같아야 한다)
   static const loginRedirect = 'com.guscjf806.fitnessapp://login-callback';
 
-  /// 'PT 문의하기'를 누르면 여는 카카오톡 채널 대화방 주소 (결정 d1104-5). 채널 movenote, 2026-11-19 사용자가 만듦
+  /// 내 정보 '문의하기'와 '카카오톡으로 PT 문의하기'를 누르면 여는 카카오톡 채널 대화방 주소 (결정 d1104-5). 채널 movenote, 2026-11-19 사용자가 만듦
   static const kakaoChannelUrl = 'https://pf.kakao.com/_axdVvX/chat';
 
   /// 앱 전용 문의 이메일 (2026-11-24 사용자가 만듦). 처리방침·스토어 등록에 쓴다. 앱 화면의 '문의하기'는 없앴다 (2026-12-23)
