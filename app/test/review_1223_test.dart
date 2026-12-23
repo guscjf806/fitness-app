@@ -11,6 +11,9 @@ import 'finders.dart';
 
 /// 사용자 리뷰 12/23과 결정 d1219-1·d1220-1
 void main() {
+  final now = DateTime.now();
+  final yesterday = DateTime(now.year, now.month, now.day - 1, 23, 30);
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     demo.logout();
@@ -76,5 +79,43 @@ void main() {
     // 값이 비슷하거나 싸면 붙이지 않는다
     expect(foodCost('호두', 15)! - foodCost('아몬드', 15)!, lessThan(50));
     expect(findText('없으면 → 호두 15g'), findsOneWidget);
+  });
+
+  group('#4 자정이 지나 완료한 어제 운동을 되돌리면', () {
+    VoidCallback finish() {
+      demo.update(() {
+        demo.checked.addAll([0, 2]);
+        demo.addedExercises.add('푸시업');
+        demo.checkedAdded.add('푸시업');
+        demo.eatenMeals.add('점심');
+      });
+      demo.stateDay = yesterday;
+      final undo = demo.finishPastDay();
+      expect(demo.didWorkoutOn(yesterday), isTrue);
+      expect(demo.checked, isEmpty);
+      return undo;
+    }
+
+    test('체크·추가한 운동·먹은 끼니가 어제 상태로 돌아오고, 다시 완료하면 또 어제 기록이다', () {
+      finish()();
+      expect(demo.didWorkoutOn(yesterday), isFalse);
+      expect(demo.checked, {0, 2});
+      expect(demo.addedExercises, ['푸시업']);
+      expect(demo.checkedAdded, {'푸시업'});
+      expect(demo.eatenMeals, {'점심'});
+      expect(demo.dayChanged, isTrue);
+      demo.finishPastDay();
+      expect(demo.didWorkoutOn(yesterday), isTrue);
+      expect(demo.dayChanged, isFalse);
+    });
+
+    test('그사이 오늘 운동을 체크했으면 오늘 체크는 그대로 둔다', () {
+      final undo = finish();
+      demo.update(() => demo.checked.add(1));
+      undo();
+      expect(demo.didWorkoutOn(yesterday), isFalse);
+      expect(demo.checked, {1});
+      expect(demo.dayChanged, isFalse);
+    });
   });
 }

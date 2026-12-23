@@ -824,9 +824,34 @@ class DemoState extends ChangeNotifier {
 
   /// 자정 전에 체크해 둔 운동을 자정이 지나 완료하면 그날 기록으로 넣고 오늘은 빈 채로 시작한다. 되돌릴 때 쓸 함수를 돌려준다 (리뷰 12/20 #3)
   VoidCallback finishPastDay() {
-    final day = _day(stateDay);
+    final pastDay = stateDay, day = _day(stateDay);
+    final hadRecord = extraWorkoutDays.contains(day);
+    // 되돌리면 체크·추가한 운동과 먹은 끼니도 누르기 전 그대로 (리뷰 12/23 #4)
+    final before = (
+      checked: {...checked}, checkedAdded: {...checkedAdded}, added: [...addedExercises],
+      meals: {...eatenMeals}, amounts: {...eatenAmounts}, posts: [...mealPosts], aiUsed: aiUsed,
+    );
     update(() => extraWorkoutDays.add(day));
-    return () => update(() => extraWorkoutDays.remove(day));
+    final usedAfter = aiUsed;
+    return () {
+      if (!hadRecord) extraWorkoutDays.remove(day);
+      // 그사이 오늘 것을 새로 적었으면 어제 체크를 되살리지 않는다. 오늘 기록과 섞이거나 지워지지 않게
+      final todayEmpty = !workoutDone && checked.isEmpty && checkedAdded.isEmpty && addedExercises.isEmpty &&
+          eatenMeals.isEmpty && aiUsed == usedAfter && !mealPosts.any((m) => m.isToday);
+      if (day != _day(stateDay) && todayEmpty) {
+        // 어제 상태로 되돌린다. update()는 날이 바뀐 값을 비우므로 부르지 않는다
+        stateDay = pastDay;
+        checked.addAll(before.checked);
+        checkedAdded.addAll(before.checkedAdded);
+        addedExercises.addAll(before.added);
+        eatenMeals.addAll(before.meals);
+        eatenAmounts.addAll(before.amounts);
+        mealPosts..clear()..addAll(before.posts);
+        aiUsed = before.aiUsed;
+      }
+      notifyListeners();
+      save();
+    };
   }
 
   void dropStaleSession() => update(() => session = null);
