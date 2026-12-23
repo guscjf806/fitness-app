@@ -212,7 +212,7 @@ class _MealCard extends StatelessWidget {
                 // 장 볼 때 보는 정보라 50대 이상도 읽기 쉽게 본문 크기로 (리뷰 11/06 #5, 사용자 선택 14px)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpace.xxs),
-                  child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g', style: AppText.bodySub),
+                  child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g${_altExtra(meal, f)}', style: AppText.bodySub),
                 ),
               ]),
             ),
@@ -275,4 +275,13 @@ String _checkLabel(String slot) {
   final kcal = demo.postedKcal(slot);
   if (kcal == null) return demo.eatenMeals.contains(slot) ? '먹었어요 · ${demo.eatenAmount(slot)}' : '먹었어요';
   return demo.postedKcalEdited(slot) ? '올림 · ${formatNumber(kcal)} kcal (고친 값)' : '올림 · 약 ${formatNumber(kcal)} kcal';
+}
+
+/// 예산을 쓰는데 대체 음식이 더 비싸면 얼마나 더 드는지. 모르고 바꿔 예산을 넘기지 않게 (리뷰 12/23 #3)
+String _altExtra(Meal meal, Food f) {
+  if (!demo.usesBudget || f.cheaper || (meal.title == snackTitle && !demo.budgetSnack)) return '';
+  final now = foodCost(f.name, f.grams), alt = foodCost(f.altName, f.altGrams);
+  // 100원 단위로 보여 주므로 50원이 안 되면 같은 값으로 본다
+  if (now == null || alt == null || alt - now < 50) return '';
+  return ' · 약 ${formatWon(alt - now)} 더 들어요';
 }

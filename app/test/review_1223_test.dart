@@ -64,4 +64,17 @@ void main() {
     await tap(tester, '아니요');
     expect(findText(line(false)), findsOneWidget);
   });
+
+  testWidgets('#3 예산을 쓸 때만 더 비싼 대체 음식에 얼마나 더 드는지 붙는다', (tester) async {
+    demo.todayOverride = 0;
+    await openApp(tester, tab: 1);
+    expect(findTextContaining('더 들어요'), findsNothing);
+    demo.update(() => demo.weeklyBudget = 1000000); // 바꾸지 않아도 되는 넉넉한 예산
+    await tester.pumpAndSettle();
+    final diff = foodCost('소고기 우둔살', 130)! - foodCost('닭가슴살', 170)!;
+    expect(findText('없으면 → 소고기 우둔살 130g · 약 ${formatWon(diff)} 더 들어요'), findsOneWidget);
+    // 값이 비슷하거나 싸면 붙이지 않는다
+    expect(foodCost('호두', 15)! - foodCost('아몬드', 15)!, lessThan(50));
+    expect(findText('없으면 → 호두 15g'), findsOneWidget);
+  });
 }
