@@ -156,6 +156,18 @@ void main() {
     expect(findText('예산 안에 들어와요'), findsNothing);
   });
 
+  testWidgets('큰 글씨에서 고르지 않고 누르면 오류 글이 보이는 자리로 올라간다 (디자인 리뷰 12/23 #2)', (tester) async {
+    await openMeal(tester);
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    await tap(tester, '예산에 맞춰 짜기');
+    await tap(tester, '이 예산으로 맞추기');
+    expect(findText('일주일 식비를 골라 주세요.').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('이미 예산 안이면 바꾼 것 없이 그렇다고 알린다 (디자인 리뷰 12/22 #5)', (tester) async {
     await openMeal(tester);
     await tap(tester, '예산에 맞춰 짜기');

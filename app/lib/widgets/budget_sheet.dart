@@ -67,12 +67,20 @@ class _BudgetFormState extends State<_BudgetForm> {
   bool snack = demo.budgetSnack;
   String? error;
 
+  /// 금액 고르는 부분. 오류가 나면 이 자리로 올려 보여 준다
+  final _amount = GlobalKey();
+
   void _save() {
     final b = budget;
     if (b == null || b < AppConfig.minWeeklyBudget || b > AppConfig.maxWeeklyBudget) {
       setState(() => error = custom
           ? '${formatWon(AppConfig.minWeeklyBudget)}~${formatWon(AppConfig.maxWeeklyBudget)} 사이로 적어 주세요.'
           : '일주일 식비를 골라 주세요.');
+      // 큰 글씨에서 오류 글이 창 위로 가려져 반응이 없는 것처럼 보이지 않게 (디자인 리뷰 12/23 #2)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _amount.currentContext;
+        if (ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300));
+      });
       return;
     }
     demo.update(() {
@@ -102,39 +110,41 @@ class _BudgetFormState extends State<_BudgetForm> {
     final valid = b != null && b >= AppConfig.minWeeklyBudget && b <= AppConfig.maxWeeklyBudget;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       SheetTitle(editing ? '식비 예산 바꾸기' : '예산에 맞춰 짜기'),
-      const FieldLabel('일주일에 식비로 얼마를 쓰고 싶으세요?'),
-      Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [
-        for (final v in AppConfig.weeklyBudgets)
-          SelectChip('${v ~/ 10000}만 원', selected: !custom && budget == v, onSelected: (_) => setState(() {
-                custom = false;
-                budget = v;
+      Column(key: _amount, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const FieldLabel('일주일에 식비로 얼마를 쓰고 싶으세요?'),
+        Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [
+          for (final v in AppConfig.weeklyBudgets)
+            SelectChip('${v ~/ 10000}만 원', selected: !custom && budget == v, onSelected: (_) => setState(() {
+                  custom = false;
+                  budget = v;
+                  error = null;
+                })),
+          SelectChip('직접 입력', selected: custom, onSelected: (_) => setState(() {
+                if (custom) return;
+                custom = true;
+                budget = null;
                 error = null;
               })),
-        SelectChip('직접 입력', selected: custom, onSelected: (_) => setState(() {
-              if (custom) return;
-              custom = true;
-              budget = null;
+        ]),
+        if (custom) ...[
+          const SizedBox(height: AppSpace.m),
+          NumField(
+            label: '일주일 식비',
+            value: budget == null ? '' : '$budget',
+            hint: '예: 60000',
+            suffix: '원',
+            decimal: false,
+            autofocus: !editing,
+            error: error,
+            onChanged: (v) => setState(() {
+              budget = int.tryParse(v);
               error = null;
-            })),
+            }),
+            onSubmitted: (_) => _save(),
+          ),
+        ] else if (error != null)
+          Padding(padding: const EdgeInsets.only(top: AppSpace.s), child: WordText(error!, style: AppText.captionCaution)),
       ]),
-      if (custom) ...[
-        const SizedBox(height: AppSpace.m),
-        NumField(
-          label: '일주일 식비',
-          value: budget == null ? '' : '$budget',
-          hint: '예: 60000',
-          suffix: '원',
-          decimal: false,
-          autofocus: !editing,
-          error: error,
-          onChanged: (v) => setState(() {
-            budget = int.tryParse(v);
-            error = null;
-          }),
-          onSubmitted: (_) => _save(),
-        ),
-      ] else if (error != null)
-        Padding(padding: const EdgeInsets.only(top: AppSpace.s), child: WordText(error!, style: AppText.captionCaution)),
       if (valid)
         Muted('하루 세 끼로 나누면 한 끼에 약 ${formatWon(b / 21)}이에요.', top: AppSpace.s, bottom: 0),
       // 고른 금액으로는 못 맞추는 것을 고르기 전에 알린다. 고르는 것은 막지 않는다 (디자인 리뷰 12/22 #2)
