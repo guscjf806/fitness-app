@@ -118,4 +118,34 @@ void main() {
       expect(demo.dayChanged, isFalse);
     });
   });
+
+  testWidgets('결정 d1219-1 깜빡한 운동은 어제 칸에서만 완료로 표시하고 되돌릴 수 있다', (tester) async {
+    demo.dateOverride = DateTime(2026, 12, 8); // 화요일
+    demo.todayOverride = 1;
+    demo.daysPerWeek = '6일';
+    await openApp(tester, tab: 2);
+    expect(findText('어제 운동 완료로 표시'), findsNothing);
+    await tap(tester, '수');
+    expect(findText('어제 운동 완료로 표시'), findsNothing);
+    expect(findTextContaining('오늘(화)과 어제(월) 루틴에서만'), findsOneWidget);
+    await tap(tester, '월');
+    await tap(tester, '어제 운동 완료로 표시');
+    expect(demo.didWorkoutOn(DateTime(2026, 12, 7)), isTrue);
+    expect(demo.workoutDone, isFalse);
+    expect(findText('어제 운동 완료'), findsOneWidget);
+    await tap(tester, '되돌리기');
+    expect(demo.didWorkoutOn(DateTime(2026, 12, 7)), isFalse);
+    await tap(tester, '어제 운동 완료로 표시');
+    await tap(tester, '완료 취소');
+    expect(demo.didWorkoutOn(DateTime(2026, 12, 7)), isFalse);
+  });
+
+  test('결정 d1219-1 월요일의 어제는 일요일이고, 루틴을 만들기 전 날은 표시하지 않는다', () {
+    demo.dateOverride = DateTime(2026, 12, 7); // 월요일
+    demo.todayOverride = 0;
+    expect(demo.yesterdayIndex, 6);
+    expect(demo.canMarkYesterday, isTrue);
+    demo.planStartedOn = DateTime(2026, 12, 7);
+    expect(demo.canMarkYesterday, isFalse);
+  });
 }

@@ -46,6 +46,18 @@ class _WorkoutTabState extends State<WorkoutTab> {
         actionLabel: '되돌리기', onAction: _undoFinish);
   }
 
+  /// 깜빡한 어제 운동을 완료로 표시한다 (결정 d1219-1)
+  Future<void> _finishYesterday() async {
+    if (demo.isGuest) {
+      requireLogin(context, '운동 완료와 연속 기록은 로그인한 뒤부터 쌓여요. 기록은 지금 이 폰에만 저장돼요.');
+      return;
+    }
+    // 어제 하던 운동이 남아 있으면 세트 기록까지 정리하는 창에서 정한다
+    if (await askStaleSession(context) || !mounted) return;
+    demo.markYesterday(true);
+    toast(context, '어제 운동으로 기록했어요', actionLabel: '되돌리기', onAction: () => demo.markYesterday(false));
+  }
+
   void _undoFinish() => demo.update(demo.unmarkWorkoutDone);
 
   /// 잘못 추가한 운동을 빼고, 스낵바로 되돌릴 수 있게 한다 (리뷰 10/30 #2)
@@ -93,6 +105,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
     if (_openedOn != demo.todayIndex) weekday = _openedOn = demo.todayIndex;
     final day = demo.week[weekday];
     final isToday = weekday == demo.todayIndex;
+    final isYesterday = weekday == demo.yesterdayIndex && demo.canMarkYesterday;
     // 운동 직전에 한 손으로 바로 누르게 '운동 시작'은 화면 아래에 고정 (리뷰 10/30 #3)
     final showStart = isToday && !day.isRest && !demo.workoutDone;
     return Column(children: [
@@ -195,10 +208,25 @@ class _WorkoutTabState extends State<WorkoutTab> {
                   child: const Text('기록 없이 완료 체크만 하기'),
                 ),
               ),
-      if (!isToday && !day.isRest)
+      if (isYesterday && !day.isRest)
+        demo.didWorkoutOn(demo.yesterday)
+            ? Padding(
+                padding: const EdgeInsets.only(top: AppSpace.m),
+                child: AppCard(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('어제 운동 완료', style: AppText.bodyStrong),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(onPressed: () => demo.markYesterday(false), child: const Text('완료 취소')),
+                    ),
+                  ]),
+                ),
+              )
+            : AppButton('어제 운동 완료로 표시', kind: ButtonKind.soft, onPressed: _finishYesterday),
+      if (!isToday && !isYesterday && !day.isRest)
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.sPlus),
-          child: Muted('운동 완료는 오늘(${dayLabels[demo.todayIndex]}) 루틴에서만 누를 수 있어요.'),
+          child: Muted('운동 완료는 오늘(${dayLabels[demo.todayIndex]})과 어제(${dayLabels[demo.yesterdayIndex]}) 루틴에서만 누를 수 있어요.'),
         ),
       const Disclaimer(),
       ])),

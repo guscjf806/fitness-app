@@ -137,6 +137,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(findText('월'));
     await tester.pumpAndSettle();
-    expect(findTextContaining('운동 완료는 오늘(토) 루틴에서만'), findsOneWidget);
+    expect(findTextContaining('운동 완료는 오늘(토)과 어제(금) 루틴에서만'), findsOneWidget);
   });
 }

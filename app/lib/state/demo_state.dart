@@ -854,6 +854,19 @@ class DemoState extends ChangeNotifier {
     };
   }
 
+  /// 깜빡한 운동은 어제 것까지만 나중에 완료로 표시한다 (결정 d1219-1)
+  DateTime get yesterday => DateTime(today.year, today.month, today.day - 1);
+  int get yesterdayIndex => (todayIndex + 6) % 7;
+
+  /// 루틴을 만들기 전 날은 표시할 운동이 없다
+  bool get canMarkYesterday {
+    final s = planStartedOn;
+    return s == null || !yesterday.isBefore(DateTime(s.year, s.month, s.day));
+  }
+
+  void markYesterday(bool done) =>
+      update(() => done ? extraWorkoutDays.add(_day(yesterday)) : extraWorkoutDays.remove(_day(yesterday)));
+
   void dropStaleSession() => update(() => session = null);
 
   /// 오늘 운동(체크·추가한 운동·완료)·먹은 끼니와 진행 중인 운동을 폰에 저장한다. 새로고침·앱 종료에도 남게 (리뷰 12/06 #1)
