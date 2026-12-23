@@ -3,6 +3,9 @@ import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/logic/meal_cost.dart';
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/theme/app_theme.dart';
+import 'package:fitness_app/widgets/common.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -166,6 +169,23 @@ void main() {
     await tap(tester, '예산에 맞춰 짜기');
     await tap(tester, '이 예산으로 맞추기');
     expect(findText('일주일 식비를 골라 주세요.').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('컴퓨터 브라우저에서도 칩 줄이 붙지 않는다 (디자인 리뷰 12/23 #4)', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
+      home: Scaffold(
+        body: SizedBox(
+          width: 120,
+          child: ChipWrap([for (final t in ['견과류', '밀가루']) SelectChip(t, selected: false, onSelected: (_) {})]),
+        ),
+      ),
+    ));
+    for (final chip in find.byType(SelectChip).evaluate()) {
+      expect(chip.size!.height, greaterThanOrEqualTo(48));
+    }
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('이미 예산 안이면 바꾼 것 없이 그렇다고 알린다 (디자인 리뷰 12/22 #5)', (tester) async {

@@ -194,6 +194,9 @@ class SelectChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ChoiceChip(
         label: Text(label),
+        // 컴퓨터 브라우저에서는 누르는 자리 여백이 빠져 칩 줄이 붙는다. 어디서나 폰과 같은 48px로 (디자인 리뷰 12/23 #4)
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        visualDensity: VisualDensity.standard,
         selected: selected,
         labelStyle: TextStyle(
             color: selected ? AppColors.primaryDark : AppColors.text,
