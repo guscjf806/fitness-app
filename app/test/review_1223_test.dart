@@ -1,6 +1,8 @@
 import 'package:fitness_app/data/food_prices.dart';
 import 'package:fitness_app/logic/meal_cost.dart';
 import 'package:fitness_app/main.dart';
+import 'package:fitness_app/routes.dart';
+import 'package:fitness_app/screens/onboarding/body_info.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/widgets/stale_session.dart';
 import 'package:flutter/material.dart';
@@ -147,5 +149,33 @@ void main() {
     expect(demo.canMarkYesterday, isTrue);
     demo.planStartedOn = DateTime(2026, 12, 7);
     expect(demo.canMarkYesterday, isFalse);
+  });
+
+  group('결정 d1220-1 PT 코드를 연결하면', () {
+    Future<void> connect(WidgetTester tester) async {
+      await openApp(tester);
+      demoNavigatorKey.currentState!.pushNamed(Routes.ptCode);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '482915');
+      await tester.pumpAndSettle();
+      await tap(tester, '연결하기');
+      expect(demo.role, 'member');
+      expect(findTextContaining('선생님이 내 식단 기록을 볼 수 있어요'), findsOneWidget);
+    }
+
+    testWidgets('몸 정보가 없는 새 회원은 바로 몸 정보 적기로, 뒤로 가면 운동일지', (tester) async {
+      demo.planMade = false;
+      await connect(tester);
+      expect(find.byType(BodyInfoScreen), findsOneWidget);
+      demoNavigatorKey.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(demo.tab, 3);
+    });
+
+    testWidgets('이미 적은 회원은 지금처럼 운동일지로', (tester) async {
+      await connect(tester);
+      expect(find.byType(BodyInfoScreen), findsNothing);
+      expect(demo.tab, 3);
+    });
   });
 }

@@ -344,8 +344,16 @@ class _PtCodeScreenState extends State<PtCodeScreen> {
           demo.ptEnded = false;
         });
         demo.openPtTab('운동일지');
-        Navigator.pushNamedAndRemoveUntil(context, Routes.main, (_) => false);
-        toast(context, 'PT 회원으로 연결됐어요. 운동일지가 열렸고, 선생님이 내 식단 기록을 볼 수 있어요');
+        // 몸 정보를 적은 적이 없으면 연결하자마자 이어서 적는다. 뒤로 가면 운동일지 (결정 d1220-1)
+        final needsBody = !demo.planMade && !demo.calorieCalculated;
+        final navigator = Navigator.of(context);
+        navigator.pushNamedAndRemoveUntil(Routes.main, (_) => false);
+        if (needsBody) navigator.pushNamed(Routes.body);
+        toast(
+            context,
+            needsBody
+                ? 'PT 회원으로 연결됐어요. 선생님이 내 식단 기록을 볼 수 있어요. 이어서 몸 정보를 적어 주세요'
+                : 'PT 회원으로 연결됐어요. 운동일지가 열렸고, 선생님이 내 식단 기록을 볼 수 있어요');
       }),
     ]);
   }
