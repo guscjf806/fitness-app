@@ -100,7 +100,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       body: TabBody(top: AppSpace.s, children: [
         // 큰 글씨에서 칩이 자리를 다 차지해 제목이 세로로 쌓이지 않게 줄을 나눈다 (디자인 리뷰 11/09 #1)
         const FieldLabel('운동 고르기'),
-        Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xs, children: [
+        ChipWrap([
           SelectChip('내 조건 맞춤', selected: fitOnly, onSelected: (v) => setState(() => fitOnly = v)),
           SelectChip('즐겨찾기', selected: favoriteOnly, onSelected: (v) => setState(() => favoriteOnly = v)),
         ]),

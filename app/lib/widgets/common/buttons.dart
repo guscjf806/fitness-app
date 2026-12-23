@@ -202,6 +202,17 @@ class SelectChip extends StatelessWidget {
       );
 }
 
+/// 고르는 칩 묶음. 칩마다 누르는 자리(높이 48px)의 위아래 여백이 이미 있어, 보통 글씨에서는 줄 사이를 더 띄우지 않는다.
+/// 큰 글씨에서는 칩이 그 자리를 꽉 채우므로 띄운다 (디자인 리뷰 12/23 #4)
+class ChipWrap extends StatelessWidget {
+  const ChipWrap(this.children, {super.key});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) =>
+      Wrap(spacing: AppSpace.s, runSpacing: isLargeText(context) ? AppSpace.s : 0, children: children);
+}
+
 /// 가로로 스크롤되는 날짜·요일 칩
 class DayChips extends StatelessWidget {
   /// 두 줄 칩: 위는 요일, 아래는 작은 글씨로 '오늘'/'휴식' (결정 dd1031-daychip).

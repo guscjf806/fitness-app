@@ -112,7 +112,7 @@ class _BudgetFormState extends State<_BudgetForm> {
       SheetTitle(editing ? '식비 예산 바꾸기' : '예산에 맞춰 짜기'),
       Column(key: _amount, crossAxisAlignment: CrossAxisAlignment.start, children: [
         const FieldLabel('일주일에 식비로 얼마를 쓰고 싶으세요?'),
-        Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [
+        ChipWrap([
           for (final v in AppConfig.weeklyBudgets)
             SelectChip('${v ~/ 10000}만 원', selected: !custom && budget == v, onSelected: (_) => setState(() {
                   custom = false;

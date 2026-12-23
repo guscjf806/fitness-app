@@ -53,7 +53,7 @@ class ConditionScreen extends StatelessWidget {
         const FieldLabel('집에 있는 장비', sub: '있는 것을 모두 골라 주세요. 없으면 맨몸 운동으로 짜요'),
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.m),
-          child: Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [
+          child: ChipWrap([
             for (final g in homeGearOptions)
               SelectChip(g,
                   selected: demo.homeGear.contains(g),
