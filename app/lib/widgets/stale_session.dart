@@ -74,7 +74,7 @@ Future<bool> askStaleSession(BuildContext context) async {
       barrierDismissible: false,
       builder: (dialog) => AlertDialog(
         scrollable: true,
-        title: const Text('어제 하던 운동이 있어요'),
+        title: const WordText('어제 하던 운동이 있어요'),
         content: WordText('$done개 운동 · $sets세트를 체크했어요. 어제 운동으로 기록할까요? 기록하면 내 기록과 연속 기록에 어제 운동으로 들어가고, 체크한 무게가 다음 운동에 채워져요.'),
         actions: [
           // 기록이 사라지는 버튼은 다른 확인 창처럼 빨간 글씨 (디자인 리뷰 12/10 #2)

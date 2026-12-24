@@ -209,6 +209,8 @@ class AppTheme {
         style: TextButton.styleFrom(foregroundColor: AppColors.primaryDark, minimumSize: const Size(48, 48)),
       ),
       dialogTheme: DialogThemeData(
+        // 아래에서 올라오는 창 제목(SheetTitle)과 같은 크기 (디자인 리뷰 12/24 #4)
+        titleTextStyle: AppText.title.copyWith(color: AppColors.text),
         backgroundColor: AppColors.background,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.medium)),
       ),

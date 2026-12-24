@@ -1,5 +1,6 @@
 import 'package:fitness_app/main.dart';
 import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/theme/app_theme.dart';
 import 'package:fitness_app/widgets/common.dart';
 import 'package:fitness_app/widgets/stale_session.dart';
 import 'package:flutter/material.dart';
@@ -83,5 +84,16 @@ void main() {
     expect(demo.week[6].isRest, isTrue);
     await tap(tester, '수');
     expect(findText('운동 완료는 오늘(월) 루틴에서만 누를 수 있어요.'), findsOneWidget);
+  });
+
+  testWidgets('#4 가운데 뜨는 확인 창 제목은 아래 창 제목과 같은 크기다', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
+      home: Builder(builder: (c) => TextButton(onPressed: () => confirmDialog(c, title: '로그아웃할까요?', keepLabel: '그만두기', okLabel: '로그아웃'), child: const Text('열기'))),
+    ));
+    await tester.tap(find.text('열기'));
+    await tester.pumpAndSettle();
+    final style = DefaultTextStyle.of(tester.element(findText('로그아웃할까요?'))).style;
+    expect((style.fontSize, style.fontWeight), (AppText.title.fontSize, AppText.title.fontWeight));
   });
 }
