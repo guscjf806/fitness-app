@@ -106,6 +106,8 @@ class _WorkoutTabState extends State<WorkoutTab> {
     final day = demo.week[weekday];
     final isToday = weekday == demo.todayIndex;
     final isYesterday = weekday == demo.yesterdayIndex && demo.canMarkYesterday;
+    // 어제 칸에서 완료를 표시할 수 있는 때
+    final canFinishYesterday = isYesterday && !day.isRest;
     // 운동 직전에 한 손으로 바로 누르게 '운동 시작'은 화면 아래에 고정 (리뷰 10/30 #3)
     final showStart = isToday && !day.isRest && !demo.workoutDone;
     return Column(children: [
@@ -167,9 +169,10 @@ class _WorkoutTabState extends State<WorkoutTab> {
           ),
       // 완료한 뒤 추가하면 체크도 빼기도 못 하니 감춘다. '완료 취소'하면 다시 보인다 (디자인 리뷰 12/21 #1)
       // 일지 '+ 종목 추가'·운동 중 '+ 세트 추가'와 같은 연한 버튼으로 (디자인 리뷰 12/06 #1)
-      if (!demo.workoutDone)
+      // 추가한 운동은 늘 오늘 루틴에 들어간다. 어제 완료 버튼과 헷갈리는 칸에서는 감추고, 다른 요일에서는 이름으로 알린다 (디자인 리뷰 12/24 #2)
+      if (!demo.workoutDone && !canFinishYesterday)
         AppButton(
-          '+ 운동 추가',
+          isToday ? '+ 운동 추가' : '+ 오늘 운동에 추가',
           kind: ButtonKind.soft,
           onPressed: () async {
             final picked = await Navigator.pushNamed(context, Routes.exercisePick);
@@ -209,7 +212,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
                   child: const Text('기록 없이 완료 체크만 하기'),
                 ),
               ),
-      if (isYesterday && !day.isRest)
+      if (canFinishYesterday)
         demo.didWorkoutOn(demo.yesterday)
             ? Padding(
                 padding: const EdgeInsets.only(top: AppSpace.m),

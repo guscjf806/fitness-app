@@ -58,4 +58,15 @@ void main() {
     await tap(tester, '화');
     expect(find.byType(CheckCircle), findsNWidgets(demo.week[1].items.length));
   });
+
+  testWidgets('#2 운동 추가는 어제 완료 칸에서 숨기고, 다른 요일에서는 오늘에 넣는다고 적는다', (tester) async {
+    await openWorkout(tester);
+    expect(findText('+ 운동 추가'), findsOneWidget);
+    await tap(tester, '월');
+    expect(findText('어제 운동 완료로 표시'), findsOneWidget);
+    expect(findTextContaining('추가'), findsNothing);
+    await tap(tester, '수');
+    expect(findText('+ 운동 추가'), findsNothing);
+    expect(findText('+ 오늘 운동에 추가'), findsOneWidget);
+  });
 }
