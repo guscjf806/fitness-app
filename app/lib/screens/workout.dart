@@ -147,6 +147,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
           _ExerciseRow(
             name: day.items[i].name,
             amount: '${day.items[i].amount} × ${day.items[i].sets}세트',
+            showCheck: isToday,
             // 한 운동만 체크로 보인다. 완료하면 잠그기만 한다 (리뷰 11/07 #2)
             checked: isToday && demo.checked.contains(i),
             onCheck: isToday && !demo.workoutDone
@@ -246,11 +247,14 @@ class _WorkoutTabState extends State<WorkoutTab> {
 
 /// 루틴 한 줄: 동그라미를 누르면 체크, 나머지를 누르면 운동 방법(S22)
 class _ExerciseRow extends StatelessWidget {
-  const _ExerciseRow({required this.name, required this.amount, required this.checked, required this.onCheck, this.onRemove});
+  const _ExerciseRow({required this.name, required this.amount, required this.checked, required this.onCheck, this.showCheck = true, this.onRemove});
   final String name;
   final String amount;
   final bool checked;
   final VoidCallback? onCheck;
+
+  /// 체크할 수 있는 오늘 칸에서만 동그라미를 그린다 (디자인 리뷰 12/24 #1)
+  final bool showCheck;
 
   /// 직접 추가한 운동만 뺄 수 있다
   final VoidCallback? onRemove;
@@ -264,12 +268,14 @@ class _ExerciseRow extends StatelessWidget {
       onTap: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: name),
       left: Row(children: [
         // 손가락으로 누르기 쉽게 누르는 자리를 48px로 (디자인 리뷰 10/28 #1)
-        InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onCheck,
-          child: SizedBox(width: 48, height: 48, child: Center(child: CheckCircle(checked))),
-        ),
-        const SizedBox(width: AppSpace.xs),
+        if (showCheck) ...[
+          InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onCheck,
+            child: SizedBox(width: 48, height: 48, child: Center(child: CheckCircle(checked))),
+          ),
+          const SizedBox(width: AppSpace.xs),
+        ],
         ExerciseThumb(name),
         const SizedBox(width: AppSpace.sPlus),
         Expanded(
