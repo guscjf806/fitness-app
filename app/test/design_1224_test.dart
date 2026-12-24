@@ -69,4 +69,19 @@ void main() {
     expect(findText('+ 운동 추가'), findsNothing);
     expect(findText('+ 오늘 운동에 추가'), findsOneWidget);
   });
+
+  testWidgets('#3 어제 칸에 완료 버튼이 없으면 안내도 오늘만 말한다', (tester) async {
+    await openWorkout(tester);
+    await tap(tester, '수');
+    expect(findText('운동 완료는 오늘(화)과 어제(월) 루틴에서만 누를 수 있어요.'), findsOneWidget);
+    // 월요일의 어제(일)는 쉬는 날이다
+    demo.update(() {
+      demo.dateOverride = DateTime(2026, 12, 7);
+      demo.todayOverride = 0;
+    });
+    await tester.pumpAndSettle();
+    expect(demo.week[6].isRest, isTrue);
+    await tap(tester, '수');
+    expect(findText('운동 완료는 오늘(월) 루틴에서만 누를 수 있어요.'), findsOneWidget);
+  });
 }

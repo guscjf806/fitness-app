@@ -230,7 +230,10 @@ class _WorkoutTabState extends State<WorkoutTab> {
       if (!isToday && !isYesterday && !day.isRest)
         Padding(
           padding: const EdgeInsets.only(top: AppSpace.sPlus),
-          child: Muted('운동 완료는 오늘(${dayLabels[demo.todayIndex]})과 어제(${dayLabels[demo.yesterdayIndex]}) 루틴에서만 누를 수 있어요.'),
+          // 어제 칸에 버튼이 있을 때만 어제를 말한다 (디자인 리뷰 12/24 #3)
+          child: Muted(demo.canMarkYesterday && !demo.week[demo.yesterdayIndex].isRest
+              ? '운동 완료는 오늘(${dayLabels[demo.todayIndex]})과 어제(${dayLabels[demo.yesterdayIndex]}) 루틴에서만 누를 수 있어요.'
+              : '운동 완료는 오늘(${dayLabels[demo.todayIndex]}) 루틴에서만 누를 수 있어요.'),
         ),
       const Disclaimer(),
       ])),
