@@ -190,21 +190,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
         ),
       if (isToday && !day.isRest)
         demo.workoutDone
-            ? Padding(
-                padding: const EdgeInsets.only(top: AppSpace.m),
-                child: AppCard(
-                  onTap: () => openRecords(context),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('오늘 운동 완료', style: AppText.bodyStrong),
-                    Muted('연속 ${demo.streak}일째예요', bottom: AppSpace.xxs),
-                    const MoreLink('연속 기록 보기'),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(onPressed: _undoFinish, child: const Text('완료 취소')),
-                    ),
-                  ]),
-                ),
-              )
+            ? _WorkoutDoneCard('오늘 운동 완료', onUndo: _undoFinish, streak: demo.streak, onTap: () => openRecords(context))
             // 운동 시작이 먼저 보이게 작은 글씨 링크로 (결정 d1030-2), 회색 안내 글과 헷갈리지 않게 기본 버튼 색 (디자인 리뷰 12/06 #2)
             : Center(
                 child: TextButton(
@@ -214,18 +200,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
               ),
       if (canFinishYesterday)
         demo.didWorkoutOn(demo.yesterday)
-            ? Padding(
-                padding: const EdgeInsets.only(top: AppSpace.m),
-                child: AppCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('어제 운동 완료', style: AppText.bodyStrong),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(onPressed: () => demo.markYesterday(false), child: const Text('완료 취소')),
-                    ),
-                  ]),
-                ),
-              )
+            ? _WorkoutDoneCard('어제 운동 완료', onUndo: () => demo.markYesterday(false))
             : AppButton('어제 운동 완료로 표시', kind: ButtonKind.soft, onPressed: _finishYesterday),
       if (!isToday && !isYesterday && !day.isRest)
         Padding(
@@ -249,6 +224,34 @@ class _WorkoutTabState extends State<WorkoutTab> {
         ),
     ]);
   }
+}
+
+/// 오늘·어제 운동을 완료한 뒤의 카드. [streak]을 주면 연속 기록 안내도 보인다 (디자인 리뷰 12/24 #6)
+class _WorkoutDoneCard extends StatelessWidget {
+  const _WorkoutDoneCard(this.title, {required this.onUndo, this.streak, this.onTap});
+  final String title;
+  final VoidCallback onUndo;
+  final int? streak;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: AppSpace.m),
+        child: AppCard(
+          onTap: onTap,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: AppText.bodyStrong),
+            if (streak != null) ...[
+              Muted('연속 $streak일째예요', bottom: AppSpace.xxs),
+              const MoreLink('연속 기록 보기'),
+            ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(onPressed: onUndo, child: const Text('완료 취소')),
+            ),
+          ]),
+        ),
+      );
 }
 
 /// 루틴 한 줄: 동그라미를 누르면 체크, 나머지를 누르면 운동 방법(S22)
