@@ -48,6 +48,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
             selected: at,
             onSelect: (i) => setState(() => selected = i),
           ),
+          const Muted('점을 누르면 그날 기록이 보여요.', top: AppSpace.xs, bottom: 0),
         ],
       ]),
     );
@@ -119,6 +120,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
             selected: at,
             onSelect: (i) => setState(() => selected = i),
           ),
+          const Muted('점을 누르면 그날 기록이 보여요.', top: AppSpace.xs, bottom: 0),
         ],
         Muted(now.unit == '초' ? '총시간' : '총개수', top: AppSpace.m, bottom: 0),
         BigNumber('${now.total}${now.unit}'),

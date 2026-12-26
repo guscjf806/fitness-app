@@ -133,6 +133,7 @@ void main() {
     await openStats(tester);
     expect(find.byType(TrendLine), findsNothing);
     expect(findTextContaining('몸무게를 두 번 이상 기록하면'), findsOneWidget);
+    expect(findTextContaining('점을 누르면'), findsNothing);
     expect(findTextContaining('같은 운동을 두 번 이상'), findsOneWidget);
   });
 

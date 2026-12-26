@@ -126,7 +126,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
       // ignore: prefer_const_constructors
       ExerciseTrendCard(),
       PartSetsCard(),
-      const Muted('통계는 나에게만 보여요. 그래프의 점을 누르면 그날 기록이 보여요.'),
+      const Muted('통계는 나에게만 보여요.'),
     ];
   }
 }
