@@ -6,14 +6,14 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
 
-/// 점을 이은 선 그래프. 누르거나 끌면 가까운 점을 고른다
+/// 점을 이은 선 그래프. 누르거나 옆으로 끌면 가까운 점을 고르고, 고른 점을 다시 누르면 풀린다
 class TrendLine extends StatelessWidget {
   const TrendLine({super.key, required this.days, required this.values, required this.format, required this.selected, required this.onSelect});
   final List<DateTime> days;
   final List<double> values;
   final String Function(double) format;
   final int? selected;
-  final ValueChanged<int> onSelect;
+  final ValueChanged<int?> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +23,15 @@ class TrendLine extends StatelessWidget {
       label: [for (var i = 0; i < days.length; i++) '${days[i].month}월 ${days[i].day}일 ${format(values[i])}kg'].join(', '),
       child: LayoutBuilder(builder: (_, box) {
         final painter = _TrendPainter(days, values, format, selected, scaler);
-        void pick(Offset at) => onSelect(painter.nearest(at.dx, box.maxWidth));
+        int near(Offset at) => painter.nearest(at.dx, box.maxWidth);
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => pick(d.localPosition),
-          onHorizontalDragUpdate: (d) => pick(d.localPosition),
+          // 화면을 내리려고 손을 댄 것은 고른 것이 아니다. 손을 뗄 때 고른다 (디자인 리뷰 12/25 #1)
+          onTapUp: (d) {
+            final i = near(d.localPosition);
+            onSelect(i == selected ? null : i);
+          },
+          onHorizontalDragUpdate: (d) => onSelect(near(d.localPosition)),
           child: CustomPaint(size: Size(box.maxWidth, 170), painter: painter),
         );
       }),

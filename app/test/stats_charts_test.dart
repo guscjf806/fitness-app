@@ -149,5 +149,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('73.8 kg'), findsOneWidget);
     expect(findText('10월 19일 기록'), findsOneWidget);
+    // 같은 점을 다시 누르면 풀린다 (디자인 리뷰 12/25 #1)
+    await tester.tapAt(box.centerLeft + const Offset(40, 0));
+    await tester.pumpAndSettle();
+    expect(findText('10월 19일 기록'), findsNothing);
+    // 화면을 내리려고 댄 손은 고르지 않고, 옆으로 끌면 고른다
+    final finger = await tester.startGesture(box.center);
+    await tester.pump(const Duration(milliseconds: 200));
+    await finger.moveBy(const Offset(0, -60));
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TrendLine>(find.byType(TrendLine).first).selected, isNull);
+    await tester.drag(find.byType(TrendLine).first, const Offset(-60, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TrendLine>(find.byType(TrendLine).first).selected, isNotNull);
   });
 }
