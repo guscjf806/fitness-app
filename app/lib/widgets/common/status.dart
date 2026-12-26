@@ -215,3 +215,39 @@ class PlanOutdatedBanner extends StatelessWidget {
     ]);
   }
 }
+
+/// 고른 기간(일주일·한 달)이 지나면 식단·운동 탭 맨 위에서 알린다. 식단·루틴은 그대로 보인다 (결정 d1226-1).
+/// 안전 때문에 새로 만들어야 하는 띠가 있으면 그것만 보인다
+class PlanPeriodBanner extends StatelessWidget {
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  PlanPeriodBanner({super.key, required this.onRegenerate});
+  final VoidCallback onRegenerate;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!demo.planPeriodEnded || demo.planOutdated) return const SizedBox.shrink();
+    final month = demo.planPeriod == '한 달';
+    final cost = demo.ptFree
+        ? 'PT 회원은 무료라 횟수를 쓰지 않아요.'
+        : demo.quotaExhausted
+            ? '이번 달 무료 횟수는 다 썼어요.'
+            : '새로 만들면 무료 횟수 1회를 써요.';
+    return AppCard(
+      accent: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        WordText('${month ? '한 달이' : '일주일이'} 지났어요. 새로 만들까요?', style: AppText.bodyStrong),
+        Muted('$cost 지금 식단·루틴을 한 번 더 해도 돼요.', bottom: 0),
+        ButtonPair(
+          left: AppButton('한 번 더 하기', kind: ButtonKind.soft, onPressed: () {
+            final from = demo.planPeriodFrom;
+            demo.update(() => demo.planPeriodFrom = demo.today);
+            toast(context, '지금 식단·루틴으로 ${month ? '한 달' : '일주일'} 더 해요',
+                actionLabel: '되돌리기', onAction: () => demo.update(() => demo.planPeriodFrom = from));
+          }),
+          right: AppButton('새로 만들기', onPressed: onRegenerate),
+        ),
+      ]),
+    );
+  }
+}

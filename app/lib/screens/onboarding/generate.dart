@@ -42,6 +42,9 @@ class _GenerateScreenState extends State<GenerateScreen> {
       // 처음 만든 날부터 첫 주 운동일을 넣는다. 다시 만들 때는 바꾸지 않는다 (결정 d1205-1)
       if (!demo.planMade) demo.planStartedOn = demo.today;
       demo.planMade = true;
+      // 새 기간을 오늘부터 센다 (결정 d1226-1)
+      demo.planPeriodFrom = demo.today;
+      demo.planPeriod = demo.period;
       demo.tab = 0;
       demo.planOutdated = false;
     });

@@ -483,6 +483,18 @@ class DemoState extends ChangeNotifier {
   /// 처음 루틴을 만든 날. 그 주에는 이날부터 남은 날에 운동일을 넣는다 (결정 d1205-1)
   DateTime? planStartedOn;
 
+  /// 지금 식단·루틴 기간이 시작한 날과 만들 때 고른 기간 (결정 d1226-1)
+  DateTime? planPeriodFrom;
+  String planPeriod = '일주일';
+
+  /// 고른 기간이 다 지났는지. 지나도 식단·루틴은 그대로 보여 주고 띠로 알리기만 한다 (결정 d1226-1)
+  bool get planPeriodEnded {
+    final from = planPeriodFrom;
+    if (from == null || !planMade || isGuest || role == 'trainer') return false;
+    final days = DateTime.utc(today.year, today.month, today.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+    return days >= (planPeriod == '한 달' ? 30 : 7);
+  }
+
   /// 첫 주에서 시작하기 전 요일인지. 쉰 날이 아니라 앱을 쓰기 전이다 (리뷰 12/20 #5)
   bool beforeStart(int weekday) => inFirstWeek && weekday < planStartedOn!.weekday - 1;
 
@@ -714,6 +726,8 @@ class DemoState extends ChangeNotifier {
     planOutdated = false;
     planMade = false;
     planStartedOn = null;
+    planPeriodFrom = null;
+    planPeriod = '일주일';
     marketingOptIn = false;
     checked.clear();
     checkedAdded.clear();
@@ -772,6 +786,12 @@ class DemoState extends ChangeNotifier {
     }
     await p.setBool('planOutdated', planOutdated);
     await p.setBool('planMade', planMade);
+    await p.setString('planPeriod', planPeriod);
+    if (planPeriodFrom == null) {
+      await p.remove('planPeriodFrom');
+    } else {
+      await p.setString('planPeriodFrom', planPeriodFrom!.toIso8601String());
+    }
     if (planStartedOn == null) {
       await p.remove('planStartedOn');
     } else {
@@ -981,6 +1001,9 @@ class DemoState extends ChangeNotifier {
     planOutdated = p.getBool('planOutdated') ?? planOutdated;
     planMade = p.getBool('planMade') ?? planMade;
     planStartedOn = DateTime.tryParse(p.getString('planStartedOn') ?? '');
+    planPeriod = p.getString('planPeriod') ?? planPeriod;
+    // 기간을 적어 두지 않던 예전 버전에서 만든 것은 오늘부터 센다
+    planPeriodFrom = DateTime.tryParse(p.getString('planPeriodFrom') ?? '') ?? (planMade ? today : null);
     consentedAccounts
       ..clear()
       ..addAll(p.getStringList('consentedAccounts') ?? const []);
