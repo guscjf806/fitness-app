@@ -120,6 +120,10 @@ void main() {
     expect(parts, {'가슴': (4, 2), '팔': (3, 0)});
   });
 
+  test('예시 기록의 운동 이름은 모두 앱에 있는 이름이다', () {
+    expect(setsByPart(exampleHistory(demo.today), demo.today).keys, ['가슴', '등', '하체']);
+  });
+
   test('눈금은 값을 모두 담고 여섯 줄을 넘지 않는다', () {
     for (final v in [[71.2, 73.8], [40.0, 47.5], [50.0, 50.0], [0.0, 0.0], [20.0, 180.0], [2.5, 100.0]]) {
       final (low, high, step) = chartScale(v);
@@ -150,7 +154,7 @@ void main() {
     final last = exercisePoints(exampleHistory(demo.today), '벤치프레스');
     expect(findText('${last.last.total}회'), findsOneWidget);
     expect(tester.widget<SetCompareBars>(find.byType(SetCompareBars)).before, last[6].reps);
-    await tester.tap(findText('랫풀다운'));
+    await tester.tap(findText('랫 풀다운'));
     await tester.pumpAndSettle();
     expect(findText('10월 19일보다 10kg 무거워졌어요'), findsOneWidget);
     final box = tester.getRect(find.byType(TrendLine).first);
