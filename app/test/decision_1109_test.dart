@@ -114,7 +114,7 @@ void main() {
     final used = demo.aiUsed;
     await openEdit(tester, Routes.generate);
     expect(findTextContaining('무료 횟수 1회를 써요'), findsOneWidget);
-    await tester.tap(findText('식단·운동 루틴 생성하기'));
+    await tester.tap(findText('식단·운동 루틴 만들기'));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(demo.aiUsed, used + 1);

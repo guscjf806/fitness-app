@@ -5,6 +5,7 @@ import 'package:fitness_app/screens/logbook/pt_left.dart';
 import 'package:fitness_app/logic/pt_booking.dart';
 import 'package:fitness_app/widgets/common.dart';
 import 'package:fitness_app/widgets/pt_cards.dart';
+import 'package:fitness_app/screens/onboarding/generate.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -77,5 +78,19 @@ void main() {
     final text = tester.widget<HighlightCard>(find.byType(HighlightCard)).subtitle.split('\n');
     expect(text, hasLength(3));
     expect(text.last, '외 1건');
+  });
+
+  testWidgets('#6 지금과 원하는 강도가 같으면 하나만 보인다', (tester) async {
+    demo.switchRole('user');
+    final before = (demo.currentIntensity, demo.desiredIntensity);
+    addTearDown(() {
+      demo.currentIntensity = before.$1;
+      demo.desiredIntensity = before.$2;
+    });
+    demo.currentIntensity = demo.desiredIntensity = '중';
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const GenerateScreen()));
+    await tester.pumpAndSettle();
+    expect(findText('운동 강도 중'), findsOneWidget);
+    expect(findText('식단·운동 루틴 만들기'), findsOneWidget);
   });
 }

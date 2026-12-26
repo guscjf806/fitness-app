@@ -82,7 +82,10 @@ class _GenerateScreenState extends State<GenerateScreen> {
           const Muted('반영되는 정보', bottom: AppSpace.xxs),
           // 한 줄로 이어 쓰면 읽기 어려워 항목마다 나눈다 (디자인 리뷰 11/16 #3)
           WordText('목표 칼로리 ${formatNumber(r.target)} kcal'),
-          WordText('운동 강도 지금 ${demo.currentIntensity} → 원하는 ${demo.desiredIntensity}'),
+          // 같으면 바뀌는 것처럼 읽히지 않게 하나만 (디자인 리뷰 12/26 #6)
+          WordText(demo.currentIntensity == demo.desiredIntensity
+              ? '운동 강도 ${demo.currentIntensity}'
+              : '운동 강도 지금 ${demo.currentIntensity} → 원하는 ${demo.desiredIntensity}'),
           WordText(demo.conditionText),
           if (demo.allergies.isNotEmpty || demo.allergyNote.isNotEmpty)
             WordText('빼는 음식: ${[...demo.allergies, if (demo.allergyNote.isNotEmpty) demo.allergyNote].join(', ')}'),
@@ -99,7 +102,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
       // 처음 만드는 건 세지 않는다는 걸 알려 망설이지 않게 (리뷰 12/02 #3)
       else
         const Muted('처음 만드는 건 무료 횟수를 쓰지 않아요.', top: AppSpace.s),
-      AppButton('식단·운동 루틴 생성하기', onPressed: _generate),
+      AppButton('식단·운동 루틴 만들기', onPressed: _generate),
     ]);
   }
 }
