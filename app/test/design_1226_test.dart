@@ -1,5 +1,6 @@
 import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/screens/logbook/member_manage.dart';
+import 'package:fitness_app/data/mock_stats.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -41,5 +42,13 @@ void main() {
     final one = TextPainter(text: TextSpan(text: '4', style: AppText.bigNumber), textDirection: TextDirection.ltr, textScaler: const TextScaler.linear(2))..layout();
     expect(code.height, lessThan(one.height * 1.5));
     expect(tester.getRect(findText('복사')).top, greaterThanOrEqualTo(code.bottom));
+  });
+
+  test('#2 예시 기록은 달력의 운동한 날과 몸 정보에 맞는다', () {
+    final today = demo.today;
+    for (final r in exampleHistory(today).reversed.take(4)) {
+      expect(recentDoneDaysAgo, contains(DateTime.utc(today.year, today.month, today.day).difference(DateTime.utc(r.day.year, r.day.month, r.day.day)).inDays));
+    }
+    expect(exampleWeightLogs(today).last.kg, 72);
   });
 }

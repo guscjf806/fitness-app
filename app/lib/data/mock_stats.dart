@@ -6,13 +6,15 @@ import '../state/workout_session.dart';
 
 DateTime _ago(DateTime today, int days) => DateTime(today.year, today.month, today.day - days);
 
+/// 마지막 값은 예시 몸 정보의 몸무게(72kg)와 같다 (디자인 리뷰 12/26 #2)
 List<WeightLog> exampleWeightLogs(DateTime today) => [
-      for (final (i, kg) in const [73.8, 73.5, 73.1, 72.6, 72.7, 72.0, 71.5, 71.2].indexed) WeightLog(_ago(today, (7 - i) * 7), kg),
+      for (final (i, kg) in const [74.6, 74.3, 73.9, 73.4, 73.5, 72.8, 72.3, 72.0].indexed) WeightLog(_ago(today, (7 - i) * 7), kg),
     ];
 
+/// 달력의 운동한 날(recentDoneDaysAgo의 4·11·18·25일 전)과 맞춘다 (디자인 리뷰 12/26 #2)
 List<WorkoutRecord> exampleHistory(DateTime today) => [
       for (var i = 0; i < 8; i++)
-        WorkoutRecord(_ago(today, (7 - i) * 7), [
+        WorkoutRecord(_ago(today, (7 - i) * 7 + 4), [
           for (final (name, kgs, sets) in const [
             ('벤치프레스', [40.0, 40.0, 42.5, 42.5, 45.0, 45.0, 45.0, 47.5], 4),
             ('바벨 스쿼트', [50.0, 55.0, 55.0, 60.0, 60.0, 60.0, 65.0, 65.0], 4),
