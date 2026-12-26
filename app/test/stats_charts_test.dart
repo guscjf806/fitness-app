@@ -143,15 +143,15 @@ void main() {
     }
     await openStats(tester);
     expect(find.byType(TrendLine), findsNWidgets(2));
-    expect(findText('첫 점보다 2.6 kg 줄었어요'), findsOneWidget);
-    expect(findText('첫 점보다 7.5 kg 무거워졌어요'), findsOneWidget);
+    expect(findText('10월 19일보다 2.6 kg 줄었어요'), findsOneWidget);
+    expect(findText('10월 19일보다 7.5 kg 무거워졌어요'), findsOneWidget);
     // 개수 2안: 지난번과 세트별로 비교
     final last = exercisePoints(exampleHistory(demo.today), '벤치프레스');
     expect(findText('${last.last.total}회'), findsOneWidget);
     expect(tester.widget<SetCompareBars>(find.byType(SetCompareBars)).before, last[6].reps);
     await tester.tap(findText('랫풀다운'));
     await tester.pumpAndSettle();
-    expect(findText('첫 점보다 10 kg 무거워졌어요'), findsOneWidget);
+    expect(findText('10월 19일보다 10 kg 무거워졌어요'), findsOneWidget);
     final box = tester.getRect(find.byType(TrendLine).first);
     await tester.tapAt(box.centerLeft + const Offset(40, 0));
     await tester.pumpAndSettle();

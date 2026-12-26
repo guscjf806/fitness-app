@@ -13,8 +13,10 @@ const _recent = 8;
 List<T> _last<T>(List<T> all) => all.length > _recent ? all.sublist(all.length - _recent) : all;
 
 /// 늘거나 줄어도 칭찬·경고하지 않고 숫자만 말한다 (기획서 14번 원칙)
-String _change(double diff, String more, String less) =>
-    diff.abs() < .05 ? '첫 점과 같아요' : '첫 점보다 ${formatKg(diff.abs())} kg ${diff > 0 ? more : less}';
+String _change(DateTime first, double diff, String more, String less) {
+  final day = '${first.month}월 ${first.day}일';
+  return diff.abs() < .05 ? '$day과 같아요' : '$day보다 ${formatKg(diff.abs())} kg ${diff > 0 ? more : less}';
+}
 
 /// 몸무게 변화 (T3)
 class WeightTrendCard extends StatefulWidget {
@@ -38,7 +40,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
           const Muted('몸무게를 두 번 이상 기록하면 그래프로 보여드려요. 홈에서 일주일에 한 번 적을 수 있어요.', bottom: 0)
         else ...[
           BigNumber('${formatKg(logs[at ?? logs.length - 1].kg)} kg'),
-          Muted(at == null ? _change(logs.last.kg - logs.first.kg, '늘었어요', '줄었어요') : '${logs[at].date} 기록'),
+          Muted(at == null ? _change(logs.first.day, logs.last.kg - logs.first.kg, '늘었어요', '줄었어요') : '${logs[at].date} 기록'),
           TrendLine(
             days: [for (final w in logs) w.day],
             values: [for (final w in logs) w.kg],
@@ -108,7 +110,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
           const Muted('가장 무거운 무게', top: AppSpace.s, bottom: 0),
           BigNumber('${formatKg(now.maxKg!)} kg'),
           Muted(at == null
-              ? _change(points.last.maxKg! - points.first.maxKg!, '무거워졌어요', '가벼워졌어요')
+              ? _change(points.first.day, points.last.maxKg! - points.first.maxKg!, '무거워졌어요', '가벼워졌어요')
               : '${now.day.month}월 ${now.day.day}일 기록'),
           TrendLine(
             days: [for (final p in points) p.day],
@@ -121,7 +123,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
         Muted(now.unit == '초' ? '총시간' : '총개수', top: AppSpace.m, bottom: 0),
         BigNumber('${now.total}${now.unit}'),
         Muted(before == null
-            ? '이 종목의 첫 점이에요'
+            ? '이보다 앞선 기록은 그래프에 없어요'
             : diff == 0
                 ? '$than과 같아요'
                 : '$than보다 ${diff.abs()}${now.unit} ${diff > 0 ? '많아요' : '적어요'}'),
