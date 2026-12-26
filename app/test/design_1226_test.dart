@@ -1,0 +1,45 @@
+import 'package:fitness_app/data/mock_data.dart';
+import 'package:fitness_app/screens/logbook/member_manage.dart';
+import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'finders.dart';
+
+/// 디자인 리뷰 12/26
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    demo.logout();
+    demo.switchRole('trainer');
+  });
+  tearDown(() => demo.logout());
+
+  Future<void> show(WidgetTester tester, Widget child, {double scale = 2, bool page = false}) async {
+    tester.view.physicalSize = const Size(360, 5000);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: Scaffold(body: page ? child : SingleChildScrollView(child: Padding(padding: const EdgeInsets.all(16), child: child)))));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('#1 큰 글씨에서도 초대 코드는 한 줄이고 복사 버튼은 아래에 있다', (tester) async {
+    final before = [...demo.inviteCodes];
+    demo.inviteCodes
+      ..clear()
+      ..add(const InviteCode('화요일 오전반', '482913'));
+    addTearDown(() => demo.inviteCodes
+      ..clear()
+      ..addAll(before));
+    demo.trainerView = '회원·일지';
+    await show(tester, const MemberManageTab(), page: true);
+    final code = tester.getRect(findText('482913'));
+    final one = TextPainter(text: TextSpan(text: '4', style: AppText.bigNumber), textDirection: TextDirection.ltr, textScaler: const TextScaler.linear(2))..layout();
+    expect(code.height, lessThan(one.height * 1.5));
+    expect(tester.getRect(findText('복사')).top, greaterThanOrEqualTo(code.bottom));
+  });
+}

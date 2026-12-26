@@ -299,7 +299,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
         AppCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Expanded(child: Text(c.memo, style: AppText.bodyStrong)),
+              Expanded(child: WordText(c.memo, style: AppText.bodyStrong)),
               // 잘못 만들었거나 안 쓴 코드를 지운다 (리뷰 11/08 #3)
               DangerTextButton('지우기', onPressed: () async {
                 final ok = await confirmDialog(context,
@@ -314,20 +314,26 @@ class _MemberManageTabState extends State<MemberManageTab> {
               }),
             ]),
             Muted('1회용 · ${c.daysLeft}일 남음', bottom: AppSpace.xxs),
-            Row(children: [
-              Expanded(child: BigNumber(c.code)),
-              // 손으로 옮겨 적지 않게 복사 버튼
-              OutlinedButton.icon(
-                icon: const Icon(Icons.copy, size: 18),
-                label: const Text('복사'),
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: c.code));
-                  if (context.mounted) toast(context, '초대 코드를 복사했어요');
-                },
-              ),
-            ]),
+            // 큰 글씨에서는 버튼을 아래로 내리고, 코드는 언제나 한 줄로 (디자인 리뷰 12/26 #1)
+            if (isLargeText(context)) ...[
+              _code(c),
+              Align(alignment: Alignment.centerRight, child: _copyButton(context, c)),
+            ] else
+              Row(children: [Expanded(child: _code(c)), _copyButton(context, c)]),
           ]),
         ),
     ]);
   }
+
+  Widget _code(InviteCode c) => FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: BigNumber(c.code));
+
+  /// 손으로 옮겨 적지 않게 복사 버튼
+  Widget _copyButton(BuildContext context, InviteCode c) => OutlinedButton.icon(
+        icon: const Icon(Icons.copy, size: 18),
+        label: const Text('복사'),
+        onPressed: () async {
+          await Clipboard.setData(ClipboardData(text: c.code));
+          if (context.mounted) toast(context, '초대 코드를 복사했어요');
+        },
+      );
 }
