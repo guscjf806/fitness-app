@@ -160,7 +160,13 @@ class DemoState extends ChangeNotifier {
   }
 
   /// 통계에 보여 줄 기록. 둘러보기는 예시를 보여 준다
-  List<WorkoutRecord> get shownHistory => isGuest ? exampleHistory(today) : workoutHistory.values.toList();
+  /// 완료한 날만 센다. 어제 완료를 취소하면 빠지고, 다시 표시하면 적어 둔 세트가 돌아온다 (리뷰 12/25 #1)
+  List<WorkoutRecord> get shownHistory => isGuest
+      ? exampleHistory(today)
+      : [
+          for (final r in workoutHistory.values)
+            if (didWorkoutOn(r.day) || (workoutDone && _day(r.day) == _day(stateDay))) r,
+        ];
   List<WeightLog> get shownWeightLogs => isGuest ? exampleWeightLogs(today) : weightLogs;
   bool workoutDone = false;
   bool restMode = false;

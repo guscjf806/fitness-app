@@ -25,6 +25,15 @@ void main() {
     demo.dateOverride = DateTime(2026, 12, 7);
   });
 
+  /// 그날 운동을 완료한 것으로 넣는다
+  void keep(List<WorkoutRecord> records) {
+    for (final r in records) {
+      final day = '${r.day.year}-${r.day.month}-${r.day.day}';
+      demo.workoutHistory[day] = r;
+      demo.extraWorkoutDays.add(day);
+    }
+  }
+
   WorkoutSession session({String kg = '40', DateTime? at}) {
     final bench = SessionExercise('벤치프레스', '8~12개', 3);
     bench.sets[0]..kg = kg..reps = '10'..done = true;
@@ -51,6 +60,22 @@ void main() {
     expect(demo.workoutHistory, hasLength(1));
     demo.undoKeepSession(s, hadRecord: false, weights: {});
     expect(demo.workoutHistory, isEmpty);
+  });
+
+  test('어제 완료를 취소하면 그래프에서 빠지고, 다시 표시하면 돌아온다 (리뷰 12/25 #1)', () {
+    demo.dateOverride = DateTime(2026, 12, 8);
+    keep([WorkoutRecord(DateTime(2026, 12, 7), [const ExerciseRecord('벤치프레스', [(kg: 40, reps: 10)])])]);
+    expect(demo.shownHistory, hasLength(1));
+    demo.markYesterday(false);
+    expect(demo.shownHistory, isEmpty);
+    demo.markYesterday(true);
+    expect(demo.shownHistory, hasLength(1));
+  });
+
+  test('오늘 끝낸 운동은 바로 그래프에 들어간다', () {
+    demo.session = session();
+    demo.update(demo.markWorkoutDone);
+    expect(demo.shownHistory, hasLength(1));
   });
 
   test('기록은 앱을 다시 켜도 남고, 로그아웃하면 지워진다', () async {
@@ -96,7 +121,7 @@ void main() {
   testWidgets('맨몸 운동은 무게 그래프 없이 개수만, 버티기는 초로 비교한다', (tester) async {
     WorkoutRecord plank(int day, List<int> sec) =>
         WorkoutRecord(DateTime(2026, 12, day), [ExerciseRecord('플랭크', [for (final s in sec) (kg: null, reps: s)], unit: '초')]);
-    demo.workoutHistory.addAll({'a': plank(1, [30, 30, 30]), 'b': plank(4, [40, 35])});
+    keep([plank(1, [30, 30, 30]), plank(4, [40, 35])]);
     await openStats(tester);
     expect(find.byType(TrendLine), findsNothing);
     expect(findText('75초'), findsOneWidget);
@@ -143,9 +168,7 @@ void main() {
 
   testWidgets('종목을 고르면 그래프가 바뀌고, 점을 누르면 그날 값이 보인다', (tester) async {
     demo.weightLogs = exampleWeightLogs(demo.today);
-    for (final r in exampleHistory(demo.today)) {
-      demo.workoutHistory['${r.day}'] = r;
-    }
+    keep(exampleHistory(demo.today));
     await openStats(tester);
     expect(find.byType(TrendLine), findsNWidgets(2));
     expect(findText('10월 19일보다 2.6kg 줄었어요'), findsOneWidget);
