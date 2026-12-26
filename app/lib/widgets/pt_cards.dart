@@ -20,7 +20,11 @@ class PtWaitingCard extends StatelessWidget {
       tone: HighlightTone.caution,
       eyebrow: urgent > 0 ? '급한 신청 $urgent건' : null,
       title: '답을 기다리는 신청 ${waiting.length}건',
-      subtitle: waiting.take(2).map((b) => '${b.member} ${ptWhen(b.start)}').join(' · '),
+      // 한 사람에 한 줄씩. 더 있으면 몇 건인지 알린다 (디자인 리뷰 12/26 #5)
+      subtitle: [
+        for (final b in waiting.take(2)) '${b.member} ${ptWhen(b.start)}',
+        if (waiting.length > 2) '외 ${waiting.length - 2}건',
+      ].join('\n'),
       onTap: onTap,
     );
   }

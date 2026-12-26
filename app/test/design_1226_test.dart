@@ -2,6 +2,9 @@ import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/screens/logbook/member_manage.dart';
 import 'package:fitness_app/data/mock_stats.dart';
 import 'package:fitness_app/screens/logbook/pt_left.dart';
+import 'package:fitness_app/logic/pt_booking.dart';
+import 'package:fitness_app/widgets/common.dart';
+import 'package:fitness_app/widgets/pt_cards.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -59,5 +62,20 @@ void main() {
     expect(findText('김지아'), findsOneWidget);
     expect(findTextContaining('6회 남음'), findsOneWidget);
     expect(tester.getRect(findTextContaining('6회 남음')).top, greaterThanOrEqualTo(tester.getRect(findText('김지아')).bottom - 1));
+  });
+
+  testWidgets('#5 신청이 3건이면 두 사람을 한 줄씩, 나머지는 건수로', (tester) async {
+    final before = [...demo.ptBookings];
+    addTearDown(() => demo.ptBookings
+      ..clear()
+      ..addAll(before));
+    final now = DateTime.now();
+    demo.ptBookings
+      ..clear()
+      ..addAll([for (final (i, m) in members.indexed) PtBooking(member: m, start: DateTime(now.year, now.month, now.day + 5 + i, 18), requestedAt: now)]);
+    await show(tester, PtWaitingCard(onTap: () {}), scale: 1);
+    final text = tester.widget<HighlightCard>(find.byType(HighlightCard)).subtitle.split('\n');
+    expect(text, hasLength(3));
+    expect(text.last, '외 1건');
   });
 }
