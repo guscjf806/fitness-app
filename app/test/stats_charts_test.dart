@@ -118,6 +118,48 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('지난 몸무게를 고치거나 지워도 지금 몸무게는 그대로다 (리뷰 12/25 #2)', (tester) async {
+    demo.weightLogs = [WeightLog(DateTime(2026, 11, 23), 27.2), WeightLog(DateTime(2026, 11, 30), 72), WeightLog(DateTime(2026, 12, 7), 71)];
+    demo.weight = '71';
+    await openStats(tester);
+    Future<void> pickFirst() async {
+      await tester.tapAt(tester.getRect(find.byType(TrendLine)).centerLeft + const Offset(40, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(findText('이 기록 고치기'));
+      await tester.pumpAndSettle();
+    }
+
+    await pickFirst();
+    expect(findText('11월 23일 몸무게 고치기'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '72.4');
+    await tester.tap(findText('고치기'));
+    await tester.pumpAndSettle();
+    expect((demo.weightLogs.first.day, demo.weightLogs.first.kg), (DateTime(2026, 11, 23), 72.4));
+    expect(demo.weight, '71');
+    demo.weightLogs = [...demo.weightLogs];
+    await pickFirst();
+    await tester.tap(findText('이 기록 지우기'));
+    await tester.pumpAndSettle();
+    expect(demo.weightLogs, hasLength(2));
+    expect(demo.weight, '71');
+    await tester.tap(findText('되돌리기').last);
+    await tester.pumpAndSettle();
+    expect(demo.weightLogs, hasLength(3));
+  });
+
+  testWidgets('가장 최근 몸무게를 지우면 앞 기록이 지금 몸무게가 된다', (tester) async {
+    demo.weightLogs = [WeightLog(DateTime(2026, 11, 23), 72), WeightLog(DateTime(2026, 11, 30), 92)];
+    demo.weight = '92';
+    await openStats(tester);
+    await tester.tapAt(tester.getRect(find.byType(TrendLine)).centerRight - const Offset(10, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(findText('이 기록 고치기'));
+    await tester.pumpAndSettle();
+    await tester.tap(findText('이 기록 지우기'));
+    await tester.pumpAndSettle();
+    expect(demo.weight, '72');
+  });
+
   testWidgets('맨몸 운동은 무게 그래프 없이 개수만, 버티기는 초로 비교한다', (tester) async {
     WorkoutRecord plank(int day, List<int> sec) =>
         WorkoutRecord(DateTime(2026, 12, day), [ExerciseRecord('플랭크', [for (final s in sec) (kg: null, reps: s)], unit: '초')]);

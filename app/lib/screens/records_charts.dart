@@ -58,7 +58,17 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
             selected: at,
             onSelect: (i) => setState(() => selected = i),
           ),
-          const Muted('점을 누르면 그날 기록이 보여요.', top: AppSpace.xs, bottom: 0),
+          if (at == null || demo.isGuest)
+            const Muted('점을 누르면 그날 기록이 보여요.', top: AppSpace.xs, bottom: 0)
+          else
+            // 잘못 적은 지난 기록을 고치거나 지운다 (리뷰 12/25 #2)
+            TextButton(
+              onPressed: () async {
+                await showWeightSheet(context, log: logs[at]);
+                if (mounted) setState(() => selected = null);
+              },
+              child: const Text('이 기록 고치기'),
+            ),
         ],
       ]),
     );
