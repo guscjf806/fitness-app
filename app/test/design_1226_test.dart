@@ -1,6 +1,7 @@
 import 'package:fitness_app/data/mock_data.dart';
 import 'package:fitness_app/screens/logbook/member_manage.dart';
 import 'package:fitness_app/data/mock_stats.dart';
+import 'package:fitness_app/screens/logbook/pt_left.dart';
 import 'package:fitness_app/state/demo_state.dart';
 import 'package:fitness_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -50,5 +51,13 @@ void main() {
       expect(recentDoneDaysAgo, contains(DateTime.utc(today.year, today.month, today.day).difference(DateTime.utc(r.day.year, r.day.month, r.day.day)).inDays));
     }
     expect(exampleWeightLogs(today).last.kg, 72);
+  });
+
+  testWidgets('#4 남은 PT 횟수는 이름 아래 줄에 나온다', (tester) async {
+    demo.ptLeft['김지아'] = 6;
+    await show(tester, const PtLeftList(), scale: 1);
+    expect(findText('김지아'), findsOneWidget);
+    expect(findTextContaining('6회 남음'), findsOneWidget);
+    expect(tester.getRect(findTextContaining('6회 남음')).top, greaterThanOrEqualTo(tester.getRect(findText('김지아')).bottom - 1));
   });
 }

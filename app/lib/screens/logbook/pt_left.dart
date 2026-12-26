@@ -32,16 +32,24 @@ class PtLeftList extends StatelessWidget {
       for (final m in demo.activeMembers)
         LineRow(
           left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            WordText('$m · ${demo.ptLeft[m] ?? 0}회 남음${_bookedText(m)}',
-                style: (demo.ptLeft[m] ?? 0) <= 0 ? AppText.bodyStrongCaution : AppText.bodyStrong),
+            // 이름과 횟수를 나눠 숫자와 말이 떨어지지 않게 (디자인 리뷰 12/26 #4)
+            WordText(m, style: AppText.bodyStrong),
+            if ((demo.ptLeft[m] ?? 0) <= 0)
+              WordText('0회 남음${_bookedText(m)}', style: AppText.captionCaution)
+            else
+              Muted('${demo.ptLeft[m]}회 남음${_bookedText(m)}', bottom: 0),
             // 재등록 이야기를 미리 꺼낼 수 있게 (결정 d1121-2)
             if (demo.ptLowOf(m)) const WordText('곧 끝나요 · 재등록을 이야기해 보세요', style: AppText.captionCaution),
           ]),
           // 같은 화면 회원 줄의 '일지 작성'과 같은 연한 버튼 (디자인 리뷰 11/20 #4)
-          right: FilledButton.tonal(
-            style: AppButtonStyle.soft(minimumSize: const Size(0, 48)),
-            onPressed: () => _add(context, m),
-            child: const Text('횟수 추가'),
+          rightBelowOnLargeText: true,
+          right: Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.tonal(
+              style: AppButtonStyle.soft(minimumSize: const Size(0, 48)),
+              onPressed: () => _add(context, m),
+              child: const Text('횟수 추가'),
+            ),
           ),
         ),
       const SizedBox(height: AppSpace.l),
