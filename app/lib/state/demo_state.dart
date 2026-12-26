@@ -546,6 +546,18 @@ class DemoState extends ChangeNotifier {
   /// 이번 주(월요일부터)에 적었는지. 지난주 기록이면 새로 적는다. 전에는 늘 앞 기록을 덮어써서 쌓이지 않았다
   bool get weightLoggedThisWeek =>
       weightLogs.isNotEmpty && !weightLogs.last.day.isBefore(DateTime(today.year, today.month, today.day - (today.weekday - 1)));
+
+  /// 몸 정보에서 몸무게를 바꿔 저장하면 이번 주 기록도 같이 고친다. 없으면 새로 넣는다 (리뷰 12/26 #2)
+  /// [opened]는 화면을 열 때의 몸무게. 기록이 하나도 없고 바꾸지도 않았으면 넣지 않는다
+  void syncWeightLog(String opened) {
+    final kg = double.tryParse(weight);
+    if (kg == null) return;
+    final last = weightLogs.lastOrNull;
+    if (last == null ? weight == opened : last.kg == kg) return;
+    if (weightLoggedThisWeek) weightLogs.removeLast();
+    weightLogs.add(WeightLog(today, kg));
+  }
+
   /// 오늘 식단표에서 '먹었어요'를 누른 끼니 (결정 d1101-3)
   final Set<String> eatenMeals = {};
 

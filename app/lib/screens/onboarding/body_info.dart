@@ -18,6 +18,7 @@ class BodyInfoScreen extends StatefulWidget {
 class _BodyInfoScreenState extends State<BodyInfoScreen> {
   /// [다음]을 한 번 누른 뒤부터 칸 아래에 안내를 보여 준다
   bool tried = false;
+  final openedWeight = demo.weight;
 
   Map<String, String> _check() => validateBody(
       height: demo.height,
@@ -34,7 +35,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       toast(context, errors['age'] == underAgeError ? '$underAgeError.' : '입력한 값을 확인해 주세요.');
       return false;
     }
-    demo.update(() {}); // 입력한 숫자를 기기에 저장
+    demo.update(() => demo.syncWeightLog(openedWeight)); // 입력한 숫자를 기기에 저장
     return true;
   }
 

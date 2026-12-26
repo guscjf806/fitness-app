@@ -68,4 +68,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(label(), contains('오늘 식단 기록함'));
   });
+
+  testWidgets('#2 몸 정보에서 몸무게를 고치면 이번 주 기록도 바뀐다', (tester) async {
+    demo.weight = '72';
+    demo.weightLogs = [WeightLog(DateTime(2026, 11, 30), 73), WeightLog(demo.today, 72)];
+    await openApp(tester);
+    demoNavigatorKey.currentState!.pushNamed(Routes.body, arguments: 'edit');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, '몸무게 (kg)'), '65');
+    await tap(tester, '저장하기');
+    expect([for (final w in demo.weightLogs) w.kg], [73, 65]);
+  });
+
+  test('#2 이번 주 기록이 없으면 새로 넣고, 바꾸지 않았으면 그대로 둔다', () {
+    demo.weight = '65';
+    demo.weightLogs = [];
+    demo.syncWeightLog('65');
+    expect(demo.weightLogs, isEmpty);
+    demo.weightLogs = [WeightLog(DateTime(2026, 11, 30), 72)];
+    demo.syncWeightLog('72');
+    expect([for (final w in demo.weightLogs) w.kg], [72, 65]);
+    demo.syncWeightLog('72');
+    expect(demo.weightLogs, hasLength(2));
+  });
 }
