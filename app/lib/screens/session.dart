@@ -234,7 +234,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
         if (kg != null) demo.lastWeights[x.name] = kg;
       }
       demo.markWorkoutDone();
-      demo.checked.addAll([for (var i = 0; i < todayItems.length; i++) if (doneNames.contains(todayItems[i].name)) i]);
+      demo.checked.addAll([for (final x in todayItems) if (doneNames.contains(x.name)) x.name]);
       demo.checkedAdded.addAll(demo.addedExercises.where(doneNames.contains));
     });
     final messenger = ScaffoldMessenger.of(context);

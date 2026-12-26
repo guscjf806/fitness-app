@@ -127,4 +127,22 @@ void main() {
       expect(demo.weight, want);
     }
   });
+
+  test('#4 아픈 부위를 넣어 루틴이 바뀌어도 다른 운동이 체크되지 않는다', () {
+    demo.checked.add('벤치프레스');
+    expect(demo.checkedToday, {'벤치프레스'});
+    demo.update(() => demo.painAreas = ['어깨']);
+    expect(demo.todayWorkout.items.map((x) => x.name), isNot(contains('벤치프레스')));
+    expect(demo.checkedToday, isEmpty);
+  });
+
+  test('#4 예전에 번호로 저장한 체크도 이름으로 읽는다', () async {
+    demo.checked.add('벤치프레스');
+    await demo.save();
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList('checked', ['0', '99']);
+    demo.checked.clear();
+    await demo.load();
+    expect(demo.checked, {demo.todayWorkout.items.first.name});
+  });
 }

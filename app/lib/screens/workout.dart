@@ -30,7 +30,8 @@ class _WorkoutTabState extends State<WorkoutTab> {
       requireLogin(context, '운동 완료와 연속 기록은 로그인한 뒤부터 쌓여요. 기록은 지금 이 폰에만 저장돼요.');
       return;
     }
-    if (demo.checked.isEmpty && demo.checkedAdded.isEmpty) {
+    // 자정이 지났으면 어제 루틴에서 체크한 것이라 오늘 루틴과 견주지 않는다
+    if ((demo.dayChanged ? demo.checked : demo.checkedToday).isEmpty && demo.checkedAdded.isEmpty) {
       toast(context, '체크한 종목이 없어요. 종목을 체크해 주세요');
       return;
     }
@@ -151,9 +152,9 @@ class _WorkoutTabState extends State<WorkoutTab> {
             amount: '${day.items[i].amount} × ${day.items[i].sets}세트',
             showCheck: isToday,
             // 한 운동만 체크로 보인다. 완료하면 잠그기만 한다 (리뷰 11/07 #2)
-            checked: isToday && demo.checked.contains(i),
+            checked: isToday && demo.checked.contains(day.items[i].name),
             onCheck: isToday && !demo.workoutDone
-                ? () => demo.update(() => demo.checked.contains(i) ? demo.checked.remove(i) : demo.checked.add(i))
+                ? () => demo.update(() => demo.checked.contains(day.items[i].name) ? demo.checked.remove(day.items[i].name) : demo.checked.add(day.items[i].name))
                 : null,
           ),
       if (isToday)

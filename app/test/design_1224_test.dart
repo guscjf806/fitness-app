@@ -53,7 +53,7 @@ void main() {
     }
     // 오늘은 완료한 뒤에도 체크한 것이 보인다 (리뷰 11/07 #2)
     demo.update(() {
-      demo.checked.add(0);
+      demo.checked.add(demo.week[1].items.first.name);
       demo.markWorkoutDone();
     });
     await tap(tester, '화');

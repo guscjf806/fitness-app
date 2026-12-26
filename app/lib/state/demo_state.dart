@@ -126,7 +126,11 @@ class DemoState extends ChangeNotifier {
   bool budgetSnack = true;
 
   // 운동·참여 기능
-  final Set<int> checked = {};
+  /// 오늘 체크한 종목 이름. 순서로 기억하면 루틴이 바뀔 때 다른 운동이 체크된다 (리뷰 12/26 #4)
+  final Set<String> checked = {};
+
+  /// 체크한 것 중 지금 루틴에 있는 종목. 아픈 부위 등으로 빠진 종목은 세지 않는다
+  Set<String> get checkedToday => checked.intersection({for (final x in todayWorkout.items) x.name});
   final List<String> addedExercises = [];
 
   /// 직접 추가한 운동 중 체크한 것 (리뷰 10/30 #2)
@@ -944,7 +948,7 @@ class DemoState extends ChangeNotifier {
     }
     await p.setString('workoutDay', _day(stateDay));
     await p.setBool('workoutDone', workoutDone);
-    await p.setStringList('checked', [for (final i in checked) '$i']);
+    await p.setStringList('checked', checked.toList());
     await p.setStringList('checkedAdded', checkedAdded.toList());
     await p.setStringList('addedExercises', addedExercises);
     // 오늘 '먹었어요'를 누른 끼니와 양. 새로고침해도 오늘 칼로리·목표 체크가 풀리지 않게 (리뷰 12/05 #1)
@@ -1049,7 +1053,16 @@ class DemoState extends ChangeNotifier {
     if (savedDay != null && savedDay != _day(stateDay) && (p.getBool('workoutDone') ?? false)) extraWorkoutDays.add(savedDay);
     if (savedDay == _day(stateDay)) {
       workoutDone = p.getBool('workoutDone') ?? workoutDone;
-      checked.addAll([for (final s in p.getStringList('checked') ?? const <String>[]) ?int.tryParse(s)]);
+      // 예전 버전은 순서(번호)로 저장했다. 지금 루틴의 이름으로 바꿔 읽는다
+      final items = todayWorkout.items;
+      for (final s in p.getStringList('checked') ?? const <String>[]) {
+        final i = int.tryParse(s);
+        if (i == null) {
+          checked.add(s);
+        } else if (i >= 0 && i < items.length) {
+          checked.add(items[i].name);
+        }
+      }
       checkedAdded.addAll(p.getStringList('checkedAdded') ?? const []);
       addedExercises.addAll((p.getStringList('addedExercises') ?? const <String>[]).where((n) => !addedExercises.contains(n)));
       for (final e in p.getStringList('eatenMeals') ?? const <String>[]) {

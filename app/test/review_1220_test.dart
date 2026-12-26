@@ -151,7 +151,7 @@ void main() {
 
   testWidgets('#3 12시 전에 체크해 두고 지나서 완료 체크를 누르면 어제 기록이다', (tester) async {
     await openApp(tester, tab: 2);
-    demo.update(() => demo.checked.add(0));
+    demo.update(() => demo.checked.add(demo.todayWorkout.items.first.name));
     await tester.pumpAndSettle();
     demo.stateDay = yesterday;
     await tester.scrollUntilVisible(findText('기록 없이 완료 체크만 하기'), 200, scrollable: find.byType(Scrollable).first);

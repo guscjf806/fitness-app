@@ -86,7 +86,7 @@ void main() {
   group('#4 자정이 지나 완료한 어제 운동을 되돌리면', () {
     VoidCallback finish() {
       demo.update(() {
-        demo.checked.addAll([0, 2]);
+        demo.checked.addAll(['벤치프레스', '바벨 스쿼트']);
         demo.addedExercises.add('푸시업');
         demo.checkedAdded.add('푸시업');
         demo.eatenMeals.add('점심');
@@ -101,7 +101,7 @@ void main() {
     test('체크·추가한 운동·먹은 끼니가 어제 상태로 돌아오고, 다시 완료하면 또 어제 기록이다', () {
       finish()();
       expect(demo.didWorkoutOn(yesterday), isFalse);
-      expect(demo.checked, {0, 2});
+      expect(demo.checked, {'벤치프레스', '바벨 스쿼트'});
       expect(demo.addedExercises, ['푸시업']);
       expect(demo.checkedAdded, {'푸시업'});
       expect(demo.eatenMeals, {'점심'});
@@ -113,10 +113,10 @@ void main() {
 
     test('그사이 오늘 운동을 체크했으면 오늘 체크는 그대로 둔다', () {
       final undo = finish();
-      demo.update(() => demo.checked.add(1));
+      demo.update(() => demo.checked.add('랫 풀다운'));
       undo();
       expect(demo.didWorkoutOn(yesterday), isFalse);
-      expect(demo.checked, {1});
+      expect(demo.checked, {'랫 풀다운'});
       expect(demo.dayChanged, isFalse);
     });
   });

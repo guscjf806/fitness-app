@@ -64,7 +64,7 @@ void main() {
     demo.todayOverride = 0;
     demo.tab = 2;
     demo.workoutDone = true;
-    demo.checked.add(0);
+    demo.checked.add(demo.week[0].items.first.name);
     demo.eatenMeals.add(demo.todayMeals.first.title);
     demo.mealPosts.insert(0, const MealPost('오늘 점심', '비빔밥', '', isToday: true, recordOnly: true, replied: false));
     await tester.pumpWidget(const FitnessApp());

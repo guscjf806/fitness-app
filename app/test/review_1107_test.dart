@@ -49,7 +49,7 @@ void main() {
       demo.workoutDone = true;
       demo.checked
         ..clear()
-        ..add(0);
+        ..add(items.first.name);
       demo.tab = 2;
     });
     addTearDown(() {
