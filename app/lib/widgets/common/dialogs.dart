@@ -113,10 +113,10 @@ Future<bool> confirmDialog(BuildContext context,
       title: WordText(title),
       content: body == null ? null : WordText(body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialog, false), child: Text(keepLabel)),
+        TextButton(onPressed: () => Navigator.pop(dialog, false), child: WordText(keepLabel)),
         TextButton(
           onPressed: () => Navigator.pop(dialog, true),
-          child: Text(okLabel, style: danger ? const TextStyle(color: AppColors.warningText) : null),
+          child: WordText(okLabel, style: danger ? const TextStyle(color: AppColors.warningText) : null),
         ),
       ],
     ),

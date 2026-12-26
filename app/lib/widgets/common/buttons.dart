@@ -92,7 +92,7 @@ class DangerTextButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
         style: TextButton.styleFrom(foregroundColor: AppColors.warningText),
         onPressed: onPressed,
-        child: Text(label),
+        child: WordText(label),
       );
 }
 

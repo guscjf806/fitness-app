@@ -79,7 +79,7 @@ Future<bool> askStaleSession(BuildContext context) async {
         actions: [
           // 기록이 사라지는 버튼은 다른 확인 창처럼 빨간 글씨 (디자인 리뷰 12/10 #2)
           DangerTextButton('지우기', onPressed: () => Navigator.pop(dialog, false)),
-          TextButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('어제 기록으로 남기기')),
+          TextButton(onPressed: () => Navigator.pop(dialog, true), child: const WordText('어제 기록으로 남기기')),
         ],
       ),
     );
