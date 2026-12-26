@@ -3,3 +3,9 @@ library;
 
 /// 2590 → '2,590'
 String formatNumber(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+
+/// '12월 25일'
+String formatMonthDay(DateTime d) => '${d.month}월 ${d.day}일';
+
+/// 그래프처럼 좁은 자리의 '12/25'
+String formatShortDay(DateTime d) => '${d.month}/${d.day}';

@@ -85,6 +85,9 @@ class AppRadius {
   /// 버튼·경고 상자·세트 줄
   static const double box = 12;
 
+  /// 그래프 막대와 색 설명 네모 (디자인 리뷰 12/25 #7)
+  static const double bar = 4;
+
   /// 입력칸·작은 칩·썸네일·진행 막대
   static const double small = 10;
 

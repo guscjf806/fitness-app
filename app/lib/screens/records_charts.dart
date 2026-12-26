@@ -14,7 +14,7 @@ List<T> _last<T>(List<T> all) => all.length > _recent ? all.sublist(all.length -
 
 /// 늘거나 줄어도 칭찬·경고하지 않고 숫자만 말한다 (기획서 14번 원칙)
 String _change(DateTime first, double diff, String more, String less) {
-  final day = '${first.month}월 ${first.day}일';
+  final day = formatMonthDay(first);
   return diff.abs() < .05 ? '$day과 같아요' : '$day보다 ${formatKg(diff.abs())}kg ${diff > 0 ? more : less}';
 }
 
@@ -81,8 +81,6 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
   String? picked;
   int? selected;
 
-  static String _day(DateTime d) => '${d.month}/${d.day}';
-
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -106,7 +104,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
     final now = points[index], before = index > 0 ? points[index - 1] : null;
     final diff = before == null ? 0 : now.total - before.total;
     final than = at == null ? '지난번' : '그 전';
-    String legend(ExercisePoint p) => '${_day(p.day)}${p.maxKg == null ? '' : ' (${formatKg(p.maxKg!)}kg)'}';
+    String legend(ExercisePoint p) => '${formatShortDay(p.day)}${p.maxKg == null ? '' : ' (${formatKg(p.maxKg!)}kg)'}';
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const StatTitle('종목별 변화'),
@@ -122,7 +120,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
           BigNumber('${formatKg(now.maxKg!)}kg'),
           Muted(at == null
               ? _change(points.first.day, points.last.maxKg! - points.first.maxKg!, '무거워졌어요', '가벼워졌어요')
-              : '${now.day.month}월 ${now.day.day}일 기록'),
+              : '${formatMonthDay(now.day)} 기록'),
           TrendLine(
             days: [for (final p in points) p.day],
             values: [for (final p in points) p.maxKg!],

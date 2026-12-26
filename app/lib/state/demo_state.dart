@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
 import '../data/mock_data.dart';
 import '../data/mock_stats.dart';
+import '../logic/format.dart';
 import '../logic/intensity.dart';
 import '../logic/meal_cost.dart';
 import '../logic/pt_booking.dart';
@@ -27,7 +28,7 @@ class WeightLog {
   final double kg;
 
   /// '12월 24일'
-  String get date => '${day.month}월 ${day.day}일';
+  String get date => formatMonthDay(day);
 
   /// 예전에는 '12월 24일'로만 저장했다. 오늘을 넘지 않는 가장 가까운 해로 읽는다
   static WeightLog? parse(String saved, DateTime today) {

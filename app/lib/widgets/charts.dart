@@ -20,7 +20,7 @@ class TrendLine extends StatelessWidget {
     // 칸 크기가 정해진 그림이라 달력처럼 글자 크기에 상한을 둔다
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     return Semantics(
-      label: [for (var i = 0; i < days.length; i++) '${days[i].month}월 ${days[i].day}일 ${format(values[i])}kg'].join(', '),
+      label: [for (var i = 0; i < days.length; i++) '${formatMonthDay(days[i])} ${format(values[i])}kg'].join(', '),
       child: LayoutBuilder(builder: (_, box) {
         final painter = _TrendPainter(days, values, format, selected, scaler);
         int near(Offset at) => painter.nearest(at.dx, box.maxWidth);
@@ -115,18 +115,16 @@ class _TrendPainter extends CustomPainter {
     }
     var end = double.negativeInfinity;
     final labels = {0, points.length ~/ 2, points.length - 1};
-    final lastText = _text(_date(days.last), AppText.smallSub);
+    final lastText = _text(formatShortDay(days.last), AppText.smallSub);
     final lastX = size.width - lastText.width;
     for (final i in labels) {
-      final t = i == points.length - 1 ? lastText : _text(_date(days[i]), AppText.smallSub);
+      final t = i == points.length - 1 ? lastText : _text(formatShortDay(days[i]), AppText.smallSub);
       final x = i == points.length - 1 ? lastX : (points[i].dx - t.width / 2).clamp(0.0, lastX);
       if (i != points.length - 1 && (x < end + 8 || x + t.width + 8 > lastX)) continue; // 겹치면 뺀다
       t.paint(canvas, Offset(x, size.height - t.height));
       end = x + t.width;
     }
   }
-
-  static String _date(DateTime d) => '${d.month}/${d.day}';
 
   @override
   bool shouldRepaint(_TrendPainter old) => true;
@@ -141,7 +139,7 @@ class ChartLegend extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(spacing: AppSpace.m, children: [
         for (final (text, color) in items)
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+            Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.bar))),
             const SizedBox(width: AppSpace.xsPlus),
             Flexible(child: Muted(text, bottom: 0)),
           ]),
@@ -169,7 +167,7 @@ class SetCompareBars extends StatelessWidget {
                   FittedBox(fit: BoxFit.scaleDown, child: Text('${reps[i]}', style: style)),
                   Container(
                     height: _height * reps[i] / most,
-                    decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+                    decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.bar))),
                   ),
                 ]),
         );
@@ -218,7 +216,7 @@ class PartBars extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: n / most,
-                child: Container(height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+                child: Container(height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.bar))),
               ),
             ),
           ),
