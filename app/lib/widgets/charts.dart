@@ -161,13 +161,13 @@ class SetCompareBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final sets = before.length > now.length ? before.length : now.length;
     final most = [1, ...before, ...now].reduce((a, b) => a > b ? a : b);
-    Widget bar(List<int> reps, int i, Color color, TextStyle style) => Flexible(
+    Widget bar(List<int> reps, int i, Color color, TextStyle style, double width) => SizedBox(
+          width: width,
           child: i >= reps.length
-              ? const SizedBox(width: 24)
+              ? null
               : Column(mainAxisSize: MainAxisSize.min, children: [
                   FittedBox(fit: BoxFit.scaleDown, child: Text('${reps[i]}', style: style)),
                   Container(
-                    width: 24,
                     height: _height * reps[i] / most,
                     decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
                   ),
@@ -177,7 +177,10 @@ class SetCompareBars extends StatelessWidget {
     // 칸 크기가 정해진 그림이라 선 그래프처럼 글자 크기에 상한을 둔다
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.3,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      child: LayoutBuilder(builder: (_, box) {
+        // 막대 사이 2, 세트 사이 8을 남긴다. 세트가 많으면 막대를 가늘게 (디자인 리뷰 12/25 #2)
+        final width = ((box.maxWidth / sets - 10) / 2).clamp(3.0, 24.0);
+        return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         for (var i = 0; i < sets; i++)
           Expanded(
             child: Semantics(
@@ -185,8 +188,8 @@ class SetCompareBars extends StatelessWidget {
               excludeSemantics: true,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  if (before.isNotEmpty) ...[bar(before, i, AppColors.controlBorder, AppText.smallSub), const SizedBox(width: 2)],
-                  bar(now, i, AppColors.primaryDark, AppText.smallAccent),
+                  if (before.isNotEmpty) ...[bar(before, i, AppColors.controlBorder, AppText.smallSub, width), const SizedBox(width: 2)],
+                  bar(now, i, AppColors.primaryDark, AppText.smallAccent, width),
                 ]),
                 Container(height: 1, color: AppColors.controlBorder),
                 const SizedBox(height: AppSpace.xs),
@@ -194,7 +197,8 @@ class SetCompareBars extends StatelessWidget {
               ]),
             ),
           ),
-      ]),
+        ]);
+      }),
     );
   }
 }

@@ -105,6 +105,14 @@ void main() {
     expect((bars.before.length, bars.now.length), (3, 2));
   });
 
+  testWidgets('6세트여도 세트 사이가 8 이상 떨어진다 (디자인 리뷰 12/25 #2)', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+        home: Center(child: SizedBox(width: 296, child: SetCompareBars(before: [9, 9, 9, 9, 9, 9], now: [8, 8, 8, 8, 8, 8], unit: '회')))));
+    final bars = [for (final e in find.byWidgetPredicate((w) => w is Container && w.decoration != null).evaluate()) tester.getRect(find.byWidget(e.widget))];
+    expect(bars, hasLength(12));
+    expect(bars[2].left - bars[1].right, greaterThanOrEqualTo(7.9));
+  });
+
   test('부위별 세트는 월요일부터 세고, 삼두·이두는 팔로 묶는다', () {
     WorkoutRecord on(int day, String name, int sets) =>
         WorkoutRecord(DateTime(2026, 12, day), [ExerciseRecord(name, [for (var i = 0; i < sets; i++) (kg: 10, reps: 10)])]);
