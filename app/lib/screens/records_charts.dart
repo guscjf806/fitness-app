@@ -15,7 +15,7 @@ List<T> _last<T>(List<T> all) => all.length > _recent ? all.sublist(all.length -
 /// 늘거나 줄어도 칭찬·경고하지 않고 숫자만 말한다 (기획서 14번 원칙)
 String _change(DateTime first, double diff, String more, String less) {
   final day = '${first.month}월 ${first.day}일';
-  return diff.abs() < .05 ? '$day과 같아요' : '$day보다 ${formatKg(diff.abs())} kg ${diff > 0 ? more : less}';
+  return diff.abs() < .05 ? '$day과 같아요' : '$day보다 ${formatKg(diff.abs())}kg ${diff > 0 ? more : less}';
 }
 
 /// 통계 카드의 제목 (디자인 리뷰 12/25 #5)
@@ -49,7 +49,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
         if (logs.length < 2)
           const Muted('몸무게를 두 번 이상 기록하면 그래프로 보여드려요. 홈에서 일주일에 한 번 적을 수 있어요.', bottom: 0)
         else ...[
-          BigNumber('${formatKg(logs[at ?? logs.length - 1].kg)} kg'),
+          BigNumber('${formatKg(logs[at ?? logs.length - 1].kg)}kg'),
           Muted(at == null ? _change(logs.first.day, logs.last.kg - logs.first.kg, '늘었어요', '줄었어요') : '${logs[at].date} 기록'),
           TrendLine(
             days: [for (final w in logs) w.day],
@@ -106,7 +106,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
     final now = points[index], before = index > 0 ? points[index - 1] : null;
     final diff = before == null ? 0 : now.total - before.total;
     final than = at == null ? '지난번' : '그 전';
-    String legend(ExercisePoint p) => '${_day(p.day)}${p.maxKg == null ? '' : ' (${formatKg(p.maxKg!)} kg)'}';
+    String legend(ExercisePoint p) => '${_day(p.day)}${p.maxKg == null ? '' : ' (${formatKg(p.maxKg!)}kg)'}';
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const StatTitle('종목별 변화'),
@@ -119,7 +119,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
         ]),
         if (showKg) ...[
           const Muted('가장 무거운 무게', top: AppSpace.s, bottom: 0),
-          BigNumber('${formatKg(now.maxKg!)} kg'),
+          BigNumber('${formatKg(now.maxKg!)}kg'),
           Muted(at == null
               ? _change(points.first.day, points.last.maxKg! - points.first.maxKg!, '무거워졌어요', '가벼워졌어요')
               : '${now.day.month}월 ${now.day.day}일 기록'),
