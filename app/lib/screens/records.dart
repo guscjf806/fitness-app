@@ -88,7 +88,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
     return [
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Muted('이번 달 운동 달력 (${today.month}월)'),
+          StatTitle('이번 달 운동 달력 (${today.month}월)'),
           // 칸 크기가 정해진 표라서 달력만 글자 크기에 상한을 둔다 (디자인 리뷰 11/06 #1)
           MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
@@ -111,7 +111,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
       ),
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Muted('이번 주 운동 완료율', bottom: AppSpace.xxs),
+          const StatTitle('이번 주 운동 완료율'),
           Text.rich(TextSpan(children: [
             TextSpan(text: '$done', style: AppText.number),
             TextSpan(text: ' / ${demo.workoutDaysThisWeek}일 완료'),

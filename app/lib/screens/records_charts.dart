@@ -18,6 +18,16 @@ String _change(DateTime first, double diff, String more, String less) {
   return diff.abs() < .05 ? '$day과 같아요' : '$day보다 ${formatKg(diff.abs())} kg ${diff > 0 ? more : less}';
 }
 
+/// 통계 카드의 제목 (디자인 리뷰 12/25 #5)
+class StatTitle extends StatelessWidget {
+  const StatTitle(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.only(bottom: AppSpace.xs), child: WordText(text, style: AppText.bodyStrong));
+}
+
 /// 몸무게 변화 (T3)
 class WeightTrendCard extends StatefulWidget {
   const WeightTrendCard({super.key});
@@ -35,7 +45,7 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
     final at = selected != null && selected! < logs.length ? selected : null;
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('몸무게 변화', style: AppText.bodyStrong),
+        const StatTitle('몸무게 변화'),
         if (logs.length < 2)
           const Muted('몸무게를 두 번 이상 기록하면 그래프로 보여드려요. 홈에서 일주일에 한 번 적을 수 있어요.', bottom: 0)
         else ...[
@@ -80,7 +90,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
     if (names.isEmpty) {
       return const AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('종목별 변화', style: AppText.bodyStrong),
+          StatTitle('종목별 변화'),
           Muted('같은 운동을 두 번 이상 기록하면 그래프로 보여드려요. [운동 시작]을 눌러 세트를 체크한 운동만 들어가요.', bottom: 0),
         ]),
       );
@@ -99,7 +109,7 @@ class _ExerciseTrendCardState extends State<ExerciseTrendCard> with AutomaticKee
     String legend(ExercisePoint p) => '${_day(p.day)}${p.maxKg == null ? '' : ' (${formatKg(p.maxKg!)} kg)'}';
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('종목별 변화', style: AppText.bodyStrong),
+        const StatTitle('종목별 변화'),
         ChipWrap([
           for (final n in names)
             SelectChip(n, selected: n == name, onSelected: (_) => setState(() {
@@ -151,7 +161,7 @@ class PartSetsCard extends StatelessWidget {
     final parts = setsByPart(demo.shownHistory, demo.today);
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('부위별로 끝낸 세트', style: AppText.bodyStrong),
+        const StatTitle('부위별로 끝낸 세트'),
         if (parts.isEmpty)
           const Muted('[운동 시작]을 눌러 세트를 체크하면 지난주와 비교해 보여드려요.', bottom: 0)
         else
