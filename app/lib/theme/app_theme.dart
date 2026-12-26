@@ -226,6 +226,8 @@ class AppTheme {
         focusedBorder: roundedBorder.copyWith(
             borderSide: const BorderSide(color: AppColors.primary)),
         labelStyle: const TextStyle(color: AppColors.textSub),
+        // 빈칸의 예시가 적은 값처럼 보이지 않게 칸 이름과 같은 회색 (리뷰 12/26 #3)
+        hintStyle: const TextStyle(color: AppColors.textSub),
         // 오류 글씨가 잘 읽히게, 좁은 칸에서도 잘리지 않게 (디자인 리뷰 11/05 #3)
         errorStyle: const TextStyle(color: AppColors.warningText),
         errorMaxLines: 3,
