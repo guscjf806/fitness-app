@@ -125,7 +125,7 @@ void main() {
     });
     demo.logout();
     await tester.pumpAndSettle();
-    expect(demo.weight, '72');
+    expect(demo.weight, isEmpty);
     expect(demo.painAreas, isEmpty);
   });
   testWidgets('결정 d1105-3 로그인 방법이 로그아웃 뒤에도 안내된다', (tester) async {

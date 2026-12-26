@@ -119,10 +119,13 @@ Widget? fieldError(String? text, {TextStyle style = AppText.small}) =>
 
 /// 숫자 입력칸
 class NumField extends StatelessWidget {
-  const NumField({super.key, required this.label, required this.value, required this.onChanged, this.hint, this.error, this.enabled = true, this.decimal = true, this.suffix, this.autofocus = false, this.onSubmitted});
+  const NumField({super.key, required this.label, required this.value, required this.onChanged, this.hint, this.showHint = false, this.error, this.enabled = true, this.decimal = true, this.suffix, this.autofocus = false, this.onSubmitted});
   final String label;
   final String value;
   final String? hint;
+
+  /// 빈칸일 때 누르기 전에도 흐린 예시를 보여 줄지 (리뷰 12/26 #3)
+  final bool showHint;
   final String? error;
   final bool enabled;
 
@@ -149,6 +152,7 @@ class NumField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
+        floatingLabelBehavior: showHint ? FloatingLabelBehavior.always : null,
         error: fieldError(error),
         // suffixText는 비었을 때 안 보여서 늘 보이는 작은 글자로 (디자인 리뷰 11/07 #5)
         suffixIcon: suffix == null

@@ -91,4 +91,40 @@ void main() {
     demo.syncWeightLog('72');
     expect(demo.weightLogs, hasLength(2));
   });
+
+  testWidgets('#3 처음 쓰는 사람의 몸 정보는 빈칸이고, 비우고 다음을 누르면 알려 준다', (tester) async {
+    demo.logout();
+    final example = demo.tdee.target;
+    await openApp(tester);
+    demoNavigatorKey.currentState!.pushNamed(Routes.body);
+    await tester.pumpAndSettle();
+    expect((demo.sex, demo.height, demo.age, demo.weight), ('', '', '', ''));
+    expect(findText('예: 165'), findsOneWidget);
+    await tap(tester, '다음');
+    expect(findText('성별을 골라 주세요'), findsOneWidget);
+    expect(findText('나이를 숫자로 적어 주세요'), findsOneWidget);
+    expect(findText('1 / 3단계'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10)); // 안내 띠가 버튼을 가리지 않게
+    await tester.pumpAndSettle();
+    await tap(tester, '여');
+    for (final (label, v) in [('키 (cm)', '165'), ('나이 (만)', '35'), ('몸무게 (kg)', '60')]) {
+      await tester.enterText(find.widgetWithText(TextFormField, label), v);
+    }
+    await tap(tester, '다음');
+    expect(findText('2 / 3단계'), findsOneWidget);
+    expect(demo.tdee.target, isNot(example));
+  });
+
+  test('#3 예전 버전이 저장한 예시 값은 비우고, 직접 적은 값은 남긴다', () async {
+    for (final (weight, want) in [('72', ''), ('71', '71')]) {
+      demo.logout();
+      demo.sex = '남';
+      demo.height = '175';
+      demo.age = '30';
+      demo.weight = weight;
+      await demo.save();
+      await demo.load();
+      expect(demo.weight, want);
+    }
+  });
 }

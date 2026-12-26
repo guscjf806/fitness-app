@@ -20,13 +20,16 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
   bool tried = false;
   final openedWeight = demo.weight;
 
-  Map<String, String> _check() => validateBody(
+  Map<String, String> _check() => {
+    if (demo.sex.isEmpty) 'sex': '성별을 골라 주세요',
+    ...validateBody(
       height: demo.height,
       age: demo.age,
       weight: demo.weight,
       muscle: demo.muscleUnknown ? '' : demo.muscle,
       bodyFat: demo.bodyFatUnknown ? '' : demo.bodyFat,
-      bodyFatPercent: demo.bodyFatUnit == '%',);
+      bodyFatPercent: demo.bodyFatUnit == '%'),
+  };
 
   bool _valid() {
     final errors = _check();
@@ -47,15 +50,16 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       if (demo.isGuest) const Muted('입력한 정보는 이 폰에만 저장돼요. 로그인하기 전엔 어디에도 보내지 않아요'),
       const FieldLabel('성별'),
       Seg(options: const ['남', '여'], value: demo.sex, onChanged: (v) => demo.update(() => demo.sex = v)),
+      if (errors['sex'] != null) Padding(padding: const EdgeInsets.only(bottom: AppSpace.m), child: fieldError(errors['sex'])),
       // 폰에서 라벨이 잘리지 않게 한 줄에 한 칸씩 (리뷰 10/29 #2)
-      NumField(label: '키 (cm)', value: demo.height, error: errors['height'], onChanged: (v) => demo.update(() => demo.height = v)),
+      NumField(label: '키 (cm)', hint: '예: 165', showHint: true, value: demo.height, error: errors['height'], onChanged: (v) => demo.update(() => demo.height = v)),
       const SizedBox(height: AppSpace.m),
-      NumField(label: '나이 (만)', value: demo.age, error: errors['age'], onChanged: (v) => demo.update(() => demo.age = v)),
+      NumField(label: '나이 (만)', hint: '예: 35', showHint: true, value: demo.age, error: errors['age'], onChanged: (v) => demo.update(() => demo.age = v)),
       // 놓치면 안 되는 안내는 큰 경고 상자로, 나이 칸 바로 아래에 (리뷰 10/29 #6, 디자인 리뷰 11/05 #5)
       if (errors['age'] == underAgeError)
         const WarningBox('만 $minAge세 미만은 이용할 수 없어요. 생일이 지났는지 만 나이로 확인해 주세요.'),
       const SizedBox(height: AppSpace.m),
-      NumField(label: '몸무게 (kg)', value: demo.weight, error: errors['weight'], onChanged: (v) => demo.update(() => demo.weight = v)),
+      NumField(label: '몸무게 (kg)', hint: '예: 60', showHint: true, value: demo.weight, error: errors['weight'], onChanged: (v) => demo.update(() => demo.weight = v)),
       const SizedBox(height: AppSpace.m),
       _OptionalField(
         label: '근육량 (kg, 선택)',

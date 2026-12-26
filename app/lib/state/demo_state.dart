@@ -79,11 +79,12 @@ class DemoState extends ChangeNotifier {
   /// 이 계정으로 식단·루틴을 한 번이라도 만들었는지. 처음 한 번은 안 세고 다시 만들 때부터 횟수를 센다 (리뷰 11/13 #3, 결정 d1113-1)
   bool planMade = false;
 
-  // S02 몸 정보
-  String sex = '남';
-  String height = '175';
-  String age = '30';
-  String weight = '72';
+  // S02 몸 정보. 적기 전에는 빈칸이고, 둘러보기 계산에는 예시 값(남·175·30·72)을 쓴다 (리뷰 12/26 #3)
+  static const exampleBody = (sex: '남', height: '175', age: '30', weight: '72');
+  String sex = '';
+  String height = '';
+  String age = '';
+  String weight = '';
   String muscle = '';
   bool muscleUnknown = false;
   String bodyFat = '';
@@ -96,7 +97,7 @@ class DemoState extends ChangeNotifier {
   double? get bodyFatKg {
     final v = double.tryParse(bodyFat);
     if (bodyFatUnknown || v == null) return null;
-    return bodyFatUnit == '%' ? (double.tryParse(weight) ?? 0) * v / 100 : v;
+    return bodyFatUnit == '%' ? (double.tryParse(weight) ?? 72) * v / 100 : v;
   }
   String goal = '감량';
 
@@ -454,7 +455,7 @@ class DemoState extends ChangeNotifier {
       };
 
   TdeeResult get tdee => calcTdee(
-        sex: sex,
+        sex: sex.isEmpty ? exampleBody.sex : sex,
         heightCm: double.tryParse(height) ?? 175,
         age: int.tryParse(age) ?? 30,
         weightKg: double.tryParse(weight) ?? 72,
@@ -669,10 +670,7 @@ class DemoState extends ChangeNotifier {
     ptEnded = false; // 다음 사람에게 앞사람 일지가 보이지 않게 (리뷰 11/07 #1)
     resetPt();
     // 폰에 남은 몸 정보를 지운다 (결정 d1104-4). 계정에서 다시 불러오는 건 회원 정보 표를 만들 때
-    sex = '남';
-    height = '175';
-    age = '30';
-    weight = '72';
+    sex = height = age = weight = '';
     muscle = '';
     muscleUnknown = false;
     bodyFat = '';
@@ -736,6 +734,13 @@ class DemoState extends ChangeNotifier {
     if (newRole != 'guest') consented = true;
     // 데모 계정은 예시 식단·루틴을 이미 만든 것으로 본다
     planMade = newRole != 'guest';
+    // 예시 식단에 맞는 예시 몸 정보도 채운다. 이미 적은 값은 그대로 둔다
+    if (newRole != 'guest') {
+      if (sex.isEmpty) sex = exampleBody.sex;
+      if (height.isEmpty) height = exampleBody.height;
+      if (age.isEmpty) age = exampleBody.age;
+      if (weight.isEmpty) weight = exampleBody.weight;
+    }
     tab = 0;
     continueToGenerate = false;
     continueToPtCode = false;
@@ -1000,6 +1005,10 @@ class DemoState extends ChangeNotifier {
       minutes = f[15];
       daysPerWeek = f[16];
       allergyNote = f[17];
+      // 예전 버전이 적지도 않은 예시 값을 저장해 둔 것은 빈칸으로 되돌린다 (리뷰 12/26 #3)
+      if (!calorieCalculated && !planMade && (sex: sex, height: height, age: age, weight: weight) == exampleBody) {
+        sex = height = age = weight = '';
+      }
     }
     homeGear = p.getStringList('homeGear') ?? homeGear;
     bodyFatUnit = p.getString('bodyFatUnit') ?? bodyFatUnit;
