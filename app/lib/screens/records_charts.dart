@@ -43,9 +43,18 @@ class _WeightTrendCardState extends State<WeightTrendCard> {
   Widget build(BuildContext context) {
     final logs = _last(demo.shownWeightLogs);
     final at = selected != null && selected! < logs.length ? selected : null;
+    // 숫자가 부담스러운 회원은 한 줄로 접어 둔다 (결정 d1225-1)
+    Widget title(String action, bool hide) => Row(children: [
+          const Expanded(child: StatTitle('몸무게 변화')),
+          TextButton(
+            onPressed: () => demo.update(() => demo.hideWeightChart = hide),
+            child: Text(action, semanticsLabel: '몸무게 변화 $action'),
+          ),
+        ]);
+    if (demo.hideWeightChart) return AppCard(child: title('보기', false));
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const StatTitle('몸무게 변화'),
+        if (logs.length < 2) const StatTitle('몸무게 변화') else title('숨기기', true),
         if (logs.length < 2)
           const Muted('몸무게를 두 번 이상 기록하면 그래프로 보여드려요. 홈에서 일주일에 한 번 적을 수 있어요.', bottom: 0)
         else ...[

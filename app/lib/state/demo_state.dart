@@ -187,6 +187,9 @@ class DemoState extends ChangeNotifier {
 
   /// 휴식이 끝날 때 짧은 알림음 (결정 d1028-rest-alert)
   bool restSound = true;
+
+  /// 내 기록 통계의 몸무게 그래프를 숨겼는지. 다음에 열어도 그대로다 (결정 d1225-1)
+  bool hideWeightChart = false;
   int freezesLeft = 1;
   bool firstLogSeen = false;
   final List<MealPost> mealPosts = [...initialMealPosts];
@@ -686,6 +689,7 @@ class DemoState extends ChangeNotifier {
     allergyNote = '';
     painAreas = [];
     weightLogs = [];
+    hideWeightChart = false;
     workoutHistory.clear();
     // 다음 사람에게 앞사람 기록이 보이지 않게 계정에 속한 값을 모두 지운다 (리뷰 11/07 #3). 로그인 방법 안내는 남긴다
     currentIntensity = '중';
@@ -793,6 +797,7 @@ class DemoState extends ChangeNotifier {
     await p.remove('budgetEating'); // 이제 묻지 않는 값은 폰에도 남기지 않는다 (결정 d1223-2)
     await p.setBool('budgetSnack', budgetSnack);
     await p.setBool('restSound', restSound);
+    await p.setBool('hideWeightChart', hideWeightChart);
     await p.setBool('ptEnded', ptEnded);
     // 선생님이 넣은 횟수가 앱을 다시 켜도 남게. PT 끝난 날과 함께 저장해야 화면이 어긋나지 않는다 (리뷰 11/22 #2)
     await p.setStringList('ptLeft', [for (final e in ptLeft.entries) '${e.key}|${e.value}']);
@@ -1019,6 +1024,7 @@ class DemoState extends ChangeNotifier {
     weeklyBudget = p.getInt('weeklyBudget');
     budgetSnack = p.getBool('budgetSnack') ?? budgetSnack;
     restSound = p.getBool('restSound') ?? restSound;
+    hideWeightChart = p.getBool('hideWeightChart') ?? hideWeightChart;
     ptEnded = p.getBool('ptEnded') ?? ptEnded;
     ptFinishedAt = DateTime.tryParse(p.getString('ptFinishedAt') ?? '') ?? ptFinishedAt;
     for (final e in p.getStringList('ptLeft') ?? const <String>[]) {
