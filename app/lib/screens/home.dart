@@ -35,7 +35,7 @@ class HomeTab extends StatelessWidget {
       H1(demo.greeting),
       PlanExampleBanner(onMake: () => openPlanMaker(context)),
       // 확정된 다음 수업을 홈 맨 위에. 없으면 안 보인다 (리뷰 11/19 #5)
-      if (demo.role == 'member' && !demo.ptEnded) const _NextLessonCard(),
+      if (demo.role == 'member' && !demo.ptEnded) _NextLessonCard(),
       // 선생님이 취소한 수업을 모르고 센터에 오지 않게 홈 맨 위에 (리뷰 11/23 #1)
       if (demo.role == 'member')
         // 보강 수업까지 취소됐으면 그 보강의 취소 카드 하나만 (리뷰 11/26 #3)
@@ -88,7 +88,7 @@ class HomeTab extends StatelessWidget {
             ]),
             note: demo.restMode ? '쉬기 모드 중' : (demo.recordedToday ? '오늘 기록 완료!' : '오늘 하나만 기록하면 ${demo.streak + 1}일'),
           ),
-          const StreakWeek(),
+          StreakWeek(),
         ]),
         showArrow: true,
       ),
@@ -107,7 +107,7 @@ class HomeTab extends StatelessWidget {
         const H2('오늘의 작은 목표', top: AppSpace.m, icon: Icons.flag_outlined),
         for (final g in goals)
           _GoalRow(g.$1, done: g.$2, onTap: g.$2 ? null : g.$3, right: g.$2 ? const Muted('완료', bottom: 0) : null),
-        const _WeightGoal(),
+        _WeightGoal(),
       ],
       const SizedBox(height: AppSpace.mPlus),
       if (demo.role == 'member')
@@ -134,7 +134,7 @@ class HomeTab extends StatelessWidget {
         ]),
       ),
       const H2('오늘 식단', icon: Icons.restaurant_outlined),
-      const _TodayMealRows(),
+      _TodayMealRows(),
       const H2('오늘 운동', icon: Icons.fitness_center),
       _TodayWorkoutCard(today),
       const Disclaimer(),
@@ -203,7 +203,7 @@ class HomeTab extends StatelessWidget {
       ),
       const H2('예시 식단', icon: Icons.restaurant_outlined),
       const Muted('로그인하면 내 목표 칼로리에 맞춰 새로 만들어요.'),
-      const _TodayMealRows(),
+      _TodayMealRows(),
       const H2('예시 운동', icon: Icons.fitness_center),
       _TodayWorkoutCard(today),
       const Disclaimer(text: '예시 식단과 운동 루틴은 의료 조언이 아닙니다.'),
@@ -213,7 +213,9 @@ class HomeTab extends StatelessWidget {
 
 /// 오늘 식단 줄. 누르면 식단 탭으로 간다 (디자인 리뷰 10/29 #2)
 class _TodayMealRows extends StatelessWidget {
-  const _TodayMealRows();
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  _TodayMealRows();
 
   @override
   Widget build(BuildContext context) => Column(children: [
@@ -258,7 +260,9 @@ class _TodayWorkoutCard extends StatelessWidget {
 
 /// 홈의 '다음 수업' 카드. 회색 일지 카드와 헷갈리지 않게 청록 테두리와 달력 아이콘 (리뷰 11/19 #5)
 class _NextLessonCard extends StatelessWidget {
-  const _NextLessonCard();
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  _NextLessonCard();
 
   @override
   Widget build(BuildContext context) {
@@ -283,7 +287,9 @@ class _NextLessonCard extends StatelessWidget {
 /// 오늘의 작은 목표의 '이번 주 몸무게 기록'. 적었으면 숫자와 지난번과의 차이를 보여 주고, 눌러서 고칠 수 있다 (사용자 요청 2026-12-07)
 /// 늘거나 줄었다고 칭찬·경고하지 않고 숫자만 (기획서 14번 원칙)
 class _WeightGoal extends StatelessWidget {
-  const _WeightGoal();
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  _WeightGoal();
 
   @override
   Widget build(BuildContext context) {

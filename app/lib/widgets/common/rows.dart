@@ -29,7 +29,9 @@ class SwitchRow extends StatelessWidget {
 
 /// 쉬기 모드 스위치. 내 정보와 내 기록이 같은 문구·안내를 쓴다 (리뷰 11/03 #3)
 class RestModeSwitch extends StatelessWidget {
-  const RestModeSwitch({super.key});
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  RestModeSwitch({super.key});
 
   @override
   Widget build(BuildContext context) => SwitchRow(

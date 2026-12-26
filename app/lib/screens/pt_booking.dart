@@ -19,7 +19,9 @@ enum _RequestKind { normal, change, makeup }
 
 /// S24 수업 예약 (PT 회원)
 class PtBookingScreen extends StatefulWidget {
-  const PtBookingScreen({super.key, this.embedded = false});
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  PtBookingScreen({super.key, this.embedded = false});
 
   /// 탭 안에 넣을 때는 제목·뒤로가기 없이 내용만 (PT 탭 나누기, 결정 A)
   final bool embedded;

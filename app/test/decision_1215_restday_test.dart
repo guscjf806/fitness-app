@@ -46,7 +46,7 @@ void main() {
     final slot = demo.todayMeals.first.title;
     demo.eatenMeals.add(slot);
     addTearDown(() => demo.eatenMeals.remove(slot));
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: StreakWeek())));
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: StreakWeek())));
     final label = tester.widget<Semantics>(find.descendant(of: find.byType(StreakWeek), matching: find.byType(Semantics)).first).properties.label;
     expect(label, startsWith('최근 7일 중 운동 $before일, '));
     expect(label, endsWith(', 오늘 식단 기록함'));
@@ -58,7 +58,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         home: MediaQuery(
           data: MediaQueryData(size: const Size(360, 800), textScaler: TextScaler.linear(scale)),
-          child: const Scaffold(body: Align(alignment: Alignment.topLeft, child: SizedBox(width: 290, child: StreakWeek()))),
+          child: Scaffold(body: Align(alignment: Alignment.topLeft, child: SizedBox(width: 290, child: StreakWeek()))),
         ),
       ));
       final found = find.byWidgetPredicate((w) => w is Container && w.decoration is BoxDecoration && (w.decoration! as BoxDecoration).shape == BoxShape.circle);

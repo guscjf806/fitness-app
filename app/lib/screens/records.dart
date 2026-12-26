@@ -60,10 +60,10 @@ class _RecordsScreenState extends State<RecordsScreen> {
           // 제목처럼 줄 위에 (디자인 리뷰 11/11 #3)
           const Muted('최근 7일', bottom: AppSpace.xs),
           // 홈과 같은 동그라미를 그대로 쓴다. 계산도 그림도 한 곳 (디자인 리뷰 12/14 #1)
-          const StreakWeek(top: 0),
+          StreakWeek(top: 0),
         ]),
       ),
-      const RestModeSwitch(),
+      RestModeSwitch(),
       // 하루 빠지면 자동으로 쓰인다. 누를 버튼을 없앴다 (결정 d1103-1)
       LineRow(
         left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

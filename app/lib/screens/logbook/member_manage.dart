@@ -182,7 +182,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
         value: demo.trainerView,
         onChanged: (v) => demo.update(() => demo.trainerView = v));
     if (demo.trainerView == '수업 일정') {
-      return TabBody(children: [const H1('회원 관리'), seg, const PtScheduleScreen(embedded: true)]);
+      return TabBody(children: [const H1('회원 관리'), seg, PtScheduleScreen(embedded: true)]);
     }
     return TabBody(children: [
       const H1('회원 관리'),
@@ -270,7 +270,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
       ),
       const SizedBox(height: AppSpace.s),
       // 재등록 때만 쓰니 매일 쓰는 일지·미션 아래, 가끔 쓰는 초대 위에
-      const PtLeftList(),
+      PtLeftList(),
       // 회원 이름(또는 메모)을 먼저 적고 만든다. 어느 코드가 누구 것인지 헷갈리지 않게 (결정 d1102-3)
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

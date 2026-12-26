@@ -6,7 +6,9 @@ import '../../widgets/common.dart';
 
 /// 회원별 남은 PT 횟수와 추가 버튼. 재등록한 회원의 횟수를 선생님이 늘린다 (사용자 요청 2026-11-19)
 class PtLeftList extends StatelessWidget {
-  const PtLeftList({super.key});
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  PtLeftList({super.key});
 
   Future<void> _add(BuildContext context, String member) async {
     final added = await showAppSheet<int>(context, builder: (sheet) => _PtLeftSheet(member));

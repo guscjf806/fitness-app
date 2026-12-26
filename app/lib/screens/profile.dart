@@ -60,7 +60,7 @@ class ProfileTab extends StatelessWidget {
           ),
         // 묶음 제목으로 나눠 찾기 쉽게 (결정 dd1029-profile-head)
         const H2('내 몸·조건'),
-        const _ConditionRows(),
+        _ConditionRows(),
         // 로그인한 회원 화면에 둔다. 둘러보기는 위 로그인 카드가 같은 역할 (디자인 리뷰 11/12 #1)
         // 조건을 고친 뒤 '나중에'를 눌렀거나 횟수를 다 썼을 때 다시 만들 곳 (리뷰 11/11 #2)
         LineRow(
@@ -128,7 +128,7 @@ class ProfileTab extends StatelessWidget {
         const Muted('쉬기 모드 중이라 알림이 잠시 멈췄어요', top: AppSpace.s, bottom: 0),
       if (role != 'trainer') ...[
         const H2('기록'),
-        const RestModeSwitch(),
+        RestModeSwitch(),
         // 내 기록 탭이 있으면 같은 화면이라 뺀다 (리뷰 12/10 #2)
         if (!recordsTab)
           LineRow(
@@ -173,7 +173,7 @@ class ProfileTab extends StatelessWidget {
         LineRow(left: const Text('구독'), showArrow: true, onTap: () => Navigator.pushNamed(context, Routes.subscribe)),
       // 위험한 줄은 실수로 누르지 않게 떼어서 맨 아래에 (디자인 리뷰 10/29 #6)
       const SizedBox(height: AppSpace.m),
-      const _AccountDangerRows(),
+      _AccountDangerRows(),
     ]);
   }
 }
@@ -196,7 +196,7 @@ class _GuestProfile extends StatelessWidget {
           AppButton('로그인하기', onPressed: () => Navigator.pushNamed(context, Routes.login)),
         ]),
       ),
-      const _ConditionRows(),
+      _ConditionRows(),
       const Muted('둘러보며 입력한 정보는 이 기기에만 저장돼요.', bottom: 0),
       HelpRows(),
     ]);
@@ -205,7 +205,9 @@ class _GuestProfile extends StatelessWidget {
 
 /// 로그아웃·계정 삭제. 둘 다 한 번 묻고 실행한다 (디자인 리뷰 12/02 #4)
 class _AccountDangerRows extends StatelessWidget {
-  const _AccountDangerRows();
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  _AccountDangerRows();
 
   @override
   Widget build(BuildContext context) {
@@ -255,7 +257,9 @@ class _AccountDangerRows extends StatelessWidget {
 
 /// 몸 정보·운동 조건·못 먹는 음식 수정 3줄. 게스트와 회원이 같이 쓴다 (디자인 리뷰 10/29 #1)
 class _ConditionRows extends StatelessWidget {
-  const _ConditionRows();
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  _ConditionRows();
 
   @override
   Widget build(BuildContext context) {

@@ -15,7 +15,9 @@ import 'pt_cancel_sheet.dart';
 
 /// S25 수업 일정 (선생님): 답을 기다리는 신청 승인·거절, 지난 수업 처리, 수업 시간 열고 닫기
 class PtScheduleScreen extends StatefulWidget {
-  const PtScheduleScreen({super.key, this.embedded = false});
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  PtScheduleScreen({super.key, this.embedded = false});
 
   /// 탭 안에 넣을 때는 제목·뒤로가기 없이 내용만 (PT 탭 나누기, 결정 A)
   final bool embedded;

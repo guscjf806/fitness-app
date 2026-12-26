@@ -32,7 +32,9 @@ DayMark recentDayMark(int k) => k == 0 && demo.recordedToday ? DayMark.workout :
 /// 운동한 날은 진한 청록에 불꽃, 쉬는 날은 달력처럼 연한 청록에 '쉼', 안 한 날은 회색, 오늘은 테두리 (결정 dd1215-restday).
 /// 홈의 연속 기록 줄 안에 들어가 그 줄을 누르면 내 기록으로
 class StreakWeek extends StatelessWidget {
-  const StreakWeek({super.key, this.top = AppSpace.s});
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다 (리뷰 12/26 #1)
+  // ignore: prefer_const_constructors_in_immutables
+  StreakWeek({super.key, this.top = AppSpace.s});
 
   /// 위 여백. 내 기록에서는 '최근 7일' 글자 바로 아래라 0 (디자인 리뷰 12/14 #1)
   final double top;
