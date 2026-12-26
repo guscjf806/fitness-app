@@ -8,6 +8,7 @@ import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/streak_week.dart';
+import 'records_charts.dart';
 
 /// S20 내 기록 (연속 기록 · 통계)
 class RecordsScreen extends StatefulWidget {
@@ -119,7 +120,13 @@ class _RecordsScreenState extends State<RecordsScreen> {
           Muted('이번 주 루틴 ${demo.workoutDaysThisWeek}일 기준이에요. 휴식일과 쉬기 모드 기간은 빼고 계산해요.', bottom: 0),
         ]),
       ),
-      const Muted('통계는 나에게만 보여요. 기록이 쌓이면 체중 그래프, 종목별 기록 추이도 보여드릴게요.'),
+      // demo 값이 바뀌면 다시 그리도록 const를 붙이지 않는다
+      // ignore: prefer_const_constructors
+      WeightTrendCard(),
+      // ignore: prefer_const_constructors
+      ExerciseTrendCard(),
+      PartSetsCard(),
+      const Muted('통계는 나에게만 보여요. 그래프의 점을 누르면 그날 기록이 보여요.'),
     ];
   }
 }

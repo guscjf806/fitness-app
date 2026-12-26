@@ -51,13 +51,12 @@ class _WeightFormState extends State<_WeightForm> {
       return;
     }
     final before = demo.tdee.target;
-    final now = DateTime.now();
     demo.update(() {
       // 입력 글자 그대로가 아니라 정리한 숫자로 저장한다(' 72', '72.' 같은 값이 남지 않게)
       demo.weight = formatKg(kg);
       // 이번 주에 이미 적었으면 새 줄 대신 그 기록을 고친다 (사용자 요청 2026-12-07)
       if (editing) demo.weightLogs.removeLast();
-      demo.weightLogs.add(WeightLog('${now.month}월 ${now.day}일', kg));
+      demo.weightLogs.add(WeightLog(demo.today, kg));
     });
     final after = demo.tdee.target;
     // 루틴을 새로 만들 만큼 바뀌지 않았으면 결과 창 없이 바로 닫고 알림 띠로 알린다. 누를 단계를 줄인다 (사용자 요청 2026-12-10)

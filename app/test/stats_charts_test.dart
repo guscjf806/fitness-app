@@ -1,0 +1,153 @@
+import 'package:fitness_app/data/mock_stats.dart';
+import 'package:fitness_app/logic/workout_stats.dart';
+import 'package:fitness_app/screens/records.dart';
+import 'package:fitness_app/state/demo_state.dart';
+import 'package:fitness_app/state/workout_session.dart';
+import 'package:fitness_app/theme/app_theme.dart';
+import 'package:fitness_app/widgets/charts.dart';
+import 'package:fitness_app/widgets/stale_session.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'finders.dart';
+
+/// 통계 그래프 (사용자 결정 2026-12-24)
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    demo.logout();
+    demo.switchRole('user');
+    resetStaleSessionAsk();
+  });
+  tearDown(() {
+    demo.logout();
+    demo.dateOverride = DateTime(2026, 12, 7);
+  });
+
+  WorkoutSession session({String kg = '40', DateTime? at}) {
+    final bench = SessionExercise('벤치프레스', '8~12개', 3);
+    bench.sets[0]..kg = kg..reps = '10'..done = true;
+    bench.sets[1]..kg = '42,5'..reps = '8'..done = true;
+    bench.sets[2].kg = '60'; // 체크하지 않은 세트
+    final push = SessionExercise('푸시업', '10개', 1)..sets.first.done = true;
+    return WorkoutSession([bench, push], atHome: false, startedAt: at);
+  }
+
+  test('운동을 끝내면 체크한 세트만 그날 기록으로 남고, 완료를 취소하면 빠진다', () {
+    demo.session = session();
+    demo.update(demo.markWorkoutDone);
+    final r = demo.workoutHistory.values.single;
+    expect(r.items.first.sets, [(kg: 40.0, reps: 10), (kg: 42.5, reps: 8)]);
+    expect(r.items.last.sets, [(kg: null, reps: 10)], reason: '맨몸은 무게가 없다');
+    demo.update(demo.unmarkWorkoutDone);
+    expect(demo.workoutHistory, isEmpty);
+    expect(demo.session, isNotNull);
+  });
+
+  test('어제 운동으로 남긴 기록도 들어가고, 되돌리면 빠진다', () {
+    final s = demo.session = session(at: DateTime.now().subtract(const Duration(days: 1)));
+    demo.keepStaleSession();
+    expect(demo.workoutHistory, hasLength(1));
+    demo.undoKeepSession(s, hadRecord: false, weights: {});
+    expect(demo.workoutHistory, isEmpty);
+  });
+
+  test('기록은 앱을 다시 켜도 남고, 로그아웃하면 지워진다', () async {
+    demo.session = session();
+    demo.update(demo.markWorkoutDone);
+    demo.weightLogs = [WeightLog(DateTime(2026, 12, 1), 72.5)];
+    await demo.save();
+    demo.workoutHistory.clear();
+    demo.weightLogs = [];
+    await demo.load();
+    expect(demo.workoutHistory.values.single.items.first.sets.last, (kg: 42.5, reps: 8));
+    expect((demo.weightLogs.single.day, demo.weightLogs.single.kg), (DateTime(2026, 12, 1), 72.5));
+    demo.logout();
+    expect(demo.workoutHistory, isEmpty);
+  });
+
+  test('예전에 저장한 몸무게 날짜도 읽는다', () {
+    final today = DateTime(2027, 1, 5);
+    expect(WeightLog.parse('12월 24일|71.2', today)!.day, DateTime(2026, 12, 24));
+    expect(WeightLog.parse('1월 3일|71.2', today)!.day, DateTime(2027, 1, 3));
+    expect(WeightLog.parse('깨진 값', today), isNull);
+  });
+
+  test('지난주에 적은 몸무게는 고치지 않고 새로 쌓는다', () {
+    demo.dateOverride = DateTime(2026, 12, 7); // 월요일
+    demo.weightLogs = [WeightLog(DateTime(2026, 12, 6), 72)];
+    expect(demo.weightLoggedThisWeek, isFalse);
+    demo.weightLogs = [WeightLog(DateTime(2026, 12, 7), 72)];
+    expect(demo.weightLoggedThisWeek, isTrue);
+  });
+
+  Future<void> openStats(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 9000);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const RecordsScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(findText('통계'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('맨몸 운동은 무게 그래프 없이 개수만, 버티기는 초로 비교한다', (tester) async {
+    WorkoutRecord plank(int day, List<int> sec) =>
+        WorkoutRecord(DateTime(2026, 12, day), [ExerciseRecord('플랭크', [for (final s in sec) (kg: null, reps: s)], unit: '초')]);
+    demo.workoutHistory.addAll({'a': plank(1, [30, 30, 30]), 'b': plank(4, [40, 35])});
+    await openStats(tester);
+    expect(find.byType(TrendLine), findsNothing);
+    expect(findText('75초'), findsOneWidget);
+    expect(findText('지난번보다 15초 적어요'), findsOneWidget);
+    final bars = tester.widget<SetCompareBars>(find.byType(SetCompareBars));
+    expect((bars.before.length, bars.now.length), (3, 2));
+  });
+
+  test('부위별 세트는 월요일부터 세고, 삼두·이두는 팔로 묶는다', () {
+    WorkoutRecord on(int day, String name, int sets) =>
+        WorkoutRecord(DateTime(2026, 12, day), [ExerciseRecord(name, [for (var i = 0; i < sets; i++) (kg: 10, reps: 10)])]);
+    final parts = setsByPart([on(6, '벤치프레스', 9), on(7, '벤치프레스', 4), on(13, '트라이셉스 푸시다운', 3), on(14, '벤치프레스', 2)], DateTime(2026, 12, 16));
+    expect(parts, {'가슴': (4, 2), '팔': (3, 0)});
+  });
+
+  test('눈금은 값을 모두 담고 여섯 줄을 넘지 않는다', () {
+    for (final v in [[71.2, 73.8], [40.0, 47.5], [50.0, 50.0], [0.0, 0.0], [20.0, 180.0], [2.5, 100.0]]) {
+      final (low, high, step) = chartScale(v);
+      expect(low, lessThanOrEqualTo(v.first));
+      expect(high, greaterThan(v.last));
+      expect((high - low) / step, lessThanOrEqualTo(5));
+    }
+  });
+
+  testWidgets('기록이 없으면 그래프 대신 안내가 보인다', (tester) async {
+    await openStats(tester);
+    expect(find.byType(TrendLine), findsNothing);
+    expect(findTextContaining('몸무게를 두 번 이상 기록하면'), findsOneWidget);
+    expect(findTextContaining('같은 운동을 두 번 이상'), findsOneWidget);
+  });
+
+  testWidgets('종목을 고르면 그래프가 바뀌고, 점을 누르면 그날 값이 보인다', (tester) async {
+    demo.weightLogs = exampleWeightLogs(demo.today);
+    for (final r in exampleHistory(demo.today)) {
+      demo.workoutHistory['${r.day}'] = r;
+    }
+    await openStats(tester);
+    expect(find.byType(TrendLine), findsNWidgets(2));
+    expect(findText('첫 점보다 2.6 kg 줄었어요'), findsOneWidget);
+    expect(findText('첫 점보다 7.5 kg 무거워졌어요'), findsOneWidget);
+    // 개수 2안: 지난번과 세트별로 비교
+    final last = exercisePoints(exampleHistory(demo.today), '벤치프레스');
+    expect(findText('${last.last.total}회'), findsOneWidget);
+    expect(tester.widget<SetCompareBars>(find.byType(SetCompareBars)).before, last[6].reps);
+    await tester.tap(findText('랫풀다운'));
+    await tester.pumpAndSettle();
+    expect(findText('첫 점보다 10 kg 무거워졌어요'), findsOneWidget);
+    final box = tester.getRect(find.byType(TrendLine).first);
+    await tester.tapAt(box.centerLeft + const Offset(40, 0));
+    await tester.pumpAndSettle();
+    expect(findText('73.8 kg'), findsOneWidget);
+    expect(findText('10월 19일 기록'), findsOneWidget);
+  });
+}

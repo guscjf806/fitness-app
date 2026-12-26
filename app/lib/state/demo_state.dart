@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
 import '../data/mock_data.dart';
+import '../data/mock_stats.dart';
 import '../logic/intensity.dart';
 import '../logic/meal_cost.dart';
 import '../logic/pt_booking.dart';
@@ -21,9 +22,25 @@ final demoNavigatorKey = GlobalKey<NavigatorState>();
 final demo = DemoState();
 
 class WeightLog {
-  const WeightLog(this.date, this.kg);
-  final String date;
+  const WeightLog(this.day, this.kg);
+  final DateTime day;
   final double kg;
+
+  /// '12월 24일'
+  String get date => '${day.month}월 ${day.day}일';
+
+  /// 예전에는 '12월 24일'로만 저장했다. 오늘을 넘지 않는 가장 가까운 해로 읽는다
+  static WeightLog? parse(String saved, DateTime today) {
+    final [text, ...rest] = saved.split('|');
+    final kg = rest.isEmpty ? null : double.tryParse(rest.last);
+    var day = DateTime.tryParse(text);
+    if (RegExp(r'^(\d+)월 (\d+)일$').firstMatch(text) case final m?) {
+      final month = int.parse(m[1]!), date = int.parse(m[2]!);
+      day = DateTime(today.year, month, date);
+      if (day.isAfter(today)) day = DateTime(today.year - 1, month, date);
+    }
+    return kg == null || day == null ? null : WeightLog(day, kg);
+  }
 }
 
 /// 식단표 칼로리에 고른 먹은 양을 곱한 값 (디자인 리뷰 12/17 #4)
@@ -123,15 +140,27 @@ class DemoState extends ChangeNotifier {
   void markWorkoutDone() {
     workoutDone = true;
     if (session == null || staleSession) return;
+    _keepHistory(session!);
     finishedSession = session;
     session = null;
   }
 
   void unmarkWorkoutDone() {
     workoutDone = false;
+    if (finishedSession case final s?) workoutHistory.remove(_day(s.startedAt));
     session ??= finishedSession;
     finishedSession = null;
   }
+
+  /// 날짜별 운동 기록. 통계 그래프에 쓴다 (사용자 요청 2026-12-24)
+  final Map<String, WorkoutRecord> workoutHistory = {};
+  void _keepHistory(WorkoutSession s) {
+    if (WorkoutRecord.of(s) case final r?) workoutHistory[_day(r.day)] = r;
+  }
+
+  /// 통계에 보여 줄 기록. 둘러보기는 예시를 보여 준다
+  List<WorkoutRecord> get shownHistory => isGuest ? exampleHistory(today) : workoutHistory.values.toList();
+  List<WeightLog> get shownWeightLogs => isGuest ? exampleWeightLogs(today) : weightLogs;
   bool workoutDone = false;
   bool restMode = false;
 
@@ -507,7 +536,9 @@ class DemoState extends ChangeNotifier {
   /// 이번 주 운동하는 날 수 (쉬는 날 제외)
   int get workoutDaysThisWeek => week.where((d) => !d.isRest).length;
 
-  bool get weightLoggedThisWeek => weightLogs.isNotEmpty;
+  /// 이번 주(월요일부터)에 적었는지. 지난주 기록이면 새로 적는다. 전에는 늘 앞 기록을 덮어써서 쌓이지 않았다
+  bool get weightLoggedThisWeek =>
+      weightLogs.isNotEmpty && !weightLogs.last.day.isBefore(DateTime(today.year, today.month, today.day - (today.weekday - 1)));
   /// 오늘 식단표에서 '먹었어요'를 누른 끼니 (결정 d1101-3)
   final Set<String> eatenMeals = {};
 
@@ -634,6 +665,7 @@ class DemoState extends ChangeNotifier {
     allergyNote = '';
     painAreas = [];
     weightLogs = [];
+    workoutHistory.clear();
     // 다음 사람에게 앞사람 기록이 보이지 않게 계정에 속한 값을 모두 지운다 (리뷰 11/07 #3). 로그인 방법 안내는 남긴다
     currentIntensity = '중';
     desiredIntensity = '중';
@@ -747,8 +779,9 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('lastWeights', [for (final e in lastWeights.entries) '${e.key}|${e.value}']);
     await p.setStringList('allergies', allergies);
     await p.setStringList('painAreas', painAreas);
-    await p.setStringList('weightLogs', [for (final w in weightLogs) '${w.date}|${w.kg}']);
+    await p.setStringList('weightLogs', [for (final w in weightLogs) '${w.day.toIso8601String()}|${w.kg}']);
     await p.setStringList('extraWorkoutDays', extraWorkoutDays.toList());
+    await p.setStringList('workoutHistory', [for (final r in workoutHistory.values) jsonEncode(r.toJson())]);
     // 이번 달 AI 사용 횟수는 달과 함께. 새로고침해도 이어지고, 달이 바뀌면 0부터 (리뷰 12/10 #4)
     await p.setString('aiUsedMonth', _month(DateTime.now()));
     await p.setInt('aiUsed', aiUsed);
@@ -804,7 +837,10 @@ class DemoState extends ChangeNotifier {
   }
 
   void keepStaleSession() => update(() {
-        if (session case final s?) extraWorkoutDays.add(_day(s.startedAt));
+        if (session case final s?) {
+          extraWorkoutDays.add(_day(s.startedAt));
+          _keepHistory(s);
+        }
         for (final x in session?.items ?? const <SessionExercise>[]) {
           final kg = x.sets.where((s) => s.done && s.kg.trim().isNotEmpty).lastOrNull?.kg.trim();
           if (kg != null) lastWeights[x.name] = kg;
@@ -816,6 +852,7 @@ class DemoState extends ChangeNotifier {
   void undoKeepSession(WorkoutSession s, {required bool hadRecord, required Map<String, String> weights}) => update(() {
         session = s;
         if (!hadRecord) extraWorkoutDays.remove(_day(s.startedAt));
+        workoutHistory.remove(_day(s.startedAt));
         lastWeights
           ..clear()
           ..addAll(weights);
@@ -970,8 +1007,14 @@ class DemoState extends ChangeNotifier {
       ..addAll(p.getStringList('extraWorkoutDays') ?? const []);
     weightLogs = [
       for (final s in p.getStringList('weightLogs') ?? <String>[])
-        WeightLog(s.split('|').first, double.tryParse(s.split('|').last) ?? 0),
+        ?WeightLog.parse(s, today),
     ];
+    workoutHistory.clear();
+    for (final s in p.getStringList('workoutHistory') ?? const <String>[]) {
+      try {
+        if (WorkoutRecord.fromJson(jsonDecode(s)) case final r?) workoutHistory[_day(r.day)] = r;
+      } catch (_) {} // 한 줄이 깨져도 나머지는 살린다
+    }
     // 오늘 체크·완료·먹은 끼니는 같은 날에만 이어 받는다. 날짜가 바뀌면 빈 채로 시작하고, 완료한 운동은 그 날짜의 기록으로 남긴다 (리뷰 12/19 #1)
     stateDay = DateTime.now();
     final savedDay = p.getString('workoutDay');

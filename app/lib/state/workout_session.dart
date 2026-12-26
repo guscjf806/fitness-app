@@ -112,3 +112,60 @@ class WorkoutSession {
   int get doneSets => items.fold(0, (t, x) => t + x.sets.where((s) => s.done).length);
   int get totalSets => items.fold(0, (t, x) => t + x.sets.length);
 }
+
+/// 끝낸 운동 하루치. 내 기록 > 통계의 그래프에 쓴다 (사용자 요청 2026-12-24). 체크한 세트만 남긴다
+class WorkoutRecord {
+  const WorkoutRecord(this.day, this.items);
+  final DateTime day;
+  final List<ExerciseRecord> items;
+
+  /// 체크한 세트가 없으면 null
+  static WorkoutRecord? of(WorkoutSession s) {
+    final items = [
+      for (final x in s.items)
+        if (x.sets.any((e) => e.done))
+          ExerciseRecord(x.name, [
+            for (final e in x.sets)
+              if (e.done) (kg: x.bodyweight ? null : _number(e.kg), reps: _number(e.reps)?.round() ?? 0),
+          ], unit: x.unit),
+    ];
+    final d = s.startedAt;
+    return items.isEmpty ? null : WorkoutRecord(DateTime(d.year, d.month, d.day), items);
+  }
+
+  static double? _number(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
+
+  Map<String, Object?> toJson() => {
+        'day': day.toIso8601String(),
+        'items': [
+          for (final x in items)
+            {
+              'name': x.name,
+              'unit': x.unit,
+              'sets': [for (final s in x.sets) [s.kg, s.reps]],
+            },
+        ],
+      };
+
+  /// 저장한 값이 깨져 있으면 null
+  static WorkoutRecord? fromJson(Object? json) {
+    try {
+      final m = json as Map<String, dynamic>;
+      return WorkoutRecord(DateTime.parse(m['day'] as String), [
+        for (final x in m['items'] as List)
+          ExerciseRecord(x['name'] as String, [for (final s in x['sets'] as List) (kg: (s[0] as num?)?.toDouble(), reps: s[1] as int)], unit: x['unit'] as String),
+      ]);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+class ExerciseRecord {
+  const ExerciseRecord(this.name, this.sets, {this.unit = '회'});
+  final String name;
+
+  /// 버티기 운동이면 '초', 아니면 '회'
+  final String unit;
+  final List<({double? kg, int reps})> sets;
+}
