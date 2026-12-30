@@ -74,7 +74,7 @@ class InfoTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.sPlus, vertical: AppSpace.xs),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
         decoration: ShapeDecoration(
           shape: const StadiumBorder(),
           color: caution ? AppColors.cautionSoft : AppColors.surface,
@@ -125,7 +125,7 @@ class LoadingView extends StatelessWidget {
 
 /// 빨간 큰 경고 상자 (디자인 리뷰 10/28 #3). [caution]이면 덜 급한 주황 '주의' 상자
 class WarningBox extends StatelessWidget {
-  const WarningBox(this.text, {super.key, this.top = 12, this.caution = false, this.detail, this.details = const []});
+  const WarningBox(this.text, {super.key, this.top = AppSpace.m, this.caution = false, this.detail, this.details = const []});
   final String text;
   final double top;
   final bool caution;
@@ -140,7 +140,7 @@ class WarningBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.only(top: top),
-      padding: const EdgeInsets.all(AppSpace.mPlus),
+      padding: const EdgeInsets.all(AppSpace.l),
       decoration: BoxDecoration(
         color: caution ? AppColors.cautionSoft : AppColors.warningSoft,
         borderRadius: BorderRadius.circular(AppRadius.box),
@@ -151,7 +151,7 @@ class WarningBox extends StatelessWidget {
         Icon(caution ? Icons.info_outline_rounded : Icons.warning_amber_rounded,
             color: caution ? AppColors.caution : AppColors.warning,
             size: scaledIcon(context, 26, max: 40)),
-        const SizedBox(width: AppSpace.sPlus),
+        const SizedBox(width: AppSpace.m),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // 큰 글씨에서 낱말 중간에서 끊기지 않게 (디자인 리뷰 11/13 #2)
@@ -212,7 +212,7 @@ class MealPostStatus extends StatelessWidget {
         // 멈춘 것처럼 보이지 않게 작은 로딩 원을 앞에 둔다 (디자인 리뷰 11/17 #3)
         MealReplyState.pending => const Row(children: [
             InlineSpinner(),
-            SizedBox(width: AppSpace.xsPlus),
+            SizedBox(width: AppSpace.s),
             Flexible(child: Muted('AI 답변을 받는 중이에요', bottom: 0)),
           ]),
         MealReplyState.newReply => const Text('답변 왔어요', style: AppText.captionAccent),

@@ -122,7 +122,8 @@ class _WorkoutTabState extends State<WorkoutTab> {
           selected: weekday,
           today: demo.todayIndex,
           onSelect: (i) => setState(() => weekday = i)),
-      H2(demo.place == '둘 다' && !day.isRest ? '${day.title} (${day.atHome ? '집' : '헬스장'})' : (demo.beforeStart(weekday) ? '시작 전' : day.title), top: 0),
+      SlideOnChange(value: weekday, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      H2(demo.place == '둘 다' && !day.isRest ? '${day.title} (${day.atHome ? '집' : '헬스장'})' : (demo.beforeStart(weekday) ? '시작 전' : day.title), top: AppSpace.s),
       if (!day.isRest)
         Builder(builder: (_) {
           final rule = demo.intensityRule;
@@ -161,6 +162,7 @@ class _WorkoutTabState extends State<WorkoutTab> {
                 : () => demo.update(() => demo.checkedAdded.contains(name) ? demo.checkedAdded.remove(name) : demo.checkedAdded.add(name)),
             onRemove: demo.workoutDone ? null : () => _removeAdded(name),
           ),
+      ])),
       // 완료한 뒤 추가하면 체크도 빼기도 못 하니 감춘다. '완료 취소'하면 다시 보인다 (디자인 리뷰 12/21 #1)
       // 일지 '+ 종목 추가'·운동 중 '+ 세트 추가'와 같은 연한 버튼으로 (디자인 리뷰 12/06 #1)
       // 추가한 운동은 늘 오늘 루틴에 들어간다. 어제 완료 버튼과 헷갈리는 칸에서는 감추고, 다른 요일에서는 이름으로 알린다 (디자인 리뷰 12/24 #2)
@@ -238,7 +240,7 @@ class _WorkoutDoneCard extends StatelessWidget {
         ),
       );
 
-  Widget _undo() => TextButton(onPressed: onUndo, child: const Text('완료 취소'));
+  Widget _undo() => EndTextButton('완료 취소', onPressed: onUndo);
 }
 
 /// 루틴 한 줄: 동그라미를 누르면 체크, 나머지를 누르면 운동 방법(S22)
@@ -261,22 +263,18 @@ class _ExerciseRow extends StatelessWidget {
     final painHit = info == null ? const <String>[] : info.avoidFor.where(demo.painAreas.contains).toList();
     return LineRow(
       rightBelowOnLargeText: true,
+      hasControl: showCheck || onRemove != null,
       onTap: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: name),
       left: Row(children: [
         // 손가락으로 누르기 쉽게 누르는 자리를 48px로 (디자인 리뷰 10/28 #1)
         if (showCheck) ...[
-          InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onCheck,
-            child: SizedBox(width: 48, height: 48, child: Center(child: CheckCircle(checked))),
-          ),
-          const SizedBox(width: AppSpace.xs),
+          CheckButton(checked, onPressed: onCheck, alignment: Alignment.centerLeft),
         ],
         ExerciseThumb(name),
-        const SizedBox(width: AppSpace.sPlus),
+        const SizedBox(width: AppSpace.m),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            WordText(name), // 큰 글씨에서 단어 중간에 끊기지 않게 (디자인 리뷰 12/20 #3)
+            WordText(name, style: AppText.bodyStrong), // 큰 글씨에서 단어 중간에 끊기지 않게 (디자인 리뷰 12/20 #3)
             if (painHit.isNotEmpty) PainTag(painHit),
           ]),
         ),
@@ -305,13 +303,13 @@ class _IntensityGuide extends StatelessWidget {
     // 평소엔 한 줄로 접어 두고 누르면 펼친다 (결정 d1030-3). 강도를 낮춰 시작한다는 안내는 늘 보인다
     return AppCard(
       // 접는 줄에 이미 높이 48이 있어 위아래 여백을 겹치지 않는다
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.mPlus),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
       child: FoldTile(
         title: WordText('강도 $applied · 세트 사이 휴식 ${rule.restText}', style: AppText.bodyStrong),
         subtitle: applied != demo.desiredIntensity
             ? Muted('첫 $rampUpWeeks주는 \'중\', 그다음 \'${demo.desiredIntensity}\'', bottom: 0)
             : null,
-        children: [Muted('무게: 마지막 세트 뒤에 ${rule.repsInReserve} 더 할 수 있을 만큼', bottom: AppSpace.mPlus)],
+        children: [Muted('무게: 마지막 세트 뒤에 ${rule.repsInReserve} 더 할 수 있을 만큼', bottom: AppSpace.l)],
       ),
     );
   }

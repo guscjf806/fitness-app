@@ -154,7 +154,7 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> with MemberWriter {
             SuperSetGroup(superSetLabel(size), inCard: true, children: [for (var i = at; i < at + size; i++) _row(m, r, i)])
           else
             _row(m, r, at),
-        Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => _edit(m, r, null), child: const Text('+ 운동 추가'))),
+        Align(alignment: Alignment.centerRight, child: EndTextButton('+ 운동 추가', onPressed: () => _edit(m, r, null))),
         if (r.checks.isNotEmpty) WarningBox('확인해 주세요', caution: true, details: r.checks),
         if (r.reason.isNotEmpty) ...[const H2('이렇게 짠 이유'), WordText(r.reason)],
         AppButton('글로 복사', kind: ButtonKind.soft, onPressed: () => _copy(m, r)),
@@ -233,7 +233,7 @@ class _ClassItemSheetState extends State<_ClassItemSheet> {
           decoration: InputDecoration(floatingLabelBehavior: FloatingLabelBehavior.always, labelText: '운동 이름', hintText: '예: 티바 로우', errorText: nameError),
           onChanged: (_) => setState(() => nameError = null),
         ),
-        Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _pick, child: const Text('목록에서 고르기'))),
+        Align(alignment: Alignment.centerRight, child: EndTextButton('목록에서 고르기', onPressed: _pick)),
         TextField(
           controller: dose,
           decoration: InputDecoration(floatingLabelBehavior: FloatingLabelBehavior.always, labelText: '최대 무게 · 최대 개수 (선택)', hintText: '40키로 20개', errorText: doseError, errorMaxLines: 2),

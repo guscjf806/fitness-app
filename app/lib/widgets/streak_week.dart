@@ -64,9 +64,11 @@ class StreakWeek extends StatelessWidget {
           // 큰 글씨·좁은 폰에서 동그라미가 서로 붙지 않게 한 칸 폭보다 작게, 윗선은 나란히 (디자인 리뷰 12/19 #2)
           child: LayoutBuilder(builder: (context, box) {
             final size = math.min(wanted, box.maxWidth / 7 - AppSpace.xs);
-            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // 첫 동그라미와 마지막 동그라미가 글·카드의 양 끝선에 닿게
+            return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
               for (var k = 6; k >= 0; k--)
-                Expanded(
+                SizedBox(
+                  width: size,
                   child: _Day(
                     name: recentDayName(k),
                     mark: marks[k],

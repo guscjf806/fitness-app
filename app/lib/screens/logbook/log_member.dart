@@ -120,7 +120,7 @@ class LogDetailScreen extends StatelessWidget {
         // 글이 길어도 그림은 이름 옆에
         left: Row(crossAxisAlignment: doses.length > 1 || item.desc.isNotEmpty ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
           ExerciseThumb(item.name),
-          const SizedBox(width: AppSpace.sPlus),
+          const SizedBox(width: AppSpace.m),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               WordText(item.name),
@@ -146,7 +146,7 @@ class LogDetailScreen extends StatelessWidget {
         // 묶음이 어디서 끝나는지 보이게 카드 하나로 감싼다 (디자인 리뷰 12/29 #2)
         if (size > 1) ...[
           // 위 종목의 구분선에 붙지 않게
-          if (start > 0) const SizedBox(height: AppSpace.sPlus),
+          if (start > 0) const SizedBox(height: AppSpace.m),
           SuperSetGroup(superSetLabel(size), children: [for (final item in log.items.sublist(start, start + size)) _item(context, item)]),
         ] else
           _item(context, log.items[start]),
@@ -165,14 +165,14 @@ class LogDetailScreen extends StatelessWidget {
                 const Center(child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 44)),
                 Positioned(
                   left: 12,
-                  bottom: AppSpace.sPlus,
+                  bottom: AppSpace.m,
                   child: Text(log.videos[j].name, style: AppText.small.copyWith(color: Colors.white)),
                 ),
               ]),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpace.xsPlus),
+            padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
             child: Row(children: [
               // '서버 보관 만료' 대신 쉬운 말로, 3일 이하면 경고색 (리뷰 11/02 #7)
               // PT 중에는 계속 보관, PT가 끝나면 30일 뒤 지운다 (사용자 결정 2026-11-19)
@@ -202,7 +202,7 @@ class LogDetailScreen extends StatelessWidget {
       if (log.edited) const Muted('선생님이 보낸 뒤에 고친 일지예요.', top: AppSpace.s),
       // 다른 강조 카드와 같은 모양 (디자인 리뷰 10/28 #6)
       Padding(
-        padding: const EdgeInsets.only(top: AppSpace.sPlus),
+        padding: const EdgeInsets.only(top: AppSpace.m),
         child: AppCard(
           accent: true,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

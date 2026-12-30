@@ -58,26 +58,25 @@ class AppColors {
   static const kakaoText = Color(0xFF191600);
 }
 
-/// 여백은 여기서만 정한다 (디자인 리뷰 11/02 #4). 화면 바깥 여백부터 옮기는 중
+/// 여백은 2·4·8·12·16·24 여섯 가지만 쓴다. 비슷한 값을 새로 만들지 않는다 (사용자 요청 2026-12-30).
+/// 무엇에 쓰는지: xs 붙어 있는 글, s 같은 묶음 안·카드 사이, m 그림과 글 사이·버튼 위, l 화면과 카드의 안쪽, xl 창 위아래
 class AppSpace {
-  /// 화면 왼쪽·오른쪽 바깥 여백
-  static const double page = 18;
-
-  /// 스크롤 맨 아래 여백
-  static const double pageBottom = 28;
-
-  /// 바텀시트 왼쪽·오른쪽 여백
-  static const double sheet = 20;
-
   static const double xxs = 2;
   static const double xs = 4;
-  static const double xsPlus = 6;
   static const double s = 8;
-  static const double sPlus = 10;
   static const double m = 12;
-  static const double mPlus = 14;
   static const double l = 16;
   static const double xl = 24;
+
+  /// 화면과 창의 왼쪽·오른쪽 여백. 둘이 같아야 창이 올라와도 글 시작선이 맞는다
+  static const double page = l;
+  static const double sheet = page;
+
+  /// 스크롤 맨 아래 여백
+  static const double pageBottom = xl;
+
+  /// 묶음 제목(H2) 위 여백. 바로 위 카드나 줄의 아래 여백과 합쳐 보이는 값이라 여기서만 정한다
+  static const double section = 20;
 }
 
 /// 모서리 둥글기는 여기서만 정한다 (디자인 리뷰 10/31 #5)
@@ -226,7 +225,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         isDense: true,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.l),
         border: roundedBorder,
         enabledBorder: roundedBorder,
         focusedBorder: roundedBorder.copyWith(

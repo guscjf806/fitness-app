@@ -42,7 +42,7 @@ class LogMemoCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: WordText('메모를 ${r.items.length}종목으로 정리했어요', style: AppText.bodyStrong)),
-            TextButton(onPressed: onReopen, child: const Text('메모 고치기')),
+            EndTextButton('메모 고치기', onPressed: onReopen),
           ]),
           // 다른 회원의 메모를 잘못 붙이면 그 회원에게 가지 않게 알린다
           if (other) WarningBox("메모에는 '${r.member}'님이라고 적혀 있어요", top: 0, detail: '지금은 $member 회원님 일지예요. 받는 회원이 맞는지 확인해 주세요.'),

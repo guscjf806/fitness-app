@@ -18,7 +18,7 @@ enum ButtonKind { primary, soft, quiet, danger }
 
 class AppButton extends StatelessWidget {
   const AppButton(this.label,
-      {super.key, required this.onPressed, this.kind = ButtonKind.primary, this.top = 12, this.selected = false});
+      {super.key, required this.onPressed, this.kind = ButtonKind.primary, this.top = AppSpace.m, this.selected = false});
   final String label;
   final VoidCallback? onPressed;
   final ButtonKind kind;
@@ -48,14 +48,14 @@ class AppButton extends StatelessWidget {
         // 큰 글씨에서 단어 중간에 끊기지 않게 (디자인 리뷰 11/07 #3)
         // 두 줄이 되어도 글자가 버튼 위아래 끝에 닿지 않게 (디자인 리뷰 12/27 #2)
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.xsPlus),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
           child: !selected
               ? WordText(label, textAlign: TextAlign.center)
               : Semantics(
                   selected: true,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.check, size: scaledIcon(context, 18)),
-                    const SizedBox(width: AppSpace.xsPlus),
+                    const SizedBox(width: AppSpace.s),
                     Flexible(child: WordText(label, textAlign: TextAlign.center)),
                   ]),
                 ),
@@ -100,6 +100,34 @@ class DangerTextButton extends StatelessWidget {
       );
 }
 
+/// 줄이나 카드의 오른쪽 끝에 두는 글자 버튼. 글자가 화살표·숫자와 같은 오른쪽 끝선에 서고, 누르는 자리는 48px 그대로.
+/// 가운데나 확인 창에는 보통 TextButton을 쓴다
+class EndTextButton extends StatelessWidget {
+  const EndTextButton(this.label, {super.key, required this.onPressed, this.icon, this.danger = false, this.semanticsLabel});
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool danger;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+        style: TextButton.styleFrom(
+          foregroundColor: danger ? AppColors.warningText : null,
+          padding: const EdgeInsets.only(left: AppSpace.m),
+          alignment: Alignment.centerRight,
+        ),
+        onPressed: onPressed,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[
+            Icon(icon, size: scaledIcon(context, 20, max: 32)),
+            const SizedBox(width: AppSpace.xs),
+          ],
+          Flexible(child: Text(keepWords(label), semanticsLabel: semanticsLabel ?? label)),
+        ]),
+      );
+}
+
 /// '더 보기' 글자 링크: 글자 + 화살표 아이콘. 목록 줄의 화살표와 같은 모양 (디자인 리뷰 10/31 #2)
 class MoreLink extends StatelessWidget {
   const MoreLink(this.text, {super.key, this.color = AppColors.primaryDark});
@@ -130,11 +158,11 @@ class Seg extends StatelessWidget {
     // 아주 큰 글씨에서 3개 이상이면 위아래로 쌓는다 (디자인 리뷰 11/13 #3, 세트 버튼과 같은 기준)
     final stack = options.length >= 3 && isLargeText(context);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.m),
+      padding: const EdgeInsets.only(top: AppSpace.s, bottom: AppSpace.m),
       child: stack
           ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (var i = 0; i < options.length; i++) ...[
-                if (i > 0) const SizedBox(height: AppSpace.xsPlus),
+                if (i > 0) const SizedBox(height: AppSpace.s),
                 button(i),
               ],
             ])
@@ -145,7 +173,7 @@ class Seg extends StatelessWidget {
                 children: [
                   // 버튼 사이만 띄워서 양 끝이 카드·입력 칸과 줄이 맞게 (디자인 리뷰 11/06 #7)
                   for (var i = 0; i < options.length; i++) ...[
-                    if (i > 0) const SizedBox(width: AppSpace.xsPlus),
+                    if (i > 0) const SizedBox(width: AppSpace.s),
                     Expanded(child: button(i)),
                   ],
                 ],
@@ -167,7 +195,7 @@ class PageTabs extends StatelessWidget {
     const line = BorderSide(color: AppColors.primary, width: 1.5);
     const radius = BorderRadius.vertical(top: Radius.circular(AppRadius.small));
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.s),
+      padding: const EdgeInsets.only(top: AppSpace.s, bottom: AppSpace.s),
       child: IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final o in options)
@@ -274,22 +302,35 @@ class ChipWrap extends StatelessWidget {
 }
 
 /// 옆으로 밀어 전날·다음 날로 옮긴다. 요일 칩을 정확히 누르지 않아도 되게
-class DaySwipe extends StatelessWidget {
-  const DaySwipe({super.key, required this.day, required this.onChanged, required this.child});
+class DaySwipe extends StatefulWidget {
+  const DaySwipe({super.key, required this.day, required this.onChanged, required this.child, this.count = 7});
+
+  /// 넘길 수 있는 칸 수. 운동 진행에서는 종목 수
+  final int count;
   final int day;
   final ValueChanged<int> onChanged;
   final Widget child;
 
   @override
+  State<DaySwipe> createState() => _DaySwipeState();
+}
+
+class _DaySwipeState extends State<DaySwipe> {
+  double _moved = 0;
+
+  @override
   Widget build(BuildContext context) => GestureDetector(
+        onHorizontalDragStart: (_) => _moved = 0,
+        onHorizontalDragUpdate: (d) => _moved += d.delta.dx,
         onHorizontalDragEnd: (d) {
           final v = d.primaryVelocity ?? 0;
-          // 세로로 스크롤하다 살짝 비낀 것은 넘기지 않는다
-          if (v.abs() < 300) return;
-          final next = day + (v < 0 ? 1 : -1);
-          if (next >= 0 && next < 7) onChanged(next);
+          // 빠르게 튕기거나, 천천히라도 충분히 밀면 넘긴다. 세로로 스크롤하다 살짝 비낀 것은 넘기지 않는다
+          final by = v.abs() >= 300 ? v : (_moved.abs() >= 80 ? _moved : 0);
+          if (by == 0) return;
+          final next = widget.day + (by < 0 ? 1 : -1);
+          if (next >= 0 && next < widget.count) widget.onChanged(next);
         },
-        child: child,
+        child: widget.child,
       );
 }
 
@@ -343,17 +384,14 @@ class DayChips extends StatelessWidget {
           borderRadius: radius,
           onTap: () => onSelect(i),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
-              child: Ink(
-                height: 40,
-                decoration: BoxDecoration(
-                  color: on ? AppColors.primarySoft : AppColors.surface,
-                  borderRadius: radius,
-                  border: Border.all(color: on ? AppColors.primary : AppColors.surface, width: 1.5),
-                ),
-                child: Center(child: Text(day, style: _pickStyle(on))),
+            Ink(
+              height: 40,
+              decoration: BoxDecoration(
+                color: on ? AppColors.primarySoft : AppColors.surface,
+                borderRadius: radius,
+                border: Border.all(color: on ? AppColors.primary : AppColors.surface, width: 1.5),
               ),
+              child: Center(child: Text(day, style: _pickStyle(on))),
             ),
             const SizedBox(height: AppSpace.xxs),
             // 좁은 폰에서 '오늘·휴식'이 옆 칸을 넘지 않게
@@ -374,7 +412,11 @@ class DayChips extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpace.s),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (var i = 0; i < labels.length; i++) Expanded(child: _weekCell(i)),
+          // 칸 사이만 띄워 양 끝이 카드와 줄이 맞게
+          for (var i = 0; i < labels.length; i++) ...[
+            if (i > 0) const SizedBox(width: AppSpace.xs),
+            Expanded(child: _weekCell(i)),
+          ],
         ]),
       );
     }
@@ -386,7 +428,7 @@ class DayChips extends StatelessWidget {
           children: [
             for (var i = 0; i < labels.length; i++)
               Padding(
-                padding: const EdgeInsets.only(right: AppSpace.xsPlus),
+                padding: const EdgeInsets.only(right: AppSpace.s),
                 child: ChoiceChip(
                   label: _label(i),
                   selected: i == selected,
@@ -402,6 +444,48 @@ class DayChips extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [value]가 커지면 오른쪽에서, 작아지면 왼쪽에서 내용이 미끄러져 들어온다. 요일이나 종목을 넘긴 방향이 보이게
+class SlideOnChange extends StatefulWidget {
+  const SlideOnChange({super.key, required this.value, required this.child});
+  final int value;
+  final Widget child;
+
+  @override
+  State<SlideOnChange> createState() => _SlideOnChangeState();
+}
+
+class _SlideOnChangeState extends State<SlideOnChange> with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 220), value: 1);
+  late final _eased = CurvedAnimation(parent: _motion, curve: Curves.easeOutCubic);
+  double _from = 0;
+
+  @override
+  void didUpdateWidget(SlideOnChange old) {
+    super.didUpdateWidget(old);
+    if (widget.value == old.value || MediaQuery.disableAnimationsOf(context)) return;
+    _from = widget.value > old.value ? 40 : -40;
+    _motion.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _eased.dispose();
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _eased,
+        builder: (_, child) => Opacity(
+          // 완전히 비었다 나타나면 깜빡여 보여서 반쯤 보이는 데서 시작한다
+          opacity: .5 + _eased.value / 2,
+          child: Transform.translate(offset: Offset(_from * (1 - _eased.value), 0), child: child),
+        ),
+        child: widget.child,
+      );
 }
 
 /// 톡 튀어나오는 움직임. 완료·선택을 알림 띠 대신 누른 자리에서 알린다.
@@ -486,7 +570,7 @@ class ViewTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.m),
+      padding: const EdgeInsets.only(top: AppSpace.s, bottom: AppSpace.m),
       child: DecoratedBox(
         // 전체 바닥 선 위에 고른 칸의 굵은 밑줄이 겹쳐 보인다
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),

@@ -51,7 +51,7 @@ class _MealTabState extends State<MealTab> {
         const GuestBanner(),
         DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: _setDay),
         altToggle,
-        for (final m in meals) _MealCard(m, showAlt: showAlt),
+        SlideOnChange(value: day, child: Column(children: [for (final m in meals) _MealCard(m, showAlt: showAlt)])),
         AppButton('오늘 식단 올리기',
             onPressed: () => requireLogin(context, '식단 사진은 내 계정에만 안전하게 보관하고, AI 답변은 횟수 관리가 필요해서 로그인 후에 쓸 수 있어요.')),
         const Disclaimer(text: '예시 식단은 의료 조언이 아닙니다.'),
@@ -66,7 +66,10 @@ class _MealTabState extends State<MealTab> {
       DayChips(labels: dayLabels, selected: day, today: demo.todayIndex, onSelect: _setDay),
       // 예산을 쓸 때는 값을 견줘 볼 수 있게 대체 음식이 늘 보인다
       if (demo.usesBudget) const Muted(_estimateNote) else altToggle,
-      for (final m in meals) _MealCard(m, canCheck: day == demo.todayIndex, showAlt: showAlt),
+      SlideOnChange(
+        value: day,
+        child: Column(children: [for (final m in meals) _MealCard(m, canCheck: day == demo.todayIndex, showAlt: showAlt)]),
+      ),
       LineRow(
         left: const Text('합계', style: AppText.bodyStrong),
         // 목표와 비교할 수 있게 (리뷰 11/01 #7)
@@ -204,12 +207,26 @@ class _AltToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         Expanded(child: demo.isGuest ? const SizedBox.shrink() : const Muted(_estimateNote, bottom: 0)),
-        TextButton.icon(
-          onPressed: onTap,
-          icon: Icon(open ? Icons.expand_less : Icons.swap_horiz, size: scaledIcon(context, 20, max: 32)),
-          label: Text(open ? '대체 음식 접기' : '대체 음식 보기'),
-        ),
+        EndTextButton(open ? '대체 음식 접기' : '대체 음식 보기', icon: open ? Icons.expand_less : Icons.swap_horiz, onPressed: onTap),
       ]);
+}
+
+/// 펼치면 아래로 부드럽게 늘어나는 줄. 폰에서 동작 줄이기를 켰으면 바로 바뀐다
+class _Folding extends StatelessWidget {
+  const _Folding({required this.open, required this.child});
+  final bool open;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = SizedBox(
+      width: double.infinity,
+      child: open ? Padding(padding: const EdgeInsets.only(top: AppSpace.xxs), child: child) : null,
+    );
+    // 시간이 0인 AnimatedSize는 그리는 중에 오류가 나서 아예 쓰지 않는다
+    if (MediaQuery.disableAnimationsOf(context)) return body;
+    return AnimatedSize(duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic, alignment: Alignment.topLeft, child: body);
+  }
 }
 
 class _MealCard extends StatelessWidget {
@@ -225,11 +242,13 @@ class _MealCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      // '먹었어요' 줄에 이미 높이 48이 있어 아래가 위보다 넓어지지 않게 줄인다
+      padding: EdgeInsets.fromLTRB(AppSpace.l, AppSpace.l, AppSpace.l, canCheck ? AppSpace.xs : AppSpace.l),
       child: Column(children: [
         Row(children: [
           // 음식이 한눈에 많이 보여야 하는 카드라 줄 높이를 늘리지 않는 작은 아이콘
           Icon(mealIcon(meal.title), size: scaledIcon(context, 20, max: 32), color: AppColors.primary),
-          const SizedBox(width: AppSpace.xsPlus),
+          const SizedBox(width: AppSpace.s),
           Expanded(child: Text(meal.title, style: AppText.bodyStrong)),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${meal.kcal} kcal', style: AppText.bodyStrongAccent),
@@ -253,11 +272,8 @@ class _MealCard extends StatelessWidget {
                 ]),
                 // 장 볼 때 보는 정보라 50대 이상도 읽기 쉽게 본문 크기로 (리뷰 11/06 #5, 사용자 선택 14px)
                 // 예산에 맞춰 바꾼 음식은 바뀐 줄 알 수 있게 접지 않는다
-                if (showAlt || demo.usesBudget || f.cheaper)
-                  Padding(
-                  padding: const EdgeInsets.only(top: AppSpace.xxs),
-                  child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g${_altExtra(meal, f)}', style: AppText.bodySub),
-                ),
+                // 펼치고 접을 때 높이가 부드럽게 바뀐다
+                _Folding(open: showAlt || demo.usesBudget || f.cheaper, child: WordText('${f.cheaper ? '예산에 맞춰 바꿨어요 · 원래는' : '없으면 →'} ${f.altName} ${f.altGrams}g${_altExtra(meal, f)}', style: AppText.bodySub)),
               ]),
             ),
           ),

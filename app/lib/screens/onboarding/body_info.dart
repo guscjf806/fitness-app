@@ -40,7 +40,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
       if (demo.isGuest) const Muted('로그인하기 전에는 이 폰에만 저장돼요.'),
       const FieldLabel('성별'),
       Seg(options: const ['남', '여'], value: demo.sex, onChanged: (v) => demo.update(() => demo.sex = v)),
-      if (errors['sex'] != null) Padding(padding: const EdgeInsets.only(bottom: AppSpace.m), child: fieldError(errors['sex'])) else const SizedBox(height: AppSpace.sPlus),
+      if (errors['sex'] != null) Padding(padding: const EdgeInsets.only(bottom: AppSpace.m), child: fieldError(errors['sex'])) else const SizedBox(height: AppSpace.m),
       // 폰에서 라벨이 잘리지 않게 한 줄에 한 칸씩 (리뷰 10/29 #2)
       NumField(label: '키 (cm)', hint: '예: 165', showHint: true, value: demo.height, error: errors['height'], onChanged: (v) => demo.update(() => demo.height = v)),
       const SizedBox(height: AppSpace.m),
@@ -67,7 +67,7 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
         Seg(options: const ['kg', '%'], value: demo.bodyFatUnit, onChanged: (v) => demo.update(() => demo.bodyFatUnit = v)),
       ],
       // 테두리 위에 놓인 칸 이름이 위 버튼이나 설명에 닿지 않게. 성별 아래도 같다 (디자인 리뷰 12/27 #5)
-      const SizedBox(height: AppSpace.sPlus),
+      const SizedBox(height: AppSpace.m),
       _OptionalField(
         label: demo.bodyFatUnit == '%' ? '체지방률 (%, 선택)' : '체지방량 (kg, 선택)',
         hint: demo.bodyFatUnit == '%' ? '예: 25' : '예: 15',

@@ -82,7 +82,7 @@ class HomeTab extends StatelessWidget {
           NameNoteRow(
             name: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.local_fire_department, size: scaledIcon(context, 20, max: 32), color: AppColors.streakFire),
-              const SizedBox(width: AppSpace.xsPlus),
+              const SizedBox(width: AppSpace.s),
               // 기록이 없는데 '연속 0일째'라고 하지 않는다
               Text(demo.streak == 0 ? '오늘부터 시작해요' : '연속 ${demo.streak}일째', style: AppText.bodyStrong),
             ]),
@@ -112,12 +112,12 @@ class HomeTab extends StatelessWidget {
           action: AppButton('쉬기 모드 끄기', kind: ButtonKind.soft, onPressed: () => demo.setRestMode(false)),
         ),
       ] else ...[
-        const H2('오늘의 작은 목표', top: AppSpace.m, icon: Icons.flag_outlined),
+        const H2('오늘의 작은 목표', icon: Icons.flag_outlined),
         for (final g in goals)
           _GoalRow(g.$1, done: g.$2, onTap: g.$2 ? null : g.$3),
         _WeightGoal(),
       ],
-      const SizedBox(height: AppSpace.mPlus),
+      const SizedBox(height: AppSpace.l),
       if (demo.role == 'member')
         AppCard(
           accent: true,
@@ -147,7 +147,7 @@ class HomeTab extends StatelessWidget {
         const Muted('연결된 회원이 없어요. 초대 코드를 만들어 보세요.'),
         AppButton('초대 코드 만들기', onPressed: () => demo.openTrainerTab('회원·일지')),
       ] else ...[
-      const H2('일지 쓸 회원', top: AppSpace.xs, icon: Icons.edit_note_outlined),
+      const H2('일지 쓸 회원', icon: Icons.edit_note_outlined),
       for (final m in demo.activeMembers) MemberLogRow(m),
       const SizedBox(height: AppSpace.l),
       const ClassEntryCard(),
@@ -192,7 +192,7 @@ class HomeTab extends StatelessWidget {
             BigNumber('${formatNumber(target)} kcal'),
           ],
           AppButton(demo.calorieCalculated ? '다시 계산하기' : '내 칼로리 계산하기',
-              top: demo.calorieCalculated ? 12 : 0,
+              top: demo.calorieCalculated ? AppSpace.m : 0,
               kind: demo.calorieCalculated ? ButtonKind.soft : ButtonKind.primary,
               onPressed: () => Navigator.pushNamed(context, Routes.body)),
           if (demo.calorieCalculated) AppButton('식단·운동 루틴 만들기', onPressed: () => openPlanMaker(context)),
@@ -221,16 +221,19 @@ class _TodayKcalCard extends StatelessWidget {
         ProgressRing(
           eaten / target,
           size: scaledIcon(context, 76, max: 110),
-          child: Text('${(eaten / target * 100).round()}%', style: AppText.bodyStrongAccent),
+          child: RollingNumber((eaten / target * 100).round(), builder: (v) => Text('$v%', style: AppText.bodyStrongAccent)),
         ),
         const SizedBox(width: AppSpace.l),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Muted('오늘 먹은 칼로리', bottom: AppSpace.xxs),
-            Text.rich(TextSpan(children: [
-              TextSpan(text: formatNumber(eaten), style: AppText.number),
-              TextSpan(text: ' / ${formatNumber(target)} kcal'),
-            ])),
+            RollingNumber(
+              eaten,
+              builder: (v) => Text.rich(TextSpan(children: [
+                TextSpan(text: formatNumber(v), style: AppText.number),
+                TextSpan(text: ' / ${formatNumber(target)} kcal'),
+              ])),
+            ),
             // 목표를 넘으면 고리만 꽉 차지 않게 한 줄로 알린다 (겁주지 않는 말투, 리뷰 10/30 #7)
             if (over) Muted('${formatNumber(eaten - target)} kcal 더 드셨어요. 내일은 조금 가볍게!', bottom: 0),
           ]),
@@ -252,22 +255,15 @@ class _TodayMealRows extends StatelessWidget {
           LineRow(
             rightBelowOnLargeText: true,
             showArrow: demo.isGuest,
+            hasControl: !demo.isGuest,
             onTap: () => demo.update(() => demo.tab = 1),
-            left: Row(children: [
-              IconBadge.meal(m.title),
-              const SizedBox(width: AppSpace.sPlus),
-              // 홈에서는 무엇을 먹는지만. 양은 누르면 열리는 식단 탭에 있다
-              Expanded(child: TitleNote(m.title, _foodsShort(m), strong: true)),
-            ]),
+            left: LeadRow(IconBadge.meal(m.title), TitleNote(m.title, _foodsShort(m), strong: true)),
             right: demo.isGuest
                 ? Text('${m.kcal} kcal', style: AppText.bodyStrong)
                 : Row(mainAxisSize: MainAxisSize.min, children: [
                     Text('${m.kcal} kcal', style: AppText.bodyStrong),
-                    IconButton(
-                      tooltip: '${m.title} 먹었어요',
-                      onPressed: () => openOrLogMeal(context, m),
-                      icon: CheckCircle(demo.eatenMeals.contains(m.title) || demo.postedToday(m.title)),
-                    ),
+                    CheckButton(demo.eatenMeals.contains(m.title) || demo.postedToday(m.title),
+                        tooltip: '${m.title} 먹었어요', onPressed: () => openOrLogMeal(context, m)),
                   ]),
           ),
       ]);
@@ -294,7 +290,7 @@ class _TodayWorkoutCard extends StatelessWidget {
           else ...[
             Muted('${today.items.length}종목', bottom: AppSpace.s),
             // 좁은 폰에서 줄이 넘어가도 그림끼리 붙지 않게
-            Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [for (final e in today.items) ExerciseThumb(e.name)]),
+            Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [for (final e in today.items) ExerciseThumb(e.name)]),
           ],
         ]),
       );
@@ -370,15 +366,9 @@ class _GoalRow extends StatelessWidget {
         onTap: onTap,
         // 큰 글씨에서 '완료'와 겹쳐 넘치지 않게 (디자인 리뷰 11/12 #3)
         rightBelowOnLargeText: true,
-        left: Row(children: [
-          CheckCircle(done),
-          const SizedBox(width: AppSpace.sPlus),
-          Expanded(
-            child: note == null
+        left: LeadRow(CheckCircle(done), note == null
                 ? WordText(title)
-                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [WordText(title), Muted(note!, bottom: 0)]),
-          ),
-        ]),
+                : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [WordText(title), Muted(note!, bottom: 0)])),
         right: right,
         showArrow: !done,
       );

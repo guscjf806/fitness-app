@@ -32,7 +32,7 @@ class ConditionScreen extends StatelessWidget {
                   label: '$name: $text',
                   child: ExcludeSemantics(
                     child: Padding(
-                      padding: const EdgeInsets.only(right: AppSpace.sPlus),
+                      padding: const EdgeInsets.only(right: AppSpace.m),
                       child: Text(name, style: AppText.bodyStrong),
                     ),
                   ),
@@ -52,7 +52,7 @@ class ConditionScreen extends StatelessWidget {
         // 가진 것만 추천되게 여러 개 고른다 (결정 d1027-home-gear)
         const FieldLabel('집에 있는 장비', sub: '없으면 맨몸 운동으로 짜요'),
         Padding(
-          padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.m),
+          padding: const EdgeInsets.only(top: AppSpace.s, bottom: AppSpace.m),
           child: ChipWrap([
             for (final g in homeGearOptions)
               SelectChip(g,

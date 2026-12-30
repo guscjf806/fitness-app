@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../config.dart';
 import '../routes.dart';
@@ -13,6 +14,7 @@ import 'common.dart';
 Future<void> logMeal(BuildContext context, String slot, int planKcal) async {
   if (demo.eatenMeals.contains(slot)) return pickMealAmount(context, slot, planKcal);
   demo.setEaten(slot, '다 먹음');
+  HapticFeedback.lightImpact();
 }
 
 /// 먹은 양을 고르는 창. 이미 고른 끼니는 양을 바꾸거나 되돌릴 수 있다 (결정 d1112-2)

@@ -45,6 +45,9 @@ class MemberLogRow extends StatelessWidget {
             ),
             IconButton(
               tooltip: '$member 회원 더 보기',
+              padding: EdgeInsets.zero,
+              alignment: Alignment.centerRight,
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
               icon: const Icon(Icons.more_vert),
               onPressed: () => showMemberSheet(context, member),
             ),
@@ -220,7 +223,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
           if (demo.missions[member] case final old?)
             Align(
               alignment: Alignment.centerRight,
-              child: DangerTextButton('미션 지우기', onPressed: () async {
+              child: EndTextButton('미션 지우기', danger: true, onPressed: () async {
                 final ok = await confirmDialog(context,
                     title: '$member 회원님 미션을 지울까요?', body: '지금 미션: $old', keepLabel: '그대로 두기', okLabel: '지우기', danger: true);
                 if (!ok || !context.mounted) return;
@@ -297,14 +300,14 @@ class _MemberManageTabState extends State<MemberManageTab> {
         ]),
       ),
       // 만들기 카드와 만든 코드를 나눈다 (디자인 리뷰 11/08 #4)
-      if (demo.inviteCodes.isNotEmpty) H2('만든 초대 코드 ${demo.inviteCodes.length}개', top: AppSpace.m),
+      if (demo.inviteCodes.isNotEmpty) H2('만든 초대 코드 ${demo.inviteCodes.length}개'),
       for (final c in demo.inviteCodes)
         AppCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(child: WordText(c.memo, style: AppText.bodyStrong)),
               // 잘못 만들었거나 안 쓴 코드를 지운다 (리뷰 11/08 #3)
-              DangerTextButton('지우기', onPressed: () async {
+              EndTextButton('지우기', danger: true, onPressed: () async {
                 final ok = await confirmDialog(context,
                     title: '${c.memo} 초대 코드를 지울까요?',
                     body: '지우면 이 코드로는 연결할 수 없어요.',

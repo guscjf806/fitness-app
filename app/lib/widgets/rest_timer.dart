@@ -86,22 +86,28 @@ class _RestTimerState extends State<_RestTimer> {
           child: Row(children: [
             for (var i = 0; i < presets.length; i++)
               Padding(
-                padding: const EdgeInsets.only(right: AppSpace.xsPlus),
+                padding: const EdgeInsets.only(right: AppSpace.s),
                 child: SelectChip(i == 0 ? '추천 ${_mmss(presets[i])}' : _mmss(presets[i]),
                     selected: total == presets[i], onSelected: (_) => _set(presets[i])),
               ),
           ]),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.xl),
         SizedBox(
           width: 150,
           height: 150,
           child: Stack(fit: StackFit.expand, children: [
-            CircularProgressIndicator(
-              value: remaining / total,
-              strokeWidth: 8,
-              color: AppColors.primary,
-              backgroundColor: AppColors.primarySoft,
+            // 1초마다 끊기지 않고 부드럽게 줄어든다
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: remaining / total),
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(seconds: 1),
+              builder: (_, v, _) => CircularProgressIndicator(
+                value: v,
+                strokeWidth: 8,
+                strokeCap: StrokeCap.round,
+                color: AppColors.primary,
+                backgroundColor: AppColors.primarySoft,
+              ),
             ),
             // 큰 글씨 설정에서도 숫자가 원 밖으로 나가지 않게
             Center(
@@ -115,11 +121,10 @@ class _RestTimerState extends State<_RestTimer> {
             ),
           ]),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.xl),
         ButtonPair(
           left: AppButton('− 10초', kind: ButtonKind.soft, top: 0, onPressed: () => _adjust(-10)),
           right: AppButton('+ 10초', kind: ButtonKind.soft, top: 0, onPressed: () => _adjust(10)),
-          gap: AppSpace.sPlus,
         ),
         const SizedBox(height: AppSpace.m),
         // 운동을 그만두는 버튼처럼 보이지 않게 기본 색으로 (리뷰 10/28 #4)

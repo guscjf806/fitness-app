@@ -63,11 +63,11 @@ class MyBookingCard extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: Wrap(alignment: WrapAlignment.end, spacing: AppSpace.xs, children: [
-            if (onChange != null) TextButton(onPressed: onChange, child: const Text('시간 바꾸기')),
+            if (onChange != null) EndTextButton('시간 바꾸기', onPressed: onChange),
             // 차감될 수 있는 수업 취소는 다른 화면의 지우기·빼기처럼 경고색 (디자인 리뷰 11/18 #6)
             status == PtStatus.requested
-                ? TextButton(onPressed: onCancel, child: const Text('신청 취소'))
-                : DangerTextButton('수업 취소', onPressed: onCancel),
+                ? EndTextButton('신청 취소', onPressed: onCancel)
+                : EndTextButton('수업 취소', danger: true, onPressed: onCancel),
           ]),
         ),
       ]),

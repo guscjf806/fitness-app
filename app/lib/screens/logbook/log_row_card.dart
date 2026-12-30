@@ -53,7 +53,7 @@ class LogRowCard extends StatelessWidget {
         if (showHeader)
           Row(children: [
             Expanded(child: WordText('종목 $number${group.isEmpty ? '' : ' · $group'}', style: AppText.bodyStrong)),
-            DangerTextButton('빼기', onPressed: onRemove),
+            EndTextButton('빼기', danger: true, onPressed: onRemove),
           ]),
         // 카드 안은 좁아서 글자가 잘리지 않게 종목 칸과 '직접 입력'을 두 줄로
         r.custom
@@ -73,7 +73,7 @@ class LogRowCard extends StatelessWidget {
                 child: Row(children: [
                   if (r.exercise != null) ...[
                     ExerciseThumb(r.exercise!, size: 32),
-                    const SizedBox(width: AppSpace.sPlus),
+                    const SizedBox(width: AppSpace.m),
                   ],
                   Expanded(
                     child: WordText(r.exercise ?? '종목을 골라 주세요',
@@ -120,7 +120,7 @@ class LogRowCard extends StatelessWidget {
         for (var j = 0; j < r.videos.length; j++)
           LineRow(
             left: WordText(r.videoLabel(r.videos[j])),
-            right: DangerTextButton('빼기', onPressed: () => onRemoveVideo(j)),
+            right: EndTextButton('빼기', danger: true, onPressed: () => onRemoveVideo(j)),
           ),
         SizedBox(
           width: double.infinity,
@@ -134,24 +134,20 @@ class LogRowCard extends StatelessWidget {
                 }),
                 child: const Text('접기'),
               ),
-            TextButton.icon(
-              icon: Icon(Icons.videocam_outlined, size: scaledIcon(context, 18, max: 32)),
-              label: const Text('영상 추가'),
-              onPressed: onAddVideo,
-            ),
+            EndTextButton('영상 추가', icon: Icons.videocam_outlined, onPressed: onAddVideo),
           ]),
         ),
       ]),
     );
   }
 
-  Widget _addLine() => TextButton(
+  Widget _addLine() => EndTextButton(
+        '+ 세트 줄 추가',
         // 앞 줄과 같은 무게로 시작해 달라진 숫자만 고친다
         onPressed: () => _set(() => row.lines.add(row.lines.last.copy()
           ..reps = ''
           ..sets = '1'
           ..note = '')),
-        child: const Text('+ 세트 줄 추가'),
       );
 
   /// 세트 한 줄: 무게·횟수·세트와 표시(한쪽·빈바·보조)
@@ -212,7 +208,7 @@ class LogRowCard extends StatelessWidget {
         if (group.isNotEmpty) Muted(group, bottom: AppSpace.xs),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ExerciseThumb(r.name),
-          const SizedBox(width: AppSpace.sPlus),
+          const SizedBox(width: AppSpace.m),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               WordText('$number. ${r.name}', style: AppText.bodyStrong),
@@ -223,7 +219,7 @@ class LogRowCard extends StatelessWidget {
               if (r.videos.isNotEmpty) Muted('영상 ${r.videos.length}개', top: AppSpace.xs, bottom: 0),
             ]),
           ),
-          TextButton(onPressed: () => _set(() => r.folded = false), child: const Text('고치기')),
+          EndTextButton('고치기', onPressed: () => _set(() => r.folded = false)),
         ]),
         // 회원에게 가는 글이라 보내기 전에 다 읽을 수 있게 줄이지 않고, 길어서 카드 폭을 다 쓴다
         if (r.aiWritten) ...[

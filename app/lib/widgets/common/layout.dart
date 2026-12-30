@@ -7,7 +7,6 @@ import '../../routes.dart';
 import '../../theme/app_theme.dart';
 import '../common.dart';
 
-/// 탭 밖의 화면 (뒤로가기 있는 화면)
 /// 화면이 아래에서 올라온 창 안에 있는지 알린다 (routes.dart)
 class SheetScope extends InheritedWidget {
   const SheetScope({super.key, required super.child});
@@ -25,8 +24,10 @@ AppBar pageBar(BuildContext context, String title) => SheetScope.of(context)
         title: Text(title),
         actions: const [CloseButton(), SizedBox(width: AppSpace.xs)],
       )
-    : AppBar(title: Text(title));
+    // 뒤로 가기 바로 옆에 제목이 오게
+    : AppBar(title: Text(title), titleSpacing: 0);
 
+/// 탭 밖의 화면 (뒤로가기 있는 화면)
 class AppPage extends StatelessWidget {
   const AppPage({super.key, this.title, this.controller, required this.children});
 
@@ -87,7 +88,7 @@ class BottomActionBar extends StatelessWidget {
 }
 
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.onTap, this.accent = false, this.showArrow = false, this.padding = const EdgeInsets.all(AppSpace.mPlus)});
+  const AppCard({super.key, required this.child, this.onTap, this.accent = false, this.showArrow = false, this.padding = const EdgeInsets.all(AppSpace.l)});
   final Widget child;
   final VoidCallback? onTap;
   final bool accent;
@@ -101,7 +102,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.sPlus),
+      padding: const EdgeInsets.only(bottom: AppSpace.s),
       child: Material(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -115,7 +116,8 @@ class AppCard extends StatelessWidget {
                     border: Border(
                         left: BorderSide(color: AppColors.primary, width: 4)))
                 : null,
-            padding: padding,
+            // 왼쪽 띠(4)만큼 덜 띄워, 띠가 없는 카드와 글 시작선을 맞춘다
+            padding: accent ? padding.copyWith(left: padding.left - 4) : padding,
             child: showArrow
                 ? Row(children: [
                     Expanded(child: child),
@@ -180,7 +182,7 @@ class HighlightCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final caution = tone == HighlightTone.caution;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.sPlus),
+      padding: const EdgeInsets.only(bottom: AppSpace.s),
       child: Material(
         color: caution ? AppColors.cautionSoft : AppColors.background,
         shape: RoundedRectangleBorder(
@@ -191,7 +193,7 @@ class HighlightCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpace.mPlus),
+            padding: const EdgeInsets.all(AppSpace.l),
             child: Row(children: [
               Container(
                 padding: const EdgeInsets.all(AppSpace.s),

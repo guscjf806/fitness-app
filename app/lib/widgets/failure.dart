@@ -19,7 +19,7 @@ class OfflineBanner extends StatelessWidget {
           : Material(
               color: AppColors.text,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.s, horizontal: AppSpace.mPlus),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s, horizontal: AppSpace.l),
                 child: Row(children: [
                   const Icon(Icons.wifi_off, size: 16, color: Colors.white),
                   const SizedBox(width: AppSpace.s),
@@ -48,10 +48,10 @@ class FailureView extends StatelessWidget {
       child: Column(children: [
         // 잠깐 생긴 문제는 빨강(몸 위험) 대신 주황 (디자인 리뷰 11/16 #5, 결정 d1111-1)
         const Icon(Icons.error_outline, size: 44, color: AppColors.caution),
-        const SizedBox(height: AppSpace.sPlus),
+        const SizedBox(height: AppSpace.m),
         // 큰 글씨에서 낱말 중간에서 끊기지 않게 (디자인 리뷰 11/16 #1)
         WordText(title, textAlign: TextAlign.center, style: AppText.title),
-        const SizedBox(height: AppSpace.xsPlus),
+        const SizedBox(height: AppSpace.s),
         const Muted('잠시 후 다시 시도해 주세요. 이번 시도는 사용 횟수에서 빠지지 않았어요.', align: TextAlign.center),
         AppButton('다시 시도', onPressed: onRetry),
         if (onLater != null) AppButton('나중에 하기', kind: ButtonKind.soft, onPressed: onLater),

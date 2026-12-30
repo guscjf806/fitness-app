@@ -247,9 +247,12 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
       else if (slots.isEmpty)
         const SlotEmpty('이날은 열린 수업이 없어요.')
       else
-        SlotGrid(children: [
-          for (final s in slots) MemberSlot(start: s, now: now, me: me, onRequest: () => _request(s)),
-        ]),
+        SlideOnChange(
+          value: day,
+          child: SlotGrid(children: [
+            for (final s in slots) MemberSlot(start: s, now: now, me: me, onRequest: () => _request(s)),
+          ]),
+        ),
       const SlotLegend([(SlotTone.open, '신청 가능'), (SlotTone.taken, '마감'), (SlotTone.pending, '내 신청'), (SlotTone.filled, '내 예약')]),
       if (past.isNotEmpty) ...[
         // 안의 상태 글 '지난 신청'과 헷갈리지 않게, 수업 완료도 들어가니 '지난 기록' (리뷰 11/19 #7)

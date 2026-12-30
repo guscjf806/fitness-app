@@ -184,7 +184,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
         if (days[day].add(Duration(hours: h)).isAfter(now)) days[day].add(Duration(hours: h)),
     ];
     final children = <Widget>[
-      const H2('답을 기다리는 신청'),
+      const H2('답을 기다리는 신청', top: 0),
       if (waiting.isEmpty) const Muted('답할 신청이 없어요.'),
       for (final b in waiting) _RequestCard(b, now: now, onAnswer: (ok) => _answer(b, ok)),
       if (toFinish.isNotEmpty || toWaive.isNotEmpty) ...[
@@ -219,9 +219,9 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
       if (hours.isEmpty)
         const SlotEmpty.passed()
       else
-        SlotGrid(children: [
+        SlideOnChange(value: day, child: SlotGrid(children: [
           for (final s in hours) _TrainerSlot(start: s, now: now, onTap: () => _toggle(s, now)),
-        ]),
+        ])),
       const SlotLegend([(SlotTone.closed, '닫힘'), (SlotTone.open, '열림'), (SlotTone.pending, '답할 신청'), (SlotTone.filled, '확정 예약')]),
     ];
     return widget.embedded

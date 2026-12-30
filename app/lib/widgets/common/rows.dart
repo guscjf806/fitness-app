@@ -20,7 +20,9 @@ class SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LineRow(
         left: subtitle == null ? WordText(title) : TitleNote(title, subtitle!),
-        right: Switch(value: value, onChanged: onChanged),
+        hasControl: true,
+        // 스위치 바깥 여백을 없애 화살표·글자와 오른쪽 끝선을 맞춘다
+        right: Switch(value: value, onChanged: onChanged, padding: EdgeInsets.zero),
       );
 }
 
@@ -87,9 +89,39 @@ class TitleNote extends StatelessWidget {
       ]);
 }
 
+/// 앞에 그림(운동 그림·끼니 아이콘·체크 동그라미)이 있는 줄의 왼쪽 칸. 그림과 글 사이를 어디서나 같게
+class LeadRow extends StatelessWidget {
+  const LeadRow(this.lead, this.child, {super.key});
+  final Widget lead;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(children: [lead, const SizedBox(width: AppSpace.m), Expanded(child: child)]);
+}
+
+/// 줄에서 누르는 체크 동그라미. 누르는 자리는 48px, 동그라미는 줄 끝선에 붙는다
+class CheckButton extends StatelessWidget {
+  const CheckButton(this.on, {super.key, required this.onPressed, this.tooltip, this.alignment = Alignment.centerRight});
+  final bool on;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        padding: EdgeInsets.zero,
+        alignment: alignment,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: CheckCircle(on),
+      );
+}
+
 /// 아래 구분선이 있는 한 줄
 class LineRow extends StatelessWidget {
-  const LineRow({super.key, required this.left, this.right, this.onTap, this.showArrow = false, this.rightBelowOnLargeText = false});
+  const LineRow({super.key, required this.left, this.right, this.onTap, this.showArrow = false, this.rightBelowOnLargeText = false, this.hasControl = false});
   final Widget left;
   final Widget? right;
   final VoidCallback? onTap;
@@ -100,6 +132,9 @@ class LineRow extends StatelessWidget {
   /// 글자가 크면(1.3배 이상) 오른쪽 글을 왼쪽 글 아래 줄로 내린다. 왼쪽 이름이 좁아져 쪼개지지 않게 (디자인 리뷰 11/06 #2)
   final bool rightBelowOnLargeText;
 
+  /// 스위치·동그라미처럼 높이 48짜리 누르는 것이 든 줄. 그만큼 위아래 여백을 줄여 다른 줄과 높이를 맞춘다
+  final bool hasControl;
+
   @override
   Widget build(BuildContext context) {
     final below = rightBelowOnLargeText && right != null && MediaQuery.textScalerOf(context).scale(1) >= 1.3;
@@ -108,7 +143,7 @@ class LineRow extends StatelessWidget {
       child: Container(
         // 글자 한 줄이어도 누르는 자리가 48px 이상 되게 (디자인 리뷰 11/04 #5)
         constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(vertical: AppSpace.m),
+        padding: EdgeInsets.symmetric(vertical: hasControl ? AppSpace.xs : AppSpace.m),
         decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.line))),
         child: Row(
@@ -118,7 +153,7 @@ class LineRow extends StatelessWidget {
                   ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [left, const SizedBox(height: AppSpace.xs), right!])
                   : left,
             ),
-            if (right != null && !below) ...[const SizedBox(width: AppSpace.sPlus), right!],
+            if (right != null && !below) ...[const SizedBox(width: AppSpace.m), right!],
             if (showArrow) ...[
               const SizedBox(width: AppSpace.xs),
               const RowArrow(),
@@ -137,7 +172,7 @@ Widget? fieldError(String? text, {TextStyle style = AppText.small}) =>
         ? null
         // 바로 아래 칸의 오류로 보이지 않게 띄운다 (디자인 리뷰 12/27 #3)
         : Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.sPlus),
+            padding: const EdgeInsets.only(bottom: AppSpace.m),
             child: WordText(text, style: style.copyWith(color: AppColors.warningText)),
           );
 
@@ -192,6 +227,81 @@ class NumField extends StatelessWidget {
   }
 }
 
+/// 숫자가 바뀌면 굴러가듯 올라가거나 내려간다
+class RollingNumber extends StatelessWidget {
+  const RollingNumber(this.value, {super.key, required this.builder});
+  final int value;
+  final Widget Function(int) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<int>(
+        tween: IntTween(end: value),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, _) => builder(v),
+      );
+}
+
+/// 화면에 들어올 때 0에서 1로 한 번 차오른다. 그래프가 자라나는 데 쓴다
+class GrowIn extends StatefulWidget {
+  const GrowIn({super.key, required this.builder});
+  final Widget Function(double) builder;
+
+  @override
+  State<GrowIn> createState() => _GrowInState();
+}
+
+class _GrowInState extends State<GrowIn> with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+  late final _eased = CurvedAnimation(parent: _motion, curve: Curves.easeOutCubic);
+  ScrollPosition? _scroll;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _motion.value = 1;
+      return;
+    }
+    if (_motion.value > 0) return;
+    _scroll?.removeListener(_later);
+    _scroll = Scrollable.maybeOf(context)?.position;
+    _scroll?.addListener(_later);
+    _later();
+  }
+
+  @override
+  void didUpdateWidget(GrowIn old) {
+    super.didUpdateWidget(old);
+    if (_motion.value == 0) _later();
+  }
+
+  /// 스크롤 알림은 자리를 다시 잡기 전에 온다. 다 그린 뒤의 자리로 본다
+  void _later() => WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+
+  /// 목록은 화면 아래 내용도 미리 만들어 둔다. 실제로 보일 때 시작해야 움직임을 볼 수 있다
+  void _check() {
+    if (!mounted || _motion.value > 0 || _motion.isAnimating) return;
+    final box = context.findRenderObject() as RenderBox?;
+    final view = Scrollable.maybeOf(context)?.context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return;
+    if (view != null && box.localToGlobal(Offset(0, box.size.height / 2), ancestor: view).dy > view.size.height) return;
+    _scroll?.removeListener(_later);
+    _motion.forward();
+  }
+
+  @override
+  void dispose() {
+    _scroll?.removeListener(_later);
+    _eased.dispose();
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: _eased, builder: (_, _) => widget.builder(_eased.value));
+}
+
 /// 동그란 진행 막대. 값이 바뀌면 차오른다. 가운데에 [child]를 둔다
 class ProgressRing extends StatelessWidget {
   const ProgressRing(this.value, {super.key, required this.size, this.stroke = 8, this.color = AppColors.primary, required this.child});
@@ -235,12 +345,12 @@ class ProgressBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.small),
-          child: LinearProgressIndicator(
-            value: value.clamp(0, 1),
+          child: GrowIn(builder: (t) => LinearProgressIndicator(
+            value: value.clamp(0, 1) * t,
             minHeight: 8,
             color: AppColors.primary,
             backgroundColor: AppColors.track,
-          ),
+          )),
         ),
       );
 }
@@ -283,7 +393,7 @@ class SuperSetGroup extends StatelessWidget {
         color: AppColors.background,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.box), side: const BorderSide(color: AppColors.line)),
         clipBehavior: Clip.antiAlias,
-        child: Padding(padding: const EdgeInsets.fromLTRB(AppSpace.sPlus, AppSpace.s, AppSpace.sPlus, 0), child: body),
+        child: Padding(padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.m, 0), child: body),
       ),
     );
   }

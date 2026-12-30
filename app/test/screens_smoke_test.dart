@@ -281,7 +281,7 @@ void main() {
 
     // 1. 운동 시작
     await tapText(tester, '운동 시작');
-    expect(findText('1 / 4'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^1번째 벤치프레스')), findsOneWidget);
     expect(findText('벤치프레스'), findsOneWidget);
 
     // 2. 세트를 체크하면 휴식 타이머가 뜨고, 추천 시간은 강도 '중'의 75초(1:15)

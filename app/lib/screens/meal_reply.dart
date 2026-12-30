@@ -174,7 +174,7 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
         FailureView(title: 'AI 답변을 받지 못했어요', onRetry: _ask)
       else
         Padding(
-          padding: const EdgeInsets.only(top: AppSpace.sPlus),
+          padding: const EdgeInsets.only(top: AppSpace.m),
           child: AppCard(accent: true, child: WordText(post.reply)),
         ),
       // 홈 칼로리에 더해진 숫자를 회원이 볼 수 있게 (리뷰 11/11 #4)

@@ -43,7 +43,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final monthCount = [for (var ago = 0; ago < today.day; ago++) dayMarkAgo(ago)].where((m) => m == DayMark.workout).length;
     final longest = demo.longestStreak;
     final badges = [
-      ('첫 식단', demo.mealPosts.isEmpty ? 0 : 1, 1),
+      // 사진을 올리지 않고 동그라미로만 기록해도 받는다
+      ('첫 식단', demo.mealPosts.isEmpty && demo.eatenMeals.isEmpty && demo.mealRecordDays.isEmpty ? 0 : 1, 1),
       ('7일 연속', demo.streak, 7),
       // 1차 일반 회원은 받을 수 없는 배지라 숨긴다. 데모의 PT 회원 화면에는 그대로 (리뷰 12/01 #1)
       if (AppConfig.trainerFeatures || demo.role == 'member') ('첫 PT 일지 확인', demo.firstLogSeen ? 1 : 0, 1),
@@ -57,7 +58,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
             Muted('최장 $longest일', bottom: AppSpace.xxs),
           ]),
           if (demo.restMode) const Muted('쉬기 모드 중', bottom: 0),
-          const SizedBox(height: AppSpace.sPlus),
+          const SizedBox(height: AppSpace.m),
           // 홈과 같은 동그라미를 그대로 쓴다. 계산도 그림도 한 곳 (디자인 리뷰 12/14 #1)
           StreakWeek(top: 0),
         ]),
@@ -190,6 +191,8 @@ class _BadgeGrid extends StatelessWidget {
     final (name, now, goal) = badge;
     final earned = now >= goal;
     return Semantics(
+      // 세 배지가 한 덩어리로 읽히지 않게
+      container: true,
       label: earned ? '$name 배지, 받았어요' : '$name 배지, $goal 중 $now',
       excludeSemantics: true,
       child: Padding(
@@ -199,8 +202,11 @@ class _BadgeGrid extends StatelessWidget {
             now / goal,
             size: scaledIcon(context, 64, max: 96),
             stroke: 5,
-            child: IconBadge(earned ? Icons.check : Icons.lock_outline,
-                background: earned ? AppColors.primary : AppColors.surface, color: earned ? Colors.white : AppColors.textSub),
+            child: PopIn(
+              on: earned,
+              child: IconBadge(earned ? Icons.check : Icons.lock_outline,
+                  background: earned ? AppColors.primary : AppColors.surface, color: earned ? Colors.white : AppColors.textSub),
+            ),
           ),
           const SizedBox(height: AppSpace.s),
           WordText(name, textAlign: TextAlign.center, style: AppText.bodyStrong),

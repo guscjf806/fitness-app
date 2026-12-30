@@ -111,7 +111,7 @@ class _MealPostScreenState extends State<MealPostScreen> {
       if (photoPicked)
         Align(
           alignment: Alignment.centerRight,
-          child: TextButton(onPressed: () => setState(() => photo = null), child: const Text('사진 빼기')),
+          child: EndTextButton('사진 빼기', onPressed: () => setState(() => photo = null)),
         ),
       TextFormField(
         enabled: !limit,
@@ -119,7 +119,7 @@ class _MealPostScreenState extends State<MealPostScreen> {
         onChanged: (v) => setState(() => note = v),
       ),
       if (!photoPicked && note.trim().isNotEmpty) const Muted('사진이 있으면 더 정확해요', top: AppSpace.xs, bottom: 0),
-      const SizedBox(height: AppSpace.sPlus),
+      const SizedBox(height: AppSpace.m),
       // 실제 사용 횟수를 보여 주고, 다 썼으면 누르기 전에 알린다 (리뷰 11/01 #1)
       if (demo.photoLimitReached)
         const SizedBox.shrink()

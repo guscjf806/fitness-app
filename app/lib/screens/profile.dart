@@ -205,7 +205,7 @@ class _GuestProfile extends StatelessWidget {
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('로그인하면 이런 걸 쓸 수 있어요', style: AppText.bodyStrong),
-          const SizedBox(height: AppSpace.xsPlus),
+          const SizedBox(height: AppSpace.s),
           // 무료 횟수는 설정값으로 (리뷰 12/03 #4)
           const BulletList(['내 몸에 맞춘 AI 식단·운동 루틴 (월 ${AppConfig.freeMonthlyAiLimit}회 무료)', '식단 사진 올리고 AI 답변 받기', '연속 기록, 배지, 운동 달력', AppConfig.trainerFeatures ? '매일 알림, PT 운동일지' : '매일 알림']),
           AppButton('로그인하기', onPressed: () => Navigator.pushNamed(context, Routes.login)),

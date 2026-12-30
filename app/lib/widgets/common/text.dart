@@ -39,7 +39,7 @@ class H1 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: AppSpace.xsPlus, bottom: AppSpace.s),
+        padding: const EdgeInsets.only(bottom: AppSpace.m),
         child: WordText(text, style: AppText.h1),
       );
 }
@@ -47,7 +47,7 @@ class H1 extends StatelessWidget {
 /// 아래에서 올라오는 창(바텀시트)의 제목 (디자인 리뷰 10/28 #4)
 /// 제목 아래 간격을 여기서 한 번에 정한다. 창마다 제각각이던 간격을 맞춤 (디자인 리뷰 12/13 #1)
 class SheetTitle extends StatelessWidget {
-  const SheetTitle(this.text, {super.key, this.bottom = AppSpace.sPlus});
+  const SheetTitle(this.text, {super.key, this.bottom = AppSpace.m});
   final String text;
 
   /// 일부러 넓히거나(휴식 타이머) 바로 아래에 부제가 붙는 창(수업 취소)만 따로 준다
@@ -61,7 +61,7 @@ class SheetTitle extends StatelessWidget {
 }
 
 class H2 extends StatelessWidget {
-  const H2(this.text, {super.key, this.top = 18, this.icon});
+  const H2(this.text, {super.key, this.top = AppSpace.section, this.icon});
   final String text;
   final double top;
 
@@ -75,7 +75,7 @@ class H2 extends StatelessWidget {
             ? WordText(text, style: AppText.title)
             : Row(children: [
                 Icon(icon, size: scaledIcon(context, 22, max: 36), color: AppColors.primary),
-                const SizedBox(width: AppSpace.xsPlus),
+                const SizedBox(width: AppSpace.s),
                 Expanded(child: WordText(text, style: AppText.title)),
               ]),
       );
@@ -140,7 +140,7 @@ class NumberedList extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (var i = 0; i < items.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.sPlus),
+            padding: const EdgeInsets.only(bottom: AppSpace.m),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                 width: 24,
@@ -149,7 +149,7 @@ class NumberedList extends StatelessWidget {
                 decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
                 child: Text('${i + 1}', style: AppText.captionAccent),
               ),
-              const SizedBox(width: AppSpace.sPlus),
+              const SizedBox(width: AppSpace.m),
               Expanded(child: WordText(items[i])),
             ]),
           ),
@@ -165,7 +165,7 @@ class BulletList extends StatelessWidget {
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (var i = 0; i < items.length; i++)
           Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpace.xsPlus),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpace.s),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               // 글씨 크기를 따라 체크도 커지게 (디자인 리뷰 12/02 #3)
               Padding(
@@ -185,7 +185,7 @@ class Disclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.only(top: AppSpace.sPlus), child: Muted(text));
+      Padding(padding: const EdgeInsets.only(top: AppSpace.m), child: Muted(text));
 }
 
 

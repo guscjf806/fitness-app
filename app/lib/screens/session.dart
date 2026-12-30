@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/exercises.dart';
@@ -74,6 +75,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
   void _toggleSet(int i) {
     final set = current.sets[i];
     setState(() => set.done = !set.done);
+    if (set.done) HapticFeedback.lightImpact();
     final lastSet = index == session.items.length - 1 && current.sets.every((s) => s.done);
     if (set.done && !lastSet) showRestTimer(context, _rule.restSeconds);
   }
@@ -117,12 +119,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                     ..prefillKg(demo.lastWeights[e.name] ?? ''));
                   Navigator.pop(sheet);
                 },
-                left: Row(children: [
-                  ExerciseFigureView(e.id, size: 44, radius: AppRadius.small),
-                  const SizedBox(width: AppSpace.sPlus),
-                  // 큰 글씨에서 이름이 단어 가운데서 끊기지 않게, 장비는 이름 아래로 (디자인 리뷰 12/03 #1)
-                  Expanded(child: WordText(e.name)),
-                ]),
+                left: LeadRow(ExerciseFigureView(e.id, size: 44, radius: AppRadius.small), WordText(e.name)),
                 right: Muted(e.equipment, bottom: 0),
                 rightBelowOnLargeText: true,
               ),
@@ -174,7 +171,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
                         trailing: ReorderableDragStartListener(
                           index: i,
                           // 잡는 자리를 48px로 (디자인 리뷰 11/04 #5)
-                          child: SizedBox(width: 48, height: 48, child: Center(child: Icon(Icons.drag_handle, size: scaledIcon(sheet, 24, max: 40)))),
+                          child: SizedBox(width: 48, height: 48, child: Align(alignment: Alignment.centerRight, child: Icon(Icons.drag_handle, size: scaledIcon(sheet, 24, max: 40)))),
                         ),
                         onTap: () {
                           setState(() => index = i);
@@ -279,10 +276,11 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     final stackButtons = isLargeText(context);
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 0,
         title: Row(children: [
           // 글씨 크기를 따라 아이콘도 커지게 (디자인 리뷰 11/30 #2)
           Icon(Icons.timer_outlined, size: scaledIcon(context, 20, max: 32), color: AppColors.primaryDark),
-          const SizedBox(width: AppSpace.xsPlus),
+          const SizedBox(width: AppSpace.s),
           Flexible(child: Text(elapsed, softWrap: false)),
         ]),
         // 같은 창을 여는 버튼이 두 개라 헷갈려서 하나로 (디자인 리뷰 10/30 #7)
@@ -290,12 +288,16 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
         actions: [
           TextButton(
             onPressed: _showList,
-            style: TextButton.styleFrom(textStyle: AppText.bodyStrong),
+            style: TextButton.styleFrom(textStyle: AppText.bodyStrong, padding: const EdgeInsets.symmetric(horizontal: AppSpace.page)),
             child: const Text('목록·순서'),
           ),
         ],
       ),
-      body: TabBody(top: AppSpace.xs, children: [
+      // 옆으로 밀거나 위 막대를 눌러 종목을 옮긴다
+      body: Column(children: [
+      _SessionProgress(session: session, index: index, onTap: (i) => setState(() => index = i)),
+      Expanded(child: DaySwipe(day: index, count: session.items.length, onChanged: (i) => setState(() => index = i),
+      child: SlideOnChange(value: index, child: TabBody(top: AppSpace.xs, children: [
         // 끝까지 하고 나서야 저장 안 된다는 걸 알지 않게 처음부터 알린다 (리뷰 10/28 #6)
         if (demo.isGuest) const GuestBanner('체크해 볼 수 있지만 저장되지 않아요.'),
         // 세트 칸이 위로 오게 그림을 작게 이름 옆에 (결정 dd1104-session-layout). 자세히는 '운동 방법'에서
@@ -306,7 +308,6 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ],
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Muted('${index + 1} / ${session.items.length}', bottom: AppSpace.xxs),
               WordText(ex.name, style: AppText.h1),
             ]),
           ),
@@ -317,9 +318,9 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
         if (info != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.m),
-            child: AppCard(child: WordText(info.caution, textAlign: TextAlign.center)),
+            child: AppCard(child: WordText(info.caution)),
           ),
-        Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [
+        Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [
           ActionChip(
             avatar: Icon(Icons.menu_book_outlined, size: scaledIcon(context, 18, max: 32)),
             label: const Text('운동 방법'),
@@ -327,7 +328,7 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ),
           ActionChip(avatar: Icon(Icons.swap_horiz, size: scaledIcon(context, 18, max: 32)), label: const Text('운동 대체'), onPressed: _swap),
         ]),
-        const SizedBox(height: AppSpace.sPlus),
+        const SizedBox(height: AppSpace.m),
         // 세트 칸이 화면 위쪽에 오도록 그림을 줄이고, 무게 고르는 법은 쉬운 말과 본문 글씨로 (리뷰 10/28 #7)
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.s),
@@ -351,18 +352,63 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
           ),
         if (stackButtons) ...[addButton, deleteButton]
         else
-          ButtonPair(left: deleteButton, right: addButton, rightFlex: 2, gap: AppSpace.sPlus),
+          ButtonPair(left: deleteButton, right: addButton, rightFlex: 2),
+      ])))),
       ]),
       bottomNavigationBar: BottomActionBar(
           child: ButtonPair(
             left: index > 0 ? AppButton('이전', kind: ButtonKind.soft, top: 0, onPressed: () => setState(() => index--)) : null,
-            right: AppButton(last ? '운동 완료' : '다음 운동', top: 0, onPressed: last ? _finish : () => setState(() => index++)),
+            // 남은 세트가 있으면 연하게, 다 하면 진하게 바뀌어 넘어갈 때를 알린다
+            right: AppButton(last ? '운동 완료' : '다음 운동', top: 0,
+                kind: last || ex.sets.every((s) => s.done) ? ButtonKind.primary : ButtonKind.soft, onPressed: last ? _finish : () => setState(() => index++)),
             rightFlex: 2,
-            gap: AppSpace.sPlus,
           ),
       ),
     );
   }
+}
+
+/// 종목마다 한 칸인 진행 막대. 세트를 마칠 때마다 차오르고, 누르면 그 종목으로 간다
+class _SessionProgress extends StatelessWidget {
+  const _SessionProgress({required this.session, required this.index, required this.onTap});
+  final WorkoutSession session;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.page - AppSpace.xxs),
+        child: Row(children: [
+          for (final (i, x) in session.items.indexed)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == index,
+                label: '${i + 1}번째 ${x.name}, ${x.sets.length}세트 중 ${x.sets.where((s) => s.done).length}세트 완료',
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () => onTap(i),
+                  child: Container(
+                    height: 40,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.bar),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(end: x.sets.where((s) => s.done).length / x.sets.length),
+                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        // 지금 하는 종목은 굵게
+                        builder: (_, v, _) => LinearProgressIndicator(
+                            value: v, minHeight: i == index ? 10 : 5, color: AppColors.primary, backgroundColor: i == index ? AppColors.primary.withValues(alpha: .3) : AppColors.track),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      );
 }
 
 /// 세트 한 줄: 무게(kg) / 횟수(회 또는 초) / 완료 체크
@@ -399,23 +445,28 @@ class _SetRow extends StatelessWidget {
       tooltip: '$number세트 완료',
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       onPressed: onToggle,
-      icon: Icon(entry.done ? Icons.check_circle : Icons.check_circle_outline,
-          color: entry.done ? AppColors.primary : AppColors.textSub, size: scaledIcon(context, 30, max: 44)),
+      icon: PopIn(
+        on: entry.done,
+        child: Icon(entry.done ? Icons.check_circle : Icons.check_circle_outline,
+            color: entry.done ? AppColors.primary : AppColors.textSub, size: scaledIcon(context, 30, max: 44)),
+      ),
     );
     final fields = <Widget>[
       if (bodyweight)
         const Expanded(child: Muted('맨몸', bottom: 0, align: TextAlign.center))
       else
         field(entry.kg, 'kg', onKg, keepKg, suggested: entry.suggested),
-      const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpace.xsPlus), child: Text('/')),
+      const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpace.xs), child: Text('/')),
       field(entry.reps, unit, (v) => entry.reps = v, () {
         final before = entry.reps;
         return () => entry.reps = before;
       }),
     ];
-    return Container(
+    return AnimatedContainer(
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
       margin: const EdgeInsets.only(bottom: AppSpace.s),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+      // 체크 버튼에 이미 여백이 있어 오른쪽은 좁게. 그려진 모양은 양쪽이 같다
+      padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.xs, AppSpace.s),
       decoration: BoxDecoration(
         color: entry.done ? AppColors.primarySoft : AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.box),
@@ -431,7 +482,7 @@ class _SetRow extends StatelessWidget {
               SizedBox(width: scaler.scale(48), child: label),
               const SizedBox(width: AppSpace.s),
               ...fields,
-              const SizedBox(width: AppSpace.xsPlus),
+              const SizedBox(width: AppSpace.xs),
               check,
             ]),
     );
@@ -501,7 +552,7 @@ class _NumCellState extends State<_NumCell> {
             suffixText: focus.hasFocus ? null : widget.suffix,
             hintText: focus.hasFocus ? null : widget.suffix,
             isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: AppSpace.mPlus)),
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: AppSpace.l)),
         // 빈칸인 채로 완료 체크나 다른 곳을 누르면 바로 원래 숫자가 보이게
         onTapOutside: (_) => focus.unfocus(),
         onChanged: widget.onChanged,

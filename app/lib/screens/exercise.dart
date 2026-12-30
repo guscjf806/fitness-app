@@ -133,8 +133,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               // 지울 검색·필터가 없으면 버튼을 숨긴다 (디자인 리뷰 12/28 #5)
               onReset: filter.isEmpty ? null : () => setState(filter.clear)),
         for (final e in list)
-          Material(
-            color: selected.contains(e.id) ? AppColors.primarySoft : Colors.transparent,
+          Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.s),
+          child: Material(
+            // 다른 카드처럼 회색 바탕을 깔아 왼쪽·오른쪽 끝선을 맞춘다
+            color: selected.contains(e.id) ? AppColors.primarySoft : AppColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.card),
               side: BorderSide(color: selected.contains(e.id) ? AppColors.primary : Colors.transparent, width: 2),
@@ -178,9 +181,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   const SizedBox(width: AppSpace.s),
                   // 고른 운동은 색뿐 아니라 체크 표시로도 알린다 (리뷰 10/27 #3)
                   CheckCircle(selected.contains(e.id)),
+                  const SizedBox(width: AppSpace.s),
                 ]),
               ),
             ),
+          ),
           ),
       ]),
       bottomNavigationBar: BottomActionBar(
@@ -220,11 +225,7 @@ class ExerciseDetailScreen extends StatelessWidget {
         rightBelowOnLargeText: true,
         // 바꿔치기 대신 위에 쌓아서, 뒤로 가면 원래 보던 운동으로 돌아온다 (리뷰 10/27 #7)
         onTap: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: r.id),
-        left: Row(children: [
-          ExerciseFigureView(r.id, size: 40, radius: AppRadius.small),
-          const SizedBox(width: AppSpace.sPlus),
-          Expanded(child: WordText(r.name)),
-        ]),
+        left: LeadRow(ExerciseFigureView(r.id, size: 40, radius: AppRadius.small), WordText(r.name)),
         right: Muted(label, bottom: 0),
         showArrow: true,
       );
@@ -234,8 +235,8 @@ class ExerciseDetailScreen extends StatelessWidget {
       Center(child: ExerciseFigureView(e.id, size: 200, radius: AppRadius.large)),
       // 내 아픈 부위와 겹치면 그림 바로 아래에 크게 경고한다 (리뷰 10/27 #1)
       if (painHit.isNotEmpty) WarningBox(painPhrase(painHit)),
-      const SizedBox(height: AppSpace.mPlus),
-      Wrap(spacing: AppSpace.xsPlus, runSpacing: AppSpace.xsPlus, children: [
+      const SizedBox(height: AppSpace.l),
+      Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: [
         for (final t in [e.part, e.equipment, _placeLabel[e.place]!, _levelLabel[e.level]!]) InfoTag(t),
         if (e.impact == 'high') const InfoTag('점프·고충격', caution: true),
         if (e.noise == 'loud') const InfoTag('소음 큼', caution: true),
@@ -294,13 +295,7 @@ class _ExerciseBrowseTabState extends State<ExerciseBrowseTab> {
         LineRow(
           showArrow: true,
           onTap: () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: e.id),
-          left: Row(children: [
-            ExerciseFigureView(e.id, size: 40, radius: AppRadius.small),
-            const SizedBox(width: AppSpace.sPlus),
-            Expanded(
-              child: TitleNote(e.name, '${e.part} · ${e.equipment}', strong: true),
-            ),
-          ]),
+          left: LeadRow(ExerciseFigureView(e.id, size: 40, radius: AppRadius.small), TitleNote(e.name, '${e.part} · ${e.equipment}', strong: true)),
         ),
     ]);
   }
@@ -345,7 +340,7 @@ class _ExerciseFiltersState extends State<_ExerciseFilters> {
         child: Row(children: [
           for (final o in options)
             Padding(
-              padding: const EdgeInsets.only(right: AppSpace.xsPlus),
+              padding: const EdgeInsets.only(right: AppSpace.s),
               child: SelectChip(o, selected: o == value, onSelected: (_) => onChanged(o)),
             ),
         ]),
@@ -366,7 +361,7 @@ class _ExerciseFiltersState extends State<_ExerciseFilters> {
           ),
           onChanged: _setQuery,
         ),
-        const SizedBox(height: AppSpace.sPlus),
+        const SizedBox(height: AppSpace.m),
         const Muted('부위', bottom: AppSpace.xs),
         _chips(_parts, widget.filter.part, (v) {
           widget.filter.part = v;
@@ -394,8 +389,7 @@ class _EmptyExercises extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        // 빈 목록 안내를 화면 가운데쯤으로 내리는 값이라 토큰 대신 그대로 (디자인 리뷰 11/09 #4)
-        padding: const EdgeInsets.only(top: 30),
+        padding: const EdgeInsets.only(top: AppSpace.xl),
         child: Column(children: [
           Muted(text, align: TextAlign.center),
           if (inAll > 0 && onShowAll != null) ...[

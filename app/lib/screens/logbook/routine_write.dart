@@ -194,7 +194,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWrit
       const Muted('운동을 누르면 바꾸거나 뺄 수 있어요'),
       for (final (i, d) in r.days.indexed) ...[
         RoutineDayView(d, onTap: (at) => _edit(m, r, i, at)),
-        Align(alignment: Alignment.centerRight, child: TextButton(onPressed: () => _edit(m, r, i, null), child: const Text('+ 운동 추가'))),
+        Align(alignment: Alignment.centerRight, child: EndTextButton('+ 운동 추가', onPressed: () => _edit(m, r, i, null))),
       ],
       if (r.caution.isNotEmpty) WordText(r.caution),
       if (r.notice.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpace.s), child: WordText(r.notice)),

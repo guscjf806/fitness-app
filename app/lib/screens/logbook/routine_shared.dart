@@ -172,7 +172,7 @@ class RoutineRow extends StatelessWidget {
         showArrow: onTap != null,
         left: Row(children: [
           ExerciseThumb(exercise),
-          const SizedBox(width: AppSpace.sPlus),
+          const SizedBox(width: AppSpace.m),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               WordText(label ?? exercise),

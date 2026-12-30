@@ -574,7 +574,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(children: [
           Expanded(child: Muted('영상 $videoCount/5', bottom: 0)),
-          if (demo.logsOf(member!).isNotEmpty) TextButton(onPressed: _loadLast, child: const Text('지난 수업 불러오기')),
+          if (demo.logsOf(member!).isNotEmpty) EndTextButton('지난 수업 불러오기', onPressed: _loadLast),
         ]),
       ),
       for (final (start, size) in groupsOf(rows.length, (i) => rows[i].linked))

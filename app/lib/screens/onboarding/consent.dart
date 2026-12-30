@@ -57,22 +57,14 @@ class _ConsentScreenState extends State<ConsentScreen> {
         onTap: () => setState(() => agreed.length == items.length
             ? agreed.clear()
             : agreed.addAll([for (var i = 0; i < items.length; i++) i])),
-        child: Row(children: [
-          CheckCircle(agreed.length == items.length),
-          const SizedBox(width: AppSpace.sPlus),
-          // 선택 항목까지 동의된다는 걸 이름으로 알린다. 약관·동의 원문은 그대로 (리뷰 11/04 #5)
-          const Expanded(child: Text('전체 동의 (선택 항목 포함)', style: AppText.bodyStrong)),
-        ]),
+        child: LeadRow(CheckCircle(agreed.length == items.length), Text('전체 동의 (선택 항목 포함)', style: AppText.bodyStrong)),
       ),
       for (var i = 0; i < items.length; i++)
         LineRow(
           onTap: () => setState(() => agreed.contains(i) ? agreed.remove(i) : agreed.add(i)),
-          left: Row(children: [
-            CheckCircle(agreed.contains(i)),
-            const SizedBox(width: AppSpace.sPlus),
-            Expanded(child: WordText('[${items[i].$2 ? '필수' : '선택'}] ${items[i].$1}')),
-          ]),
-          right: i == 0 ? null : TextButton(onPressed: () => showLegalDraft(context, items[i].$1), child: const Text('보기')),
+          left: LeadRow(CheckCircle(agreed.contains(i)), WordText('[${items[i].$2 ? '필수' : '선택'}] ${items[i].$1}')),
+          hasControl: i > 0,
+          right: i == 0 ? null : EndTextButton('보기', onPressed: () => showLegalDraft(context, items[i].$1)),
         ),
       const Disclaimer(text: '이 앱은 AI로 식단·운동 루틴과 답변을 만들어요. AI가 만든 내용은 의료 조언이 아닙니다.'),
       AppButton('동의하고 시작하기', onPressed: requiredDone

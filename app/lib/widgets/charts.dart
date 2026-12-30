@@ -22,7 +22,7 @@ class TrendLine extends StatelessWidget {
     return Semantics(
       label: [for (var i = 0; i < days.length; i++) '${formatMonthDay(days[i])} ${format(values[i])}kg'].join(', '),
       child: LayoutBuilder(builder: (_, box) {
-        final painter = _TrendPainter(days, values, format, selected, scaler);
+        final painter = _TrendPainter(days, values, format, selected, scaler, 1);
         int near(Offset at) => painter.nearest(at.dx, box.maxWidth);
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -32,7 +32,10 @@ class TrendLine extends StatelessWidget {
             onSelect(i == selected ? null : i);
           },
           onHorizontalDragUpdate: (d) => onSelect(near(d.localPosition)),
-          child: CustomPaint(size: Size(box.maxWidth, 170), painter: painter),
+          // 왼쪽부터 선이 그려진다
+          child: GrowIn(
+            builder: (t) => CustomPaint(size: Size(box.maxWidth, 170), painter: _TrendPainter(days, values, format, selected, scaler, t)),
+          ),
         );
       }),
     );
@@ -52,12 +55,15 @@ class TrendLine extends StatelessWidget {
 }
 
 class _TrendPainter extends CustomPainter {
-  _TrendPainter(this.days, this.values, this.format, this.selected, this.scaler);
+  _TrendPainter(this.days, this.values, this.format, this.selected, this.scaler, this.progress);
   final List<DateTime> days;
   final List<double> values;
   final String Function(double) format;
   final int? selected;
   final TextScaler scaler;
+
+  /// 0에서 1까지. 선을 어디까지 그렸는지
+  final double progress;
 
   double get _left => scaler.scale(30);
   double get _right => scaler.scale(18);
@@ -95,6 +101,10 @@ class _TrendPainter extends CustomPainter {
     if (selected case final i?) {
       canvas.drawLine(Offset(points[i].dx, top), Offset(points[i].dx, bottom), Paint()..color = AppColors.controlBorder);
     }
+    final reach = _left + (size.width - _left) * progress;
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(0, 0, progress == 1 ? size.width : reach, size.height));
     canvas.drawPath(
         Path()..addPolygon(points, false),
         Paint()
@@ -107,6 +117,7 @@ class _TrendPainter extends CustomPainter {
       canvas.drawCircle(points[i], r + 2, Paint()..color = AppColors.surface);
       canvas.drawCircle(points[i], r, Paint()..color = AppColors.primaryDark);
     }
+    canvas.restore();
     // 숫자는 처음과 마지막에만. 나머지는 눌러서 본다
     for (final i in {0, points.length - 1}) {
       final t = _text(format(values[i]), AppText.small.copyWith(color: AppColors.text, fontWeight: FontWeight.w700));
@@ -140,7 +151,7 @@ class ChartLegend extends StatelessWidget {
         for (final (text, color) in items)
           Row(mainAxisSize: MainAxisSize.min, children: [
             Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.bar))),
-            const SizedBox(width: AppSpace.xsPlus),
+            const SizedBox(width: AppSpace.s),
             Flexible(child: Muted(text, bottom: 0)),
           ]),
       ]);
@@ -165,10 +176,10 @@ class SetCompareBars extends StatelessWidget {
               ? null
               : Column(mainAxisSize: MainAxisSize.min, children: [
                   FittedBox(fit: BoxFit.scaleDown, child: Text('${reps[i]}', style: style)),
-                  Container(
-                    height: _height * reps[i] / most,
+                  GrowIn(builder: (t) => Container(
+                    height: _height * reps[i] / most * t,
                     decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.bar))),
-                  ),
+                  )),
                 ]),
         );
     String side(List<int> reps, int i) => i < reps.length ? '${reps[i]}$unit' : '없음';
@@ -186,7 +197,7 @@ class SetCompareBars extends StatelessWidget {
               excludeSemantics: true,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  if (before.isNotEmpty) ...[bar(before, i, AppColors.controlBorder, AppText.smallSub, width), const SizedBox(width: 2)],
+                  if (before.isNotEmpty) ...[bar(before, i, AppColors.controlBorder, AppText.smallSub, width), const SizedBox(width: AppSpace.xxs)],
                   bar(now, i, AppColors.primaryDark, AppText.smallAccent, width),
                 ]),
                 Container(height: 1, color: AppColors.controlBorder),
@@ -214,10 +225,10 @@ class PartBars extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: n / most,
+              child: GrowIn(builder: (t) => FractionallySizedBox(
+                widthFactor: n / most * t,
                 child: Container(height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(AppRadius.bar))),
-              ),
+              )),
             ),
           ),
           SizedBox(width: scaler.scale(30), child: Text('$n', textAlign: TextAlign.right, style: style)),
