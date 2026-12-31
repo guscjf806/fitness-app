@@ -79,4 +79,6 @@ void main() {
     }
     demo.update(() => demo.tab = 0);
   });
+
+  test('#6 칼로리는 쉼표를 넣고 단위와 붙여 쓴다', () => expect(kcalText(2120), '2,120\u00A0kcal'));
 }

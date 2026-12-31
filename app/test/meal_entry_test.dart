@@ -23,7 +23,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder button(String label) => find.byWidgetPredicate((w) => w is AppButton && w.label == label);
+  Finder button(String label) => find.byWidgetPredicate((w) => w is AppButton && w.label.replaceAll('\u00A0', ' ') == label);
 
   Future<void> openEntry(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1200, 2400);

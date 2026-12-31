@@ -186,10 +186,10 @@ class HomeTab extends StatelessWidget {
             const Text('내 칼로리', style: AppText.bodyStrong),
             const SizedBox(height: AppSpace.s),
             const Muted('하루에 쓰는 칼로리', bottom: AppSpace.xxs),
-            BigNumber('${formatNumber(demo.tdee.tdee)} kcal'),
+            BigNumber(kcalText(demo.tdee.tdee)),
             const SizedBox(height: AppSpace.s),
             Muted('${demo.goal} 목표 칼로리', bottom: AppSpace.xxs),
-            BigNumber('${formatNumber(target)} kcal'),
+            BigNumber(kcalText(target)),
           ],
           AppButton(demo.calorieCalculated ? '다시 계산하기' : '내 칼로리 계산하기',
               top: demo.calorieCalculated ? AppSpace.m : 0,
@@ -231,11 +231,11 @@ class _TodayKcalCard extends StatelessWidget {
               eaten,
               builder: (v) => Text.rich(TextSpan(children: [
                 TextSpan(text: formatNumber(v), style: AppText.number),
-                TextSpan(text: ' / ${formatNumber(target)} kcal'),
+                TextSpan(text: ' / ${kcalText(target)}'),
               ])),
             ),
             // 목표를 넘으면 고리만 꽉 차지 않게 한 줄로 알린다 (겁주지 않는 말투, 리뷰 10/30 #7)
-            if (over) Muted('${formatNumber(eaten - target)} kcal 더 드셨어요. 내일은 조금 가볍게!', bottom: 0),
+            if (over) Muted('${kcalText(eaten - target)} 더 드셨어요. 내일은 조금 가볍게!', bottom: 0),
           ]),
         ),
       ]),
@@ -259,9 +259,9 @@ class _TodayMealRows extends StatelessWidget {
             onTap: () => demo.update(() => demo.tab = 1),
             left: LeadRow(IconBadge.meal(m.title), TitleNote(m.title, _foodsShort(m), strong: true)),
             right: demo.isGuest
-                ? Text('${m.kcal} kcal', style: AppText.bodyStrong)
+                ? Text(kcalText(m.kcal), style: AppText.bodyStrong)
                 : Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('${m.kcal} kcal', style: AppText.bodyStrong),
+                    Text(kcalText(m.kcal), style: AppText.bodyStrong),
                     CheckButton(demo.eatenMeals.contains(m.title) || demo.postedToday(m.title),
                         tooltip: '${m.title} 먹었어요', onPressed: () => openOrLogMeal(context, m)),
                   ]),

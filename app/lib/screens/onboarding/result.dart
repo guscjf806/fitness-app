@@ -19,14 +19,14 @@ class ResultScreen extends StatelessWidget {
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Muted('하루에 쓰는 칼로리', bottom: AppSpace.xxs),
-          BigNumber('${formatNumber(r.tdee)} kcal'),
+          BigNumber(kcalText(r.tdee)),
           if (hasMuscle) const Muted('근육량은 AI가 식단·운동 루틴을 짤 때 참고해요', bottom: 0),
           // 영어 공식 이름은 궁금한 사람만 펼쳐 보게 접어 둔다 (리뷰 10/29 #4)
           FoldTile(
             title: const Text('어떻게 계산했나요?', style: AppText.bodyAccent),
             children: [
               Muted(
-                '가만히 있어도 쓰는 칼로리(기초대사량) ${formatNumber(r.bmr)} kcal에 '
+                '가만히 있어도 쓰는 칼로리(기초대사량) ${kcalText(r.bmr)}에 '
                 '지금 운동 강도(${demo.currentIntensity})를 곱했어요.\n'
                 '${r.usedKatchMcArdle ? '체지방량을 반영한 Katch-McArdle 공식' : '키·나이·몸무게로 계산하는 Mifflin-St Jeor 공식'}을 썼어요.',
                 bottom: 0,
@@ -38,8 +38,8 @@ class ResultScreen extends StatelessWidget {
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Muted('${demo.goal} 목표 칼로리', bottom: AppSpace.xxs),
-          BigNumber('${formatNumber(r.target)} kcal'),
-          if (r.clampedToFloor) WarningBox('너무 낮은 칼로리는 위험해서 최소 ${formatNumber(r.floor)} kcal로 맞췄어요.', top: AppSpace.s),
+          BigNumber(kcalText(r.target)),
+          if (r.clampedToFloor) WarningBox('너무 낮은 칼로리는 위험해서 최소 ${kcalText(r.floor)}로 맞췄어요.', top: AppSpace.s),
         ]),
       ),
       const Disclaimer(text: '의료 조언이 아닙니다. 건강 상태에 따라 전문가와 상의하세요.'),

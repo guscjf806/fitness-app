@@ -110,8 +110,9 @@ class BigNumber extends StatelessWidget {
   final String text;
 
   @override
-  // 큰 글씨에서 '원'·'kcal'만 다음 줄로 떨어지지 않게 낱말 단위로 줄을 바꾼다 (디자인 리뷰 12/22 #3)
-  Widget build(BuildContext context) => WordText(text, style: AppText.bigNumber.copyWith(color: AppColors.primaryDark));
+  // 큰 글씨에서 '원'·'kcal'만 다음 줄로 떨어지지 않게 낱말 단위로 줄을 바꾼다 (디자인 리뷰 12/22 #3).
+  // 좁은 폰에서 다 안 들어가면 숫자 중간이 끊기지 않게 단위 앞에서 나눈다
+  Widget build(BuildContext context) => WordText(text.replaceAll('\u00A0', ' '), style: AppText.bigNumber.copyWith(color: AppColors.primaryDark));
 }
 
 /// 고르기 버튼(Seg) 위의 질문 라벨: 굵은 제목 + 회색 설명 (디자인 리뷰 11/02 #3)

@@ -82,7 +82,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Muted('반영되는 정보', bottom: AppSpace.xxs),
           // 한 줄로 이어 쓰면 읽기 어려워 항목마다 나눈다 (디자인 리뷰 11/16 #3)
-          WordText('목표 칼로리 ${formatNumber(r.target)} kcal'),
+          WordText('목표 칼로리 ${kcalText(r.target)}'),
           // 같으면 바뀌는 것처럼 읽히지 않게 하나만 (디자인 리뷰 12/26 #6)
           WordText(demo.currentIntensity == demo.desiredIntensity
               ? '운동 강도 ${demo.currentIntensity}'

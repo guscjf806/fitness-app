@@ -73,7 +73,7 @@ class _MealTabState extends State<MealTab> {
       LineRow(
         left: const Text('합계', style: AppText.bodyStrong),
         // 목표와 비교할 수 있게 (리뷰 11/01 #7)
-        right: Text('${formatNumber(total)} / 목표 ${formatNumber(demo.tdee.target)} kcal', style: AppText.bodyStrong),
+        right: Text('${formatNumber(total)} / 목표 ${kcalText(demo.tdee.target)}', style: AppText.bodyStrong),
         // 큰 글씨에서 '합계'가 쪼개지지 않게 숫자를 아래로 (디자인 리뷰 12/02 #2)
         rightBelowOnLargeText: true,
       ),
@@ -255,7 +255,7 @@ class _MealCard extends StatelessWidget {
           const SizedBox(width: AppSpace.s),
           Expanded(child: Text(meal.title, style: AppText.bodyStrong)),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${meal.kcal} kcal', style: AppText.bodyStrongAccent),
+            Text(kcalText(meal.kcal), style: AppText.bodyStrongAccent),
             if (demo.usesBudget) Muted(costOf([meal]).text, bottom: 0),
           ]),
         ]),
@@ -337,15 +337,14 @@ String _checkLabel(String slot) {
     // 양을 골랐으면 식단표 칼로리로 센 값을 같이 보여 준다 (결정 d1212-1)
     if (!demo.eatenMeals.contains(slot)) return '올림 · 기록만';
     final plan = demo.todayMeals.where((m) => m.title == slot).firstOrNull?.kcal ?? 0;
-    final kcal = formatNumber(demo.eatenKcal(slot, plan));
-    return '기록만 · ${demo.eatenAmount(slot)} · 약 $kcal kcal';
+    return '기록만 · ${demo.eatenAmount(slot)} · 약 ${kcalText(demo.eatenKcal(slot, plan))}';
   }
   final kcal = demo.postedKcal(slot);
   if (kcal == null && demo.eatenMeals.contains(slot) && demo.eatenAmount(slot) == customAmount) {
-    return '먹었어요 · 직접 입력 · 약 ${formatNumber(demo.eatenKcal(slot, 0))} kcal';
+    return '먹었어요 · 직접 입력 · 약 ${kcalText(demo.eatenKcal(slot, 0))}';
   }
   if (kcal == null) return demo.eatenMeals.contains(slot) ? '먹었어요 · ${demo.eatenAmount(slot)}' : '먹었어요';
-  return demo.postedKcalEdited(slot) ? '올림 · ${formatNumber(kcal)} kcal (고친 값)' : '올림 · 약 ${formatNumber(kcal)} kcal';
+  return demo.postedKcalEdited(slot) ? '올림 · ${kcalText(kcal)} (고친 값)' : '올림 · 약 ${kcalText(kcal)}';
 }
 
 /// 예산을 쓰는데 대체 음식이 더 비싸면 얼마나 더 드는지. 모르고 바꿔 예산을 넘기지 않게 (리뷰 12/23 #3)

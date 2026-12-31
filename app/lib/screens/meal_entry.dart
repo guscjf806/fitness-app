@@ -122,7 +122,7 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
               onTap: () => _add(EatenFood(f.name, f.unit, f.kcal)),
               left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 WordText(f.name, style: AppText.bodyStrong),
-                Muted('${f.unit} · 약 ${f.kcal} kcal', bottom: 0),
+                Muted('${f.unit} · 약 ${kcalText(f.kcal)}', bottom: 0),
               ]),
               right: _AddMark(_picked(f)),
             ),
@@ -147,7 +147,7 @@ class _MealEntryScreenState extends State<MealEntryScreen> {
                   ]),
                 ),
               ),
-            AppButton(foods.isEmpty ? '저장' : '약 ${formatNumber(eatenFoodsKcal(foods))} kcal로 저장', top: 0, onPressed: _save),
+            AppButton(foods.isEmpty ? '저장' : '약 ${kcalText(eatenFoodsKcal(foods))}로 저장', top: 0, onPressed: _save),
           ]),
         ),
       ),
@@ -191,7 +191,7 @@ class _EatenRow extends StatelessWidget {
         rightBelowOnLargeText: true,
         left: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           WordText(food.name, style: AppText.bodyStrong),
-          Muted('${food.unit} · 약 ${formatNumber(eatenFoodsKcal([food]))} kcal', bottom: 0),
+          Muted('${food.unit} · 약 ${kcalText(eatenFoodsKcal([food]))}', bottom: 0),
         ]),
         right: Row(mainAxisSize: MainAxisSize.min, children: [
           IconButton(

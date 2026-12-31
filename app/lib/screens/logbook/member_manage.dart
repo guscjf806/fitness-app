@@ -114,7 +114,7 @@ void showMemberSheet(BuildContext context, String member) {
               WordText('${p.date} · ${p.note}'),
               if (p.replied) Muted(p.reply, bottom: 0),
             ]),
-            right: p.kcal == null ? null : Text('${p.kcal} kcal${p.kcalEdited ? ' (회원이 고침)' : ''}', style: AppText.smallSub),
+            right: p.kcal == null ? null : Text('${kcalText(p.kcal!)}${p.kcalEdited ? ' (회원이 고침)' : ''}', style: AppText.smallSub),
           ),
       const SizedBox(height: AppSpace.m),
       LineRow(

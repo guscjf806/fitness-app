@@ -38,14 +38,14 @@ Future<void> pickMealAmount(BuildContext context, String slot, int planKcal) asy
       SheetTitle('$slot, 얼마나 먹었어요?'),
       // 쉬운 말로, 고르기 전에 칼로리를 보여 준다 (리뷰 11/17 #6)
       for (final amount in AppConfig.mealAmountFactors.keys)
-        AppButton('$amount · 약 ${formatNumber(amountKcal(planKcal, amount))} kcal',
+        AppButton('$amount · 약 ${kcalText(amountKcal(planKcal, amount))}',
             kind: eaten && demo.eatenAmount(slot) == amount ? ButtonKind.primary : ButtonKind.soft,
             selected: eaten && demo.eatenAmount(slot) == amount, onPressed: () {
           demo.setEaten(slot, amount);
           Navigator.pop(sheet);
           offerUndo('직접 넣은 음식 대신 \'$amount\'으로 바꿨어요');
         }),
-      AppButton(custom ? '직접 입력 · 약 ${formatNumber(demo.eatenKcal(slot, planKcal))} kcal' : '다른 걸 먹었어요 · 직접 입력',
+      AppButton(custom ? '직접 입력 · 약 ${kcalText(demo.eatenKcal(slot, planKcal))}' : '다른 걸 먹었어요 · 직접 입력',
           kind: custom ? ButtonKind.primary : ButtonKind.soft, selected: custom, onPressed: () => Navigator.pop(sheet, true)),
       if (eaten)
         AppButton('안 먹은 걸로 되돌리기', kind: ButtonKind.quiet, onPressed: () {

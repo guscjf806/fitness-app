@@ -109,7 +109,7 @@ class _SetupPageState extends State<SetupPage> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     navigator.pop();
-    toastOn(messenger, (target == targetBefore ? '저장했어요.' : '저장했어요. 목표 칼로리가 ${formatNumber(targetBefore)} → ${formatNumber(target)} kcal로 바뀌었어요.') + regen);
+    toastOn(messenger, (target == targetBefore ? '저장했어요.' : '저장했어요. 목표 칼로리가 ${formatNumber(targetBefore)} → ${kcalText(target)}로 바뀌었어요.') + regen);
     if (goGenerate) navigator.pushNamed(Routes.generate);
   }
 
