@@ -46,12 +46,11 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> with MemberWriter {
   }
 
   Future<void> _pickDate(String m) async {
-    final date = _dateOf(m);
     final t = todayDate;
     final day = await showDatePicker(
       context: context,
-      initialDate: date,
-      firstDate: date.isBefore(t) ? date : t,
+      initialDate: _dateOf(m),
+      firstDate: t,
       lastDate: DateTime(t.year, t.month, t.day + 60),
       helpText: '수업 날짜',
     );
@@ -128,7 +127,7 @@ class _ClassWriteScreenState extends State<ClassWriteScreen> with MemberWriter {
                 onChanged: (v) => change(() => mine.tie = v)),
             FieldLabel('수업 부위', sub: input.autoPart && input.partName != classParts.keys.first ? '3분할 순서로 골라 뒀어요. 바꿔도 돼요' : null),
             ChipWrap([
-              for (final p in classParts.keys) SelectChip(p, selected: input.partName == p, onSelected: (_) => change(() => mine.part = p)),
+              for (final p in classParts.keys) SelectChip(p, selected: input.partName == p, onSelected: (_) => change(() => mine.part = (day: input.date, name: p))),
             ]),
             RoutinePrefsFold(
                 prefs: prefs, intro: '목적과 불편한 부위는 개인운동 루틴과 같이 써요', painSub: '부담이 가는 운동을 빼요',

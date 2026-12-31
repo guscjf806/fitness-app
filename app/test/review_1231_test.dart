@@ -94,4 +94,36 @@ void main() {
     expect(RoutinePrefs.fromJson(prefs.toJson().cast()).classDays.keys, [now]);
     expect(RoutinePrefs.fromJson({...prefs.toJson()..remove('weekDays'), 'classDays': [1], 'undecided': false}).classDays, isEmpty);
   });
+
+  testWidgets('#3 고른 수업 부위와 날짜는 그 수업에만 쓴다', (tester) async {
+    addTearDown(() => dateOverride = DateTime(2026, 12, 7));
+    demo.ptBookings.removeWhere((b) => b.member == '김지아');
+    addTearDown(demo.resetPt);
+    ClassInput input(DateTime d) =>
+        ClassInput.of(member: '김지아', logs: demo.logsOf('김지아'), prefs: demo.routinePrefsOf('김지아'), mine: demo.classPrefsOf('김지아'), date: d);
+    final day = DateTime(2026, 12, 9);
+    demo.classPrefsOf('김지아').date = day;
+    final other = classParts.keys.firstWhere((p) => p != '고루' && p != input(day).partName);
+    await open(tester, Routes.classWrite);
+    await tester.tap(find.widgetWithText(ChoiceChip, '김지아'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, other));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, other));
+    await tester.pumpAndSettle();
+    expect((input(day).partName, input(day).autoPart), (other, false));
+    expect(input(DateTime(2026, 12, 18)).autoPart, isTrue);
+    final back = ClassPrefs.fromJson(demo.classPrefsOf('김지아').toJson().cast());
+    expect((back.date, back.partOn(day)), (day, other));
+    // 앱을 켜 둔 채 날이 지나면 화면도 지난 날짜를 쓰지 않는다
+    dateOverride = DateTime(2026, 12, 10);
+    demo.update(() {});
+    await tester.pumpAndSettle();
+    expect(demo.classPrefsOf('김지아').date, isNull);
+    await tester.drag(find.byType(ListView).last, const Offset(0, 5000));
+    await tester.pumpAndSettle();
+    expect(findTextContaining('12월 10일'), findsOneWidget);
+    // 부위만 저장된 예전 값은 이어 쓰지 않는다
+    expect(ClassPrefs.fromJson({...ClassPrefs().toJson(), 'part': '하체+어깨'}).part, isNull);
+  });
 }

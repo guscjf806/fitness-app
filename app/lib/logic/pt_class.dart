@@ -38,25 +38,31 @@ class ClassPrefs {
   /// 슈퍼세트·트라이세트로 묶어 달라고 했는지. 안 배운 조합도 선생님이 옆에 있어 괜찮다
   bool tie = false;
 
-  /// 고른 수업 부위([classParts]의 열쇠). null이면 3분할 순서를 따른다
-  String? part;
+  /// 고른 수업 부위([classParts]의 열쇠)와 그 수업 날짜. 다른 날 수업은 3분할 순서로 돌아간다 (리뷰 12/31 #3)
+  ({DateTime day, String name})? part;
+  String? partOn(DateTime day) => part?.day == day ? part!.name : null;
   String note = '';
 
-  /// 고른 수업 날짜. null이면 다음 예약
-  DateTime? date;
+  /// 고른 수업 날짜. 없거나 지났으면 null이고 다음 예약을 쓴다
+  DateTime? get date => _date == null || _date!.isBefore(todayDate) ? null : _date;
+  set date(DateTime? v) => _date = v;
+  DateTime? _date;
 
-  Map<String, Object?> toJson() => {'before': before, 'rehab': rehab, 'tie': tie, 'part': part, 'note': note, 'date': date?.toIso8601String()};
+  Map<String, Object?> toJson() => {
+        'before': before, 'rehab': rehab, 'tie': tie, 'note': note, 'date': date?.toIso8601String(),
+        if (part case final p?) 'partOn': {'day': p.day.toIso8601String(), 'name': p.name},
+      };
 
-  /// 지난 날짜는 이어 쓰지 않는다
+  /// 예전에 저장한, 날짜가 없는 부위는 이어 쓰지 않는다
   static ClassPrefs fromJson(Map<String, dynamic> j) {
-    final day = DateTime.tryParse(j['date'] as String? ?? '');
+    final part = j['partOn'] as Map<String, dynamic>?;
     return ClassPrefs()
       ..before = j['before'] as int
       ..rehab = j['rehab'] as bool
       ..tie = j['tie'] as bool
-      ..part = classParts.containsKey(j['part']) ? j['part'] as String : null
+      ..part = part == null || !classParts.containsKey(part['name']) ? null : (day: DateTime.parse(part['day'] as String), name: part['name'] as String)
       ..note = j['note'] as String
-      ..date = day == null || day.isBefore(todayDate) ? null : day;
+      ..date = DateTime.tryParse(j['date'] as String? ?? '');
   }
 }
 
@@ -196,7 +202,8 @@ class ClassInput {
     final auto = !prefs.split
         ? const <String>[]
         : weekly?.classParts[date] ?? splitDays([date], logs, const {'등', '가슴', '이두', '삼두', '하체'})[date] ?? const <String>[];
-    final parts = classParts[mine.part] ?? auto;
+    final picked = mine.partOn(date);
+    final parts = classParts[picked] ?? auto;
     bool inPart(String p) => parts.isEmpty || parts.contains(p);
 
     final last = {for (final x in logs.firstOrNull?.items ?? const <LogItem>[]) exerciseKey(x.name)};
@@ -264,7 +271,7 @@ class ClassInput {
         for (final log in logs.take(2)) {'date': clean(log.date, 20), 'names': [for (final x in log.items.take(20)) clean(x.name, 60)]},
       ],
       'weekly': {for (final d in weekly?.days ?? const <RoutineDay>[]) for (final x in d.items) clean(x.name, 60)}.toList(),
-    }, date, nth, stage, _partName(parts), mine.part == null, {for (final c in learnedCombos(logs).keys) c}, last, weeklyKeys, mine, {...pains});
+    }, date, nth, stage, _partName(parts), picked == null, {for (final c in learnedCombos(logs).keys) c}, last, weeklyKeys, mine, {...pains});
   }
 
   static bool _canTeach(ExerciseInfo e, {required int nth, required bool rehab}) =>

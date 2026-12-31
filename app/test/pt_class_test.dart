@@ -34,7 +34,7 @@ void main() {
         ..before = before
         ..rehab = rehab
         ..tie = tie
-        ..part = part
+        ..part = part == null ? null : (day: date, name: part)
         ..note = note);
   int id(ClassInput i, String name) => i.pool.indexWhere((x) => x.name == name);
   Map<String, dynamic> plan(List<List<int>> groups, {List<int> push = const []}) => {'groups': groups, 'push': push, 'reason': '이유'};
