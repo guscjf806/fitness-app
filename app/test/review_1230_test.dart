@@ -93,7 +93,7 @@ void main() {
     final r = await make(tester);
     demo.update(() {
       demo.sentRoutines['김지아'] = {r.week: r};
-      demo.routinePrefsOf('김지아')..pains.add('허리')..classDays = {2, 4};
+      demo.routinePrefsOf('김지아')..pains.add('허리')..classDays[r.week] = (days: {2, 4}, undecided: false);
       demo.classPrefsOf('김지아').before = 14;
       demo.classRoutines['김지아'] = ClassRoutine(date: todayDate, nth: 15, items: const [ClassItem('레그 익스텐션', isNew: true)], basis: const {basisPains: ''});
       demo.routineNotice = '토요일은 쉬어요';
@@ -107,7 +107,7 @@ void main() {
     expect(back.classParts, r.classParts);
     expect(identical(back, demo.sentRoutines['김지아']!.values.single), isTrue, reason: '고치지 않은 루틴은 보낸 것으로 본다');
     expect(demo.routinePrefsOf('김지아').pains, {'허리'});
-    expect(demo.routinePrefsOf('김지아').classDays, {2, 4});
+    expect(demo.routinePrefsOf('김지아').classDays[r.week]!.days, {2, 4});
     expect(demo.classPrefsOf('김지아').before, 14);
     expect(demo.classRoutines['김지아']!.items.single.isNew, isTrue);
     expect(demo.routineNotice, '토요일은 쉬어요');

@@ -64,4 +64,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('랫 풀다운').hitTestable(), findsOneWidget);
   });
+
+  testWidgets('#2 손으로 고친 수업 요일은 그 주에만 쓰고, 다른 주는 예약을 따른다', (tester) async {
+    final booking = PtBooking(member: '김지아', start: DateTime(2026, 12, 17, 10), requestedAt: DateTime(2026, 12, 7), status: PtStatus.approved);
+    demo.ptBookings.add(booking);
+    addTearDown(() => demo.ptBookings.remove(booking));
+    final now = routineWeek(next: false), next = routineWeek(next: true);
+    final booked = demo.bookedWeekdays('김지아', next);
+    expect(booked, contains(DateTime.thursday));
+    await open(tester, Routes.routineWrite);
+    await tester.tap(find.widgetWithText(ChoiceChip, '김지아'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, '아직 몰라요'));
+    await tester.pumpAndSettle();
+    if (!demo.routinePrefsOf('김지아').classDaysOf(now, demo.bookedWeekdays('김지아', now)).undecided) {
+      await tester.tap(find.widgetWithText(ChoiceChip, '아직 몰라요'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.widgetWithText(ChoiceChip, '화'));
+    await tester.pumpAndSettle();
+    await demo.save();
+    demo.resetRoutines();
+    await demo.load();
+    final prefs = demo.routinePrefsOf('김지아');
+    expect(prefs.classDaysOf(now, const {}).days, {DateTime.tuesday});
+    expect(prefs.classDaysOf(next, booked), (days: booked, undecided: false));
+    // 지난 주에 고친 것과, 주 없이 저장된 예전 값은 버린다
+    prefs.classDays[DateTime(2026, 11, 30)] = (days: {1}, undecided: false);
+    expect(RoutinePrefs.fromJson(prefs.toJson().cast()).classDays.keys, [now]);
+    expect(RoutinePrefs.fromJson({...prefs.toJson()..remove('weekDays'), 'classDays': [1], 'undecided': false}).classDays, isEmpty);
+  });
 }

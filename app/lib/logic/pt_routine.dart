@@ -81,13 +81,17 @@ Map<String, List<String>> learnedCombos(List<WorkoutLog> logs) => {
           if ({for (final x in log.items.sublist(at, at + size)) exerciseKey(x.name)} case final keys when keys.length > 1) comboKey(keys): keys.toList(),
     };
 
+/// 수업 요일 (1=월 … 6=토)과, 아직 안 정해졌는지
+typedef ClassDays = ({Set<int> days, bool undecided});
+
 /// 회원마다 정해 두는 것. 불편한 부위는 앱에서만 쓰고 AI로 보내지 않는다
 class RoutinePrefs {
-  /// 수업 요일 (1=월 … 6=토). 아직 고치지 않았으면 null이라 예약에서 가져온다
-  Set<int>? classDays;
+  /// 손으로 고친 주(월요일)의 수업 요일. 다른 주는 예약에서 가져온다 (리뷰 12/31 #2)
+  final Map<DateTime, ClassDays> classDays = {};
 
-  /// 수업이 아직 안 정해졌는지. null이면 예약이 없을 때 켜진 것으로 본다
-  bool? undecided;
+  /// 그 주의 수업 요일. 고치지 않았으면 예약([booked])대로, 예약이 없으면 아직 모르는 것으로 본다
+  ClassDays classDaysOf(DateTime week, Set<int> booked) => classDays[week] ?? (days: booked, undecided: booked.isEmpty);
+
   bool split = true;
   bool superset = false;
   String goal = routineGoals.first;
@@ -95,11 +99,18 @@ class RoutinePrefs {
   String note = '';
 
   Map<String, Object?> toJson() =>
-      {'classDays': classDays?.toList(), 'undecided': undecided, 'split': split, 'superset': superset, 'goal': goal, 'pains': pains.toList(), 'note': note};
+      {
+        'weekDays': [for (final e in classDays.entries) {'week': e.key.toIso8601String(), 'days': e.value.days.toList(), 'undecided': e.value.undecided}],
+        'split': split, 'superset': superset, 'goal': goal, 'pains': pains.toList(), 'note': note,
+      };
 
+  /// 지난 주의 요일은 버린다. 예전에 저장한, 주가 없는 요일도 이어 쓰지 않는다
   static RoutinePrefs fromJson(Map<String, dynamic> j) => RoutinePrefs()
-    ..classDays = (j['classDays'] as List?)?.cast<int>().toSet()
-    ..undecided = j['undecided'] as bool?
+    ..classDays.addAll({
+      for (final w in (j['weekDays'] as List? ?? const []).cast<Map<String, dynamic>>())
+        if (DateTime.parse(w['week'] as String) case final week when !week.isBefore(routineWeek(next: false)))
+          week: (days: (w['days'] as List).cast<int>().toSet(), undecided: w['undecided'] as bool),
+    })
     ..split = j['split'] as bool
     ..superset = j['superset'] as bool
     ..goal = routineGoals.contains(j['goal']) ? j['goal'] as String : routineGoals.first

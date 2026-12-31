@@ -27,9 +27,9 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWrit
 
   RoutineInput _input(String m) {
     final prefs = demo.routinePrefsOf(m);
-    final classDays = prefs.classDays ?? demo.bookedWeekdays(m, week);
+    final (:days, :undecided) = prefs.classDaysOf(week, demo.bookedWeekdays(m, week));
     return RoutineInput.of(
-        member: m, logs: demo.logsOf(m), prefs: prefs, week: week, classDays: classDays, undecided: prefs.undecided ?? classDays.isEmpty, last: demo.lastRoutineBefore(m, week));
+        member: m, logs: demo.logsOf(m), prefs: prefs, week: week, classDays: days, undecided: undecided, last: demo.lastRoutineBefore(m, week));
   }
 
   void _put(String m, DateTime at, PtRoutine? r) => demo.update(() {
@@ -131,8 +131,8 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWrit
   Widget _memberCard(String m) {
     final input = _input(m);
     final prefs = input.prefs;
-    final undecided = prefs.undecided ?? (prefs.classDays ?? demo.bookedWeekdays(m, week)).isEmpty;
-    final classDays = undecided ? const <int>{} : prefs.classDays ?? demo.bookedWeekdays(m, week);
+    final (:days, :undecided) = prefs.classDaysOf(week, demo.bookedWeekdays(m, week));
+    final classDays = undecided ? const <int>{} : days;
     final combos = learnedCombos(demo.logsOf(m)).length;
     final draft = demo.routineDrafts[m]?[week];
     void change(VoidCallback f) => demo.update(f);
@@ -148,14 +148,9 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWrit
             const FieldLabel('수업 요일', sub: '수업 날에는 개인운동을 넣지 않아요'),
             ChipWrap([
               for (var w = 1; w <= 6; w++)
-                SelectChip(dayLabels[w - 1], selected: classDays.contains(w), onSelected: (v) => change(() {
-                      prefs.classDays = v ? {...classDays, w} : ({...classDays}..remove(w));
-                      prefs.undecided = false;
-                    })),
-              SelectChip('아직 몰라요', selected: undecided, onSelected: (v) => change(() {
-                    prefs.undecided = v;
-                    prefs.classDays ??= {};
-                  })),
+                SelectChip(dayLabels[w - 1], selected: classDays.contains(w), onSelected: (v) => change(
+                    () => prefs.classDays[week] = (days: v ? {...classDays, w} : ({...classDays}..remove(w)), undecided: false))),
+              SelectChip('아직 몰라요', selected: undecided, onSelected: (v) => change(() => prefs.classDays[week] = (days: days, undecided: v))),
             ]),
             Muted(
                 input.days.isEmpty
