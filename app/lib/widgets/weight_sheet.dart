@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../config.dart';
+import '../logic/tdee.dart';
 import '../screens/onboarding.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
@@ -9,6 +10,8 @@ import 'common.dart';
 
 /// '72,5' · ' 72.5 ' → 72.5. 숫자가 아니면 null
 double? parseKg(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
+
+bool _inRange(double? kg) => kg != null && kg >= minWeight && kg <= maxWeight;
 
 /// 72.0 → '72', 72.5 → '72.5'
 String formatKg(double kg) => kg == kg.roundToDouble() ? '${kg.round()}' : kg.toStringAsFixed(1);
@@ -57,8 +60,8 @@ class _WeightFormState extends State<_WeightForm> {
   void _save() {
     // 일부 안드로이드 숫자 키패드는 소수점이 쉼표로 나온다. 쉼표는 점으로, 앞뒤 공백은 지우고 읽는다 (리뷰 12/11 #3)
     final kg = parseKg(controller.text);
-    if (kg == null || kg < 30 || kg > 250) {
-      setState(() => error = '30~250kg 사이로 입력해 주세요.');
+    if (kg == null || !_inRange(kg)) {
+      setState(() => error = '${formatKg(minWeight)}~${formatKg(maxWeight)}kg 사이로 입력해 주세요.');
       return;
     }
     final before = demo.tdee.target;
@@ -113,7 +116,7 @@ class _WeightFormState extends State<_WeightForm> {
           HapticFeedback.selectionClick();
           setState(() {
             error = null;
-            controller.text = formatKg(((now + step).clamp(30, 250) * 10).round() / 10);
+            controller.text = formatKg(((now + step).clamp(minWeight, maxWeight) * 10).round() / 10);
           });
         },
         child: FittedBox(fit: BoxFit.scaleDown, child: Text('${step > 0 ? '+' : '−'}${step.abs()}')),
@@ -152,8 +155,8 @@ class _WeightFormState extends State<_WeightForm> {
         decoration: InputDecoration(labelText: '몸무게 (kg)', error: fieldError(error)),
         onSubmitted: (_) => _save(),
       ),
-      // 처음 적을 때는 맞출 숫자가 없으니 숫자를 적은 뒤에 나온다
-      if (parseKg(controller.text) != null) ...[
+      // 맞출 숫자가 있을 때만. 적는 중인 '7'에서 누르면 30으로 튀지 않게 (디자인 리뷰 12/31 #1)
+      if (_inRange(parseKg(controller.text))) ...[
       const SizedBox(height: AppSpace.s),
       Row(children: [
         for (final (i, step) in const [-0.5, -0.1, 0.1, 0.5].indexed) ...[
