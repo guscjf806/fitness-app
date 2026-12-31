@@ -67,7 +67,7 @@ class SessionExercise {
     }
   }
 
-  bool get hasSuggestedKg => sets.any((s) => s.suggested);
+  bool get hasSuggestedKg => sets.any((s) => s.suggested && !s.done);
 
   /// 버티기 운동이면 '초', 아니면 '회'
   String get unit => target.endsWith('초') ? '초' : '회';

@@ -457,7 +457,7 @@ class _SetRow extends StatelessWidget {
       if (bodyweight)
         const Expanded(child: Muted('맨몸', bottom: 0, align: TextAlign.center))
       else
-        field(entry.kg, 'kg', onKg, keepKg, suggested: entry.suggested),
+        field(entry.kg, 'kg', onKg, keepKg, suggested: entry.suggested && !entry.done), // 완료한 세트는 이번 기록이다 (디자인 리뷰 12/31 #3)
       const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpace.xs), child: Text('/')),
       field(entry.reps, unit, (v) => entry.reps = v, () {
         final before = entry.reps;

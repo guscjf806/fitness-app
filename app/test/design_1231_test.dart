@@ -48,4 +48,24 @@ void main() {
     expect(findTextContaining('사이로 입력해 주세요'), findsNothing);
     expect(find.text('+0.5'), findsOneWidget);
   });
+
+  testWidgets('#3 #5 완료한 세트의 무게는 검은 글씨, 위쪽 막대는 48 높이로 누른다', (tester) async {
+    await open(tester);
+    addTearDown(() => demo.session = null);
+    demo.session = WorkoutSession([SessionExercise('벤치프레스', '8~12개', 2)..prefillKg('40'), SessionExercise('랫 풀다운', '8~12개', 2)], atHome: false);
+    demoNavigatorKey.currentState!.pushNamed(Routes.session);
+    await tester.pumpAndSettle();
+    List<Color?> colors() => [for (final f in tester.widgetList<TextField>(find.widgetWithText(TextField, '40'))) f.style?.color];
+    expect(colors(), [AppColors.textSub, AppColors.textSub]);
+    final set = demo.session!.items.first.sets;
+    demo.session!.items.first.sets.first.done = true;
+    demo.update(() {});
+    await tester.tap(find.byTooltip('2세트 완료'));
+    await tester.pumpAndSettle();
+    expect(colors(), [null, null]);
+    expect(set.every((s) => s.kg == '40'), isTrue);
+    expect(findText('회색은 지난번 무게예요.'), findsNothing);
+    final bar = find.descendant(of: find.bySemanticsLabel(RegExp('^2번째 랫 풀다운')), matching: find.byType(InkWell));
+    expect(tester.getSize(bar).height, 48);
+  });
 }
