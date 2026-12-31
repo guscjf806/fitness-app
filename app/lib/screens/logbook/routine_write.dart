@@ -25,6 +25,27 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWrit
 
   DateTime get week => routineWeek(next: next);
 
+  late final notice = TextEditingController(text: demo.routineNotice);
+
+  @override
+  void dispose() {
+    notice.dispose();
+    super.dispose();
+  }
+
+  void _clearNotice() {
+    final (old, at) = (demo.routineNotice, demo.routineNoticeWeek);
+    void put(String text, DateTime? week) {
+      if (mounted) notice.text = text;
+      demo.update(() => demo
+        ..routineNotice = text
+        ..routineNoticeWeek = week);
+    }
+
+    put('', null);
+    toast(context, '공지를 지웠어요', actionLabel: '되돌리기', onAction: () => put(old, at));
+  }
+
   RoutineInput _input(String m) {
     final prefs = demo.routinePrefsOf(m);
     final (:days, :undecided) = prefs.classDaysOf(week, demo.bookedWeekdays(m, week));
@@ -105,7 +126,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWrit
       Muted('${week.month}월 ${week.day}일(월) ~ ${sat.month}월 ${sat.day}일(토) · 일요일은 쉬어요'),
       ...memberChips('누구 루틴을 짤까요?'),
       TextFormField(
-        initialValue: demo.routineNotice,
+        controller: notice,
         minLines: 2,
         maxLines: null,
         keyboardType: TextInputType.multiline,
@@ -115,9 +136,18 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWrit
             hintMaxLines: 3,
             floatingLabelBehavior: FloatingLabelBehavior.always,
             alignLabelWithHint: true),
-        onChanged: (v) => demo.update(() => demo.routineNotice = v),
+        onChanged: (v) => demo.update(() => demo
+          ..routineNotice = v
+          ..routineNoticeWeek = week),
       ),
-      const Muted('새로 짜는 루틴의 맨 끝에 적은 그대로 붙어요', top: AppSpace.xs, bottom: AppSpace.m),
+      if (demo.routineNotice.trim().isNotEmpty && demo.routineNoticeWeek != week)
+        LineRow(
+            left: const TitleNote('지난번에 적은 공지예요', '이 주에도 맞는지 봐 주세요. 그대로 두면 새로 짜는 루틴에 붙어요', strong: true),
+            hasControl: true,
+            right: EndTextButton('지우기', semanticsLabel: '공지 지우기', onPressed: _clearNotice))
+      else
+        const Muted('새로 짜는 루틴의 맨 끝에 적은 그대로 붙어요', top: AppSpace.xs, bottom: 0),
+      const SizedBox(height: AppSpace.m),
       if (oldNotice.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.m),

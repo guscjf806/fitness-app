@@ -486,6 +486,9 @@ class DemoState extends ChangeNotifier {
   final Map<String, Map<DateTime, PtRoutine>> sentRoutines = {};
   final Map<String, RoutinePrefs> _routinePrefs = {};
   String routineNotice = '';
+
+  /// 공지를 적은 주(월요일). 다른 주 루틴을 짤 때 지난 공지가 말없이 붙지 않게 알린다 (리뷰 12/31 #4)
+  DateTime? routineNoticeWeek;
   RoutinePrefs routinePrefsOf(String member) => _routinePrefs[member] ??= RoutinePrefs();
 
   /// 선생님만 보는 수업루틴. 회원마다 마지막에 짠 것 하나
@@ -520,6 +523,7 @@ class DemoState extends ChangeNotifier {
     classRoutines.clear();
     _classPrefs.clear();
     routineNotice = '';
+    routineNoticeWeek = null;
   }
 
   /// 지난번에 짠 루틴. 비슷하게 짜지 않으려고 본다
@@ -1309,6 +1313,7 @@ class DemoState extends ChangeNotifier {
       'class': {for (final e in classRoutines.entries) e.key: e.value.toJson()},
       'classPrefs': {for (final e in _classPrefs.entries) e.key: e.value.toJson()},
       'notice': routineNotice,
+      'noticeWeek': routineNoticeWeek?.toIso8601String(),
     };
   }
 
@@ -1338,6 +1343,7 @@ class DemoState extends ChangeNotifier {
       classRoutines.addAll(each('class', ClassRoutine.fromJson));
       _classPrefs.addAll(each('classPrefs', ClassPrefs.fromJson));
       routineNotice = j['notice'] as String;
+      routineNoticeWeek = DateTime.tryParse(j['noticeWeek'] as String? ?? '');
     } catch (_) {
       resetRoutines();
     }

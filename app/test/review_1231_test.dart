@@ -126,4 +126,31 @@ void main() {
     // 부위만 저장된 예전 값은 이어 쓰지 않는다
     expect(ClassPrefs.fromJson({...ClassPrefs().toJson(), 'part': '하체+어깨'}).part, isNull);
   });
+
+  testWidgets('#4 다른 주에 적은 공지는 알려 주고 바로 지울 수 있다', (tester) async {
+    await open(tester, Routes.routineWrite);
+    await tester.enterText(find.byType(TextFormField).first, '금요일은 11시부터');
+    await tester.pumpAndSettle();
+    expect(findText('지난번에 적은 공지예요'), findsNothing);
+    await demo.save();
+    demo.resetRoutines();
+    await demo.load();
+    expect(demo.routineNoticeWeek, routineWeek(next: false));
+    await tester.tap(findText('다음 주'));
+    await tester.pumpAndSettle();
+    expect(findText('지난번에 적은 공지예요'), findsOneWidget);
+    await tester.tap(findText('지우기'));
+    await tester.pumpAndSettle();
+    expect(demo.routineNotice, '');
+    expect(find.text('금요일은 11시부터'), findsNothing);
+    expect(findText('지난번에 적은 공지예요'), findsNothing);
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(find.text('금요일은 11시부터'), findsOneWidget);
+    expect(findText('지난번에 적은 공지예요'), findsOneWidget);
+    // 이 주에 맞게 고치면 안내가 사라진다
+    await tester.enterText(find.byType(TextFormField).first, '토요일은 쉬어요');
+    await tester.pumpAndSettle();
+    expect(findText('지난번에 적은 공지예요'), findsNothing);
+  });
 }
