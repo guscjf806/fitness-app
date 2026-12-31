@@ -148,7 +148,7 @@ class _WeightFormState extends State<_WeightForm> {
         controller: controller,
         // 지난번과 조금만 다르니 키보드 대신 아래 버튼으로 맞춘다. 숫자를 누르면 직접 적는다
         autofocus: _empty,
-        onChanged: (_) => setState(() {}),
+        onChanged: (_) => setState(() => error = null),
         textAlign: TextAlign.center,
         style: AppText.bigNumber.copyWith(color: AppColors.primaryDark),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
