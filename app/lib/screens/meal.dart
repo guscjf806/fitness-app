@@ -205,10 +205,14 @@ class _AltToggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-        Expanded(child: demo.isGuest ? const SizedBox.shrink() : const Muted(_estimateNote, bottom: 0)),
-        EndTextButton(open ? '대체 음식 접기' : '대체 음식 보기', icon: open ? Icons.expand_less : Icons.swap_horiz, onPressed: onTap),
-      ]);
+  Widget build(BuildContext context) {
+    final note = demo.isGuest ? const SizedBox.shrink() : const Muted(_estimateNote, bottom: 0);
+    final button = EndTextButton(open ? '대체 음식 접기' : '대체 음식 보기', icon: open ? Icons.expand_less : Icons.swap_horiz, onPressed: onTap);
+    // 큰 글씨에서는 안내가 좁은 칸에 눌려 낱말 중간에서 끊기지 않게 위아래로 (디자인 리뷰 12/31 #4)
+    return isLargeText(context)
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [note, Align(alignment: Alignment.centerRight, child: button)])
+        : Row(children: [Expanded(child: note), button]);
+  }
 }
 
 /// 펼치면 아래로 부드럽게 늘어나는 줄. 폰에서 동작 줄이기를 켰으면 바로 바뀐다

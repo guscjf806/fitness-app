@@ -68,4 +68,15 @@ void main() {
     final bar = find.descendant(of: find.bySemanticsLabel(RegExp('^2번째 랫 풀다운')), matching: find.byType(InkWell));
     expect(tester.getSize(bar).height, 48);
   });
+
+  testWidgets('#4 큰 글씨에서는 추정값 안내가 버튼 위에 따로 나온다', (tester) async {
+    for (final scale in [1.0, 2.0]) {
+      await open(tester, scale: scale);
+      demo.update(() => demo.tab = 1);
+      await tester.pumpAndSettle();
+      final note = tester.getRect(findText('양·칼로리는 AI 추정값')), button = tester.getRect(findText('대체 음식 보기'));
+      expect(note.bottom <= button.top, scale == 2, reason: '$scale배');
+    }
+    demo.update(() => demo.tab = 0);
+  });
 }
