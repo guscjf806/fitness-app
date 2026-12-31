@@ -29,12 +29,15 @@ AppBar pageBar(BuildContext context, String title) => SheetScope.of(context)
 
 /// 탭 밖의 화면 (뒤로가기 있는 화면)
 class AppPage extends StatelessWidget {
-  const AppPage({super.key, this.title, this.controller, required this.children});
+  const AppPage({super.key, this.title, this.controller, this.bottomBar, required this.children});
 
   final String? title;
 
   /// 화면이 스스로 스크롤을 옮겨야 할 때만
   final ScrollController? controller;
+
+  /// 화면 아래에 늘 보이는 버튼 띠(BottomActionBar)
+  final Widget? bottomBar;
   final List<Widget> children;
 
   @override
@@ -42,6 +45,7 @@ class AppPage extends StatelessWidget {
     return Scaffold(
       appBar: title == null ? null : pageBar(context, title!),
       body: TabBody(controller: controller, children: children),
+      bottomNavigationBar: bottomBar,
     );
   }
 }

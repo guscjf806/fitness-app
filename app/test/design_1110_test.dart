@@ -110,6 +110,9 @@ void main() {
     demo.mealPosts.insert(0, const MealPost('오늘 점심', '비빔밥', '좋아요', isToday: true, kcal: 620));
     await open(tester, 2.0, Routes.mealReply, arguments: const MealReplyArgs(0));
     await tester.scrollUntilVisible(findText('고치기'), 200, scrollable: page());
+    // 아래 '확인' 버튼 띠에 가려지지 않게 끝까지 올린다
+    await tester.ensureVisible(findText('고치기'));
+    await tester.pumpAndSettle();
     await tester.tap(findText('고치기'));
     await tester.pumpAndSettle();
     tester.view.viewInsets = const FakeViewPadding(bottom: 290 * 3);

@@ -160,7 +160,17 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
         if (mounted && identical(demo.mealPosts[index], post)) demo.update(() => demo.mealPosts[index] = post.withSeen());
       });
     }
-    return AppPage(title: 'AI 답변', children: [
+    return AppPage(
+      title: 'AI 답변',
+      // X로 닫으면 올린 식단이 사라질 것 같지 않게, 남아 있다고 알리고 '확인'으로 닫게 한다 (사용자 요청 2026-12-31)
+      bottomBar: BottomActionBar(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Muted("올린 식단은 '내가 올린 식단'에 남아 있어요", align: TextAlign.center, bottom: 0),
+          // 답변을 못 받았을 때는 '다시 시도'가 주 버튼이라 연하게
+          AppButton('확인', top: AppSpace.s, kind: failed ? ButtonKind.soft : ButtonKind.primary, onPressed: () => Navigator.pop(context)),
+        ]),
+      ),
+      children: [
       if (post.hasPhoto) MealPhotoBox.of(post),
       Text(post.date, style: AppText.bodyStrong),
       Muted(post.note),
