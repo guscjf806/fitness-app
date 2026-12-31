@@ -391,7 +391,7 @@ class _SessionProgress extends StatelessWidget {
                 child: InkWell(
                   onTap: () => onTap(i),
                   child: Container(
-                    height: 40,
+                    height: 48,
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
                     child: ClipRRect(
