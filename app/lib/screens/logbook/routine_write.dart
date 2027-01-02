@@ -185,7 +185,7 @@ class _RoutineWriteScreenState extends State<RoutineWriteScreen> with MemberWrit
             Muted(
                 input.days.isEmpty
                     ? '이 주에는 개인운동을 할 날이 없어요'
-                    : '개인운동 할 날: ${[for (final d in input.days) dayLabels[d.weekday - 1]].join('·')}${undecided ? ' (주 3일)' : ''}',
+                    : '개인운동 할 날: ${[for (final d in input.days) dayLabels[d.weekday - 1]].join('·')}${undecided ? ' (${input.days.length}일)' : ''}',
                 top: AppSpace.xs),
             SwitchRow(
                 title: '3분할로 나누기',
