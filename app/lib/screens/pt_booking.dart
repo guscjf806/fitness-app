@@ -174,7 +174,9 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
     final upcoming = [for (final b in mine) if (isUpcoming(b)) b];
     // 선생님이 취소한 앞으로의 수업은 '지난 기록'이 아니라 위에서 알린다 (리뷰 11/23 #1)
     final cancelledAhead = demo.ptTrainerCancelledAhead(me, now);
-    final past = [for (final b in mine.reversed) if (!isUpcoming(b) && !cancelledAhead.contains(b)) b].take(3).toList();
+    // 안 된 신청도 맨 아래 기록이 아니라 여기서 먼저 알린다 (리뷰 01/02-2 #2)
+    final missed = demo.ptMissedAhead(me, now);
+    final past = [for (final b in mine.reversed) if (!isUpcoming(b) && !cancelledAhead.contains(b) && !missed.contains(b)) b].take(3).toList();
     final opened = [
       for (final h in AppConfig.ptLessonHours)
         if (demo.ptOpenSlots.contains(days[day].add(Duration(hours: h)))) days[day].add(Duration(hours: h)),
@@ -212,6 +214,10 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
             AppButton('보강 신청하기', kind: ButtonKind.soft, top: AppSpace.xs, onPressed: () => _startMakeup(b)),
           const SizedBox(height: AppSpace.s),
         ],
+      for (final b in missed) ...[
+        WarningBox(ptMissText(b, now).$1, detail: ptMissText(b, now).$2, top: 0, caution: true),
+        Align(alignment: Alignment.centerRight, child: EndTextButton('확인', onPressed: () => demo.update(() => b.missSeen = true))),
+      ],
       if (upcoming.isEmpty) const Muted('잡힌 수업이 없어요.'),
       for (final b in upcoming)
         MyBookingCard(

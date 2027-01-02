@@ -385,6 +385,21 @@ class DemoState extends ChangeNotifier {
   List<PtBooking> get ptMemberCancelled =>
       ptBookings.where((b) => b.tellTrainer && !removedMembers.contains(b.member)).toList()..sort((a, b) => a.start.compareTo(b.start));
 
+  /// 거절되거나 답이 없어 취소된 앞으로의 신청. [확인]을 누르거나 그 시간이 지나면 빠진다 (리뷰 01/02-2 #2)
+  List<PtBooking> ptMissedAhead(String member, DateTime now) {
+    final cancelled = ptTrainerCancelledAhead(member, now);
+    return [
+      for (final b in ptBookings)
+        if (b.member == member &&
+            !b.missSeen &&
+            b.start.isAfter(now) &&
+            const [PtStatus.rejected, PtStatus.autoRejected].contains(ptStatusAt(b, now)) &&
+            // 보강은 '선생님이 취소했어요' 상자에서 이미 알린다
+            !cancelled.contains(b.makeupFor))
+          b,
+    ]..sort((a, b) => a.start.compareTo(b.start));
+  }
+
   /// 선생님 회원 관리 탭을 열고 위 칸(수업 일정 / 회원·일지)을 고른다
   void openTrainerTab(String view) => update(() {
         tab = 3;

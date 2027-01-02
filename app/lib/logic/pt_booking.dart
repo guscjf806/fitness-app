@@ -47,6 +47,9 @@ class PtBooking {
   /// 회원이 확정 수업을 취소했고 선생님이 아직 [확인]을 누르지 않았는지 (리뷰 01/02-2 #1)
   bool tellTrainer = false;
 
+  /// 거절·자동 취소된 것을 회원이 [확인]했는지 (리뷰 01/02-2 #2)
+  bool missSeen = false;
+
   /// 선생님이 취소할 때 적은 짧은 이유 (결정 d1122-1)
   String? cancelReason;
 
@@ -124,6 +127,12 @@ String ptMemberLabel(PtBooking b, DateTime now) {
   if (s == PtStatus.trainerCancelled && (b.cancelReason ?? '').isNotEmpty) return '${ptStatusLabel(s)} · ${b.cancelReason}';
   return ptStatusLabel(s, waived: b.waived);
 }
+
+/// 안 된 신청을 회원에게 알리는 제목과 설명 (리뷰 01/02-2 #2)
+(String, String) ptMissText(PtBooking b, DateTime now) => (
+      '${ptWhen(b.start)} 신청이 ${ptStatusAt(b, now) == PtStatus.rejected ? '거절됐어요' : '답이 없어 취소됐어요'}',
+      b.replaces != null ? ptMemberLabel(b, now) : '다른 시간을 골라 주세요',
+    );
 
 /// 선생님 취소를 회원에게 알리는 한 줄: '11월 24일(화) 19:00 · 몸이 안 좋아요 · 횟수는 그대로예요' (리뷰 11/23 #1)
 String ptTrainerCancelText(PtBooking b) =>

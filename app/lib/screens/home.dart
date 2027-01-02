@@ -62,6 +62,18 @@ class HomeTab extends StatelessWidget {
                   demo.openPtTab('수업 예약');
                 },
               ),
+      // PT 탭을 열지 않아도 신청이 안 된 것을 알게 (리뷰 01/02-2 #2)
+      if (demo.role == 'member' && !demo.ptEnded)
+        for (final b in demo.ptMissedAhead(demo.memberName, DateTime.now()))
+          if (ptMissText(b, DateTime.now()) case (final title, final body))
+            HighlightCard(
+              icon: Icons.event_busy_outlined,
+              tone: HighlightTone.caution,
+              eyebrow: '수업 신청',
+              title: title,
+              subtitle: body,
+              onTap: () => demo.openPtTab('수업 예약'),
+            ),
       // PT가 끝난 날과 무료가 끝나기 하루 전에 알린다. 푸시를 붙이기 전까지 홈 맨 위 카드로 (결정 d1121-1)
       if (demo.ptEndNoticeNow case final n?)
         HighlightCard(
