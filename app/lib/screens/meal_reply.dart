@@ -14,11 +14,13 @@ int _estimateKcal(String slot) {
   return planned == null ? 300 : (planned * 1.1).round();
 }
 
-/// AI 답변 화면에 넘기는 값. [fresh]는 방금 올린 글이라 AI 답변을 새로 받는다는 뜻
+/// AI 답변 화면에 넘기는 값. [fresh]는 방금 올린 글이라 AI 답변을 새로 받는다는 뜻,
+/// [fromList]는 '내가 올린 식단' 목록에서 열었다는 뜻
 class MealReplyArgs {
-  const MealReplyArgs(this.index, {this.fresh = false});
+  const MealReplyArgs(this.index, {this.fresh = false, this.fromList = false});
   final int index;
   final bool fresh;
+  final bool fromList;
 }
 
 /// S10 AI 답변
@@ -165,9 +167,10 @@ class _MealReplyScreenState extends State<MealReplyScreen> {
       // X로 닫으면 올린 식단이 사라질 것 같지 않게, 남아 있다고 알리고 '확인'으로 닫게 한다 (사용자 요청 2026-12-31)
       bottomBar: BottomActionBar(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Muted("올린 식단은 '내가 올린 식단'에 남아 있어요", align: TextAlign.center, bottom: 0),
+          // 그 목록에서 들어온 사람에게는 필요 없는 말이라 뺀다 (디자인 리뷰 01/01 #4)
+          if (!args.fromList) const Muted("올린 식단은 '내가 올린 식단'에 남아 있어요", align: TextAlign.center, bottom: 0),
           // 답변을 못 받았을 때는 '다시 시도'가 주 버튼이라 연하게
-          AppButton('확인', top: AppSpace.s, kind: failed ? ButtonKind.soft : ButtonKind.primary, onPressed: () => Navigator.pop(context)),
+          AppButton('확인', top: args.fromList ? 0 : AppSpace.s, kind: failed ? ButtonKind.soft : ButtonKind.primary, onPressed: () => Navigator.pop(context)),
         ]),
       ),
       children: [

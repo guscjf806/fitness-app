@@ -91,7 +91,7 @@ class _MealTabState extends State<MealTab> {
           showArrow: true,
           onTap: demo.mealPosts[i].recordOnly
               ? () => _openRecordOnly(context, demo.mealPosts[i])
-              : () => Navigator.pushNamed(context, Routes.mealReply, arguments: i),
+              : () => Navigator.pushNamed(context, Routes.mealReply, arguments: MealReplyArgs(i, fromList: true)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(demo.mealPosts[i].date, style: AppText.bodyStrong),
             if (_hasNote(demo.mealPosts[i].note)) Muted(demo.mealPosts[i].note, bottom: AppSpace.xs),
