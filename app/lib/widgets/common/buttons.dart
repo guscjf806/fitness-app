@@ -494,8 +494,8 @@ class ViewTabs extends StatelessWidget {
         child: IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final o in options)
-              // 큰 글씨에서는 가장 긴 낱말만큼 폭을 나눠 단어 중간에서 끊기지 않게 (디자인 리뷰 12/30 #3)
-              Expanded(flex: isLargeText(context) ? o.split(' ').map((w) => w.length).reduce((a, b) => a > b ? a : b) : 1, child: _ViewTab(label: o, selected: o == value, onTap: () => onChanged(o))),
+              // 세 개 이상이면 큰 글씨에서는 가장 긴 낱말만큼 폭을 나눠 단어 중간에서 끊기지 않게 (디자인 리뷰 12/30 #3)
+              Expanded(flex: isLargeText(context) && options.length > 2 ? o.split(' ').map((w) => w.length).reduce((a, b) => a > b ? a : b) : 1, child: _ViewTab(label: o, selected: o == value, onTap: () => onChanged(o))),
           ]),
         ),
       ),
