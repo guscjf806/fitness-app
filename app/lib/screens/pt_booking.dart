@@ -140,6 +140,7 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
     if (!ok || !mounted) return;
     demo.update(() {
       b.status = free ? PtStatus.cancelled : PtStatus.lateCancelled;
+      b.tellTrainer = true;
       if (!free) demo.ptLeft[me] = (demo.ptLeft[me] ?? 0) - 1;
       // 원래 예약을 취소하면 그 예약의 시간 바꾸기 신청도 함께 정리 (결정 d1122-2)
       for (final c in demo.ptBookings) {

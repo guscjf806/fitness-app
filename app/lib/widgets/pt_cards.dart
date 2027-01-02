@@ -29,3 +29,26 @@ class PtWaitingCard extends StatelessWidget {
     );
   }
 }
+
+/// 회원이 취소한 수업. 모르고 기다리지 않게 [확인]을 누를 때까지 보인다. 홈과 수업 일정이 같이 쓴다 (리뷰 01/02-2 #1)
+class PtMemberCancelCards extends StatelessWidget {
+  /// 값이 바뀌면 다시 그려지게 일부러 const가 아니다
+  // ignore: prefer_const_constructors_in_immutables
+  PtMemberCancelCards({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        for (final b in demo.ptMemberCancelled)
+          HighlightCard(
+            icon: Icons.event_busy_outlined,
+            tone: HighlightTone.caution,
+            eyebrow: '수업 취소',
+            title: '${b.member} 님이 수업을 취소했어요',
+            subtitle: [
+              ptWhen(b.start),
+              if (b.status == PtStatus.lateCancelled) b.waived ? '늦은 취소 · 1회를 돌려줬어요' : '늦은 취소라 PT 1회가 차감됐어요',
+            ].join('\n'),
+            action: AppButton('확인', kind: ButtonKind.soft, onPressed: () => demo.update(() => b.tellTrainer = false)),
+          ),
+      ]);
+}

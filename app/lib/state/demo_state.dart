@@ -381,6 +381,10 @@ class DemoState extends ChangeNotifier {
   List<PtBooking> ptWaitingAt(DateTime now) =>
       ptBookings.where((b) => ptStatusAt(b, now) == PtStatus.requested).toList()..sort((a, b) => a.start.compareTo(b.start));
 
+  /// 회원이 취소해서 선생님께 알릴 수업. [확인]을 누르면 빠진다 (리뷰 01/02-2 #1)
+  List<PtBooking> get ptMemberCancelled =>
+      ptBookings.where((b) => b.tellTrainer && !removedMembers.contains(b.member)).toList()..sort((a, b) => a.start.compareTo(b.start));
+
   /// 선생님 회원 관리 탭을 열고 위 칸(수업 일정 / 회원·일지)을 고른다
   void openTrainerTab(String view) => update(() {
         tab = 3;

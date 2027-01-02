@@ -141,6 +141,7 @@ class HomeTab extends StatelessWidget {
   Widget _trainerHome() {
     return TabBody(children: [
       H1(demo.greeting),
+      PtMemberCancelCards(),
       // 답할 신청을 홈에서 바로 보게 (PT 예약 위치 B, 선생님 쪽)
       PtWaitingCard(onTap: () => demo.openTrainerTab('수업 일정')),
       if (demo.activeMembers.isEmpty) ...[

@@ -10,6 +10,7 @@ import '../logic/pt_booking.dart';
 import '../state/demo_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/pt_cards.dart';
 import '../widgets/pt_slot.dart';
 import 'pt_cancel_sheet.dart';
 
@@ -184,6 +185,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
         if (days[day].add(Duration(hours: h)).isAfter(now)) days[day].add(Duration(hours: h)),
     ];
     final children = <Widget>[
+      PtMemberCancelCards(),
       const H2('답을 기다리는 신청', top: 0),
       if (waiting.isEmpty) const Muted('답할 신청이 없어요.'),
       for (final b in waiting) _RequestCard(b, now: now, onAnswer: (ok) => _answer(b, ok)),

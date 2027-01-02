@@ -172,9 +172,13 @@ class HighlightCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.onTap,
+    this.action,
   });
   final IconData icon;
   final HighlightTone tone;
+
+  /// 글 아래 버튼. 읽고 치우는 [확인] 등
+  final Widget? action;
 
   /// 제목 위 작은 글 ('다음 수업', '급한 신청 N건'). 없으면 숨긴다
   final String? eyebrow;
@@ -198,7 +202,8 @@ class HighlightCard extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.l),
-            child: Row(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
               Container(
                 padding: const EdgeInsets.all(AppSpace.s),
                 decoration: BoxDecoration(
@@ -221,6 +226,8 @@ class HighlightCard extends StatelessWidget {
                 const SizedBox(width: AppSpace.xs),
                 const RowArrow(),
               ],
+            ]),
+            ?action,
             ]),
           ),
         ),

@@ -44,6 +44,9 @@ class PtBooking {
   /// 선생님이 '차감 그대로 두기'를 눌러 처리를 끝냈는지. 지난 수업 처리 목록에서 빠진다 (리뷰 11/19 #4)
   bool settled = false;
 
+  /// 회원이 확정 수업을 취소했고 선생님이 아직 [확인]을 누르지 않았는지 (리뷰 01/02-2 #1)
+  bool tellTrainer = false;
+
   /// 선생님이 취소할 때 적은 짧은 이유 (결정 d1122-1)
   String? cancelReason;
 
