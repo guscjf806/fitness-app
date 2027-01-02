@@ -1,3 +1,4 @@
+import '../config.dart';
 import '../data/exercise_lookup.dart';
 
 /// 한 세트 기록 (기획서: 회원님이 직접 쓰는 운동 기록의 가벼운 1차 버전)
@@ -12,7 +13,13 @@ class SetEntry {
 
   /// 지난번 무게를 미리 채운 칸. 회색으로 보여 준다 (결정 d1028-weight-prefill)
   bool suggested = false;
+
+  /// 무게가 이상한지. 비워 둔 것은 괜찮다
+  bool get badKg => kg.trim().isNotEmpty && switch (_number(kg)) { final v? => v < 0 || v > AppConfig.maxSetKg, null => true };
+  bool get badReps => switch (_number(reps)?.round()) { final v? => v < 1 || v > AppConfig.maxSetReps, null => true };
 }
+
+double? _number(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
 
 class SessionExercise {
   SessionExercise(this.name, this.target, int sets)
@@ -73,6 +80,13 @@ class SessionExercise {
 
   /// 버티기 운동이면 '초', 아니면 '회'
   String get unit => target.endsWith('초') ? '초' : '회';
+
+  /// 완료로 남기기 어려운 숫자면 고쳐 달라는 말, 괜찮으면 null (리뷰 01/02 #5)
+  String? problemOf(SetEntry s) => !bodyweight && s.badKg
+      ? '무게를 확인해 주세요 (0~${AppConfig.maxSetKg}kg)'
+      : s.badReps
+          ? '${unit == '초' ? '시간을' : '횟수를'} 확인해 주세요 (1~${AppConfig.maxSetReps}$unit)'
+          : null;
 
   /// 맨몸 운동은 무게를 적지 않는다
   bool get bodyweight => exerciseByName(name)?.equipment == '맨몸';
@@ -152,8 +166,6 @@ class WorkoutRecord {
     final d = s.startedAt;
     return items.isEmpty ? null : WorkoutRecord(DateTime(d.year, d.month, d.day), items);
   }
-
-  static double? _number(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
 
   Map<String, Object?> toJson() => {
         'day': day.toIso8601String(),

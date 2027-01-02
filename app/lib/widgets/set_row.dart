@@ -14,6 +14,9 @@ class SetRow extends StatelessWidget {
     required this.bodyweight,
     required this.onToggle,
     required this.onKg,
+    required this.onReps,
+    required this.onLeave,
+    this.problem,
     required this.keepKg,
   });
   final int number;
@@ -22,6 +25,13 @@ class SetRow extends StatelessWidget {
   final bool bodyweight;
   final VoidCallback onToggle;
   final ValueChanged<String> onKg;
+  final ValueChanged<String> onReps;
+
+  /// 숫자 칸에서 나갈 때
+  final VoidCallback onLeave;
+
+  /// 숫자가 이상해 완료하지 못했을 때 그 칸을 빨갛게 하고 아래에 보일 말
+  final String? problem;
 
   /// 무게 칸을 누를 때 부른다. 돌려받은 함수를 부르면 아래 세트까지 누르기 전 무게로 돌아간다
   final VoidCallback Function() keepKg;
@@ -29,8 +39,8 @@ class SetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 폭을 숫자로 고정하지 않아서 큰 글씨·좁은 폰에서도 줄이 넘치지 않게 (디자인 리뷰 10/30 #3)
-    Widget field(String value, String suffix, ValueChanged<String> onChanged, VoidCallback Function() keep, {bool suggested = false}) =>
-        Expanded(child: _NumCell(value: value, suffix: suffix, onChanged: onChanged, keep: keep, suggested: suggested));
+    Widget field(String value, String suffix, ValueChanged<String> onChanged, VoidCallback Function() keep, {bool suggested = false, bool wrong = false}) =>
+        Expanded(child: _NumCell(value: value, suffix: suffix, onChanged: onChanged, keep: keep, suggested: suggested, wrong: problem != null && wrong, onLeave: onLeave));
     // '1세트'와 '10세트'의 칸 시작 위치가 맞게 글씨 크기에 비례한 고정 폭 (디자인 리뷰 11/07 #2)
     final scaler = MediaQuery.textScalerOf(context);
     final label = Text('$number세트', softWrap: false, style: AppText.bodyStrong);
@@ -48,12 +58,12 @@ class SetRow extends StatelessWidget {
       if (bodyweight)
         const Expanded(child: Muted('맨몸', bottom: 0, align: TextAlign.center))
       else
-        field(entry.kg, 'kg', onKg, keepKg, suggested: entry.suggested && !entry.done), // 완료한 세트는 이번 기록이다 (디자인 리뷰 12/31 #3)
+        field(entry.kg, 'kg', onKg, keepKg, suggested: entry.suggested && !entry.done, wrong: entry.badKg), // 완료한 세트는 이번 기록이다 (디자인 리뷰 12/31 #3)
       const Padding(padding: EdgeInsets.symmetric(horizontal: AppSpace.xs), child: Text('/')),
-      field(entry.reps, unit, (v) => entry.reps = v, () {
+      field(entry.reps, unit, onReps, () {
         final before = entry.reps;
-        return () => entry.reps = before;
-      }),
+        return () => onReps(before);
+      }, wrong: entry.badReps),
     ];
     return AnimatedContainer(
       duration: motionTime(context, 200),
@@ -66,30 +76,40 @@ class SetRow extends StatelessWidget {
         border: Border.all(color: entry.done ? AppColors.primary : Colors.transparent),
       ),
       // 아주 큰 글씨에서는 한 줄에 다 넣으면 숫자가 잘려서 두 줄로 나눈다
-      child: isLargeText(context)
-          ? Column(children: [
-              Row(children: [Expanded(child: label), check]),
-              Row(children: fields),
-            ])
-          : Row(children: [
-              SizedBox(width: scaler.scale(48), child: label),
-              const SizedBox(width: AppSpace.s),
-              ...fields,
-              const SizedBox(width: AppSpace.xs),
-              check,
-            ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (isLargeText(context)) ...[
+          Row(children: [Expanded(child: label), check]),
+          Row(children: fields),
+        ] else
+          Row(children: [
+            SizedBox(width: scaler.scale(48), child: label),
+            const SizedBox(width: AppSpace.s),
+            ...fields,
+            const SizedBox(width: AppSpace.xs),
+            check,
+          ]),
+        if (problem case final text?)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.xs),
+            child: Semantics(liveRegion: true, child: WordText(text, style: AppText.caption.copyWith(color: AppColors.warningText))),
+          ),
+      ]),
     );
   }
 }
 
+final _wrongBorder = OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.small), borderSide: const BorderSide(color: AppColors.warning));
+
 /// 숫자 칸. 다른 세트에서 값이 채워지면(무게 복사) 이 칸도 따라 바뀐다. 입력 중인 칸은 건드리지 않는다.
 /// 누르면 숫자와 단위가 사라지고 커서만 남는다. 아무것도 안 적었거나 적었다 지우고 나가면 원래 숫자가 돌아온다 (사용자 요청 2026-12-28, 리뷰 12/28 #4)
 class _NumCell extends StatefulWidget {
-  const _NumCell({required this.value, required this.suffix, required this.onChanged, required this.keep, this.suggested = false});
+  const _NumCell({required this.value, required this.suffix, required this.onChanged, required this.keep, required this.onLeave, this.suggested = false, this.wrong = false});
   final String value;
   final String suffix;
   final ValueChanged<String> onChanged;
   final bool suggested;
+  final bool wrong;
+  final VoidCallback onLeave;
 
   /// 칸을 누를 때 지금 값을 기억하고, 되돌리는 함수를 준다
   final VoidCallback Function() keep;
@@ -114,10 +134,13 @@ class _NumCellState extends State<_NumCell> {
             before = controller.text;
             restore = widget.keep();
             controller.clear();
-          } else if (controller.text.trim().isEmpty) {
+            return;
+          }
+          if (controller.text.trim().isEmpty) {
             controller.text = before;
             restore?.call();
           }
+          widget.onLeave();
         }));
   }
 
@@ -145,6 +168,8 @@ class _NumCellState extends State<_NumCell> {
             suffixText: focus.hasFocus ? null : widget.suffix,
             hintText: focus.hasFocus ? null : widget.suffix,
             isDense: true,
+            enabledBorder: widget.wrong ? _wrongBorder : null,
+            focusedBorder: widget.wrong ? _wrongBorder : null,
             contentPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: AppSpace.l)),
         // 빈칸인 채로 완료 체크나 다른 곳을 누르면 바로 원래 숫자가 보이게
         onTapOutside: (_) => focus.unfocus(),

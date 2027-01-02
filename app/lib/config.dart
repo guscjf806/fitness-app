@@ -27,6 +27,10 @@ class AppConfig {
   /// 쉬기 모드 최대 기간 (사용자 결정 2026-11-19)
   static const restModeMaxDays = 7;
 
+  /// 한 세트에 적을 수 있는 무게(kg)와 횟수·초. 잘못 누른 숫자가 그래프를 망치지 않게 (리뷰 01/02 #5)
+  static const maxSetKg = 500;
+  static const maxSetReps = 999;
+
   /// 몸무게가 바뀌어 목표 칼로리가 이만큼(kcal) 이상 달라졌을 때만 식단·루틴을 새로 만들지 묻는다 (리뷰 12/27 #3)
   static const replanKcalGap = 50;
 

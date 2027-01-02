@@ -74,9 +74,28 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
     return '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
+  /// 숫자가 이상해 완료하지 못한 세트. 고치면 알림이 사라진다 (리뷰 01/02 #5)
+  SetEntry? _wrong;
+
+  /// 완료한 세트의 숫자를 이상하게 고치고 칸을 나가면 완료를 풀고 알린다
+  void _checkEdited(SetEntry set) {
+    if (!mounted || !set.done || current.problemOf(set) == null) return;
+    setState(() {
+      set.done = false;
+      _wrong = set;
+    });
+  }
+
   void _toggleSet(int i) {
     final set = current.sets[i];
-    setState(() => set.done = !set.done);
+    if (!set.done && current.problemOf(set) != null) {
+      setState(() => _wrong = set);
+      return;
+    }
+    setState(() {
+      _wrong = null;
+      set.done = !set.done;
+    });
     if (set.done) HapticFeedback.lightImpact();
     final lastSet = index == session.items.length - 1 && current.sets.every((s) => s.done);
     if (set.done && !lastSet) showRestTimer(context, _rule.restSeconds);
@@ -347,6 +366,9 @@ class _WorkoutSessionScreenState extends State<WorkoutSessionScreen> {
             entry: ex.sets[i],
             unit: ex.unit,
             bodyweight: ex.bodyweight,
+            problem: identical(_wrong, ex.sets[i]) ? ex.problemOf(ex.sets[i]) : null,
+            onReps: (v) => setState(() => ex.sets[i].reps = v),
+            onLeave: () => _checkEdited(ex.sets[i]),
             onToggle: () => _toggleSet(i),
             onKg: (v) => setState(() => ex.copyKgDown(i, v)),
             keepKg: () {
