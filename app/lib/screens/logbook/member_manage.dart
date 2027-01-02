@@ -132,6 +132,7 @@ void showMemberSheet(BuildContext context, String member) {
             demo.removedMembers.add(member);
             demo.missions.remove(member);
             demo.missionSentAt.remove(member);
+            demo.missionDrafts.remove(member);
             // 다시 이어졌을 때 옛 임시 저장이 뜨지 않게 (리뷰 11/08 #4)
             clearLogDraft(member);
             demo.clearRoutines(member);
@@ -158,13 +159,14 @@ class _MemberManageTabState extends State<MemberManageTab> {
     if (active.contains(demo.missionMember)) return demo.missionMember;
     return active.isEmpty ? null : active.first;
   }
-  final missionController = TextEditingController();
-  final inviteMemoController = TextEditingController();
+  final inviteMemoController = TextEditingController(text: demo.inviteDraft);
+
+  /// 미션을 보낼 때마다 늘려 칸을 비운다
+  int _sent = 0;
   final _missionCard = GlobalKey();
 
   @override
   void dispose() {
-    missionController.dispose();
     inviteMemoController.dispose();
     super.dispose();
   }
@@ -241,14 +243,17 @@ class _MemberManageTabState extends State<MemberManageTab> {
               }),
             ),
           const SizedBox(height: AppSpace.s),
-          TextField(
-            controller: missionController,
+          TextFormField(
+            // 회원마다 쓰던 글이 따로 있다
+            key: ValueKey('mission-$member-$_sent'),
+            initialValue: demo.missionDrafts[member],
+            onChanged: (v) => demo.missionDrafts[member] = v,
             decoration: const InputDecoration(hintText: '예: 이번 주 운동 3회 + 단백질 챙기기'),
           ),
           // 다른 회원에게 보내지 않게 버튼에 이름을 쓰고, 있던 미션은 말없이 덮어쓰지 않는다 (리뷰 11/04 #2)
           AppButton(demo.missions[member] == null ? '$member 회원님께 보내기' : '$member 회원님 미션 바꾸기', kind: ButtonKind.soft,
               onPressed: () async {
-            final text = missionController.text.trim();
+            final text = (demo.missionDrafts[member] ?? '').trim();
             // 빈칸이면 회색 예시 문구가 그대로 보내지지 않게 막는다
             if (text.isEmpty) {
               toast(context, '미션 내용을 적어 주세요');
@@ -266,8 +271,9 @@ class _MemberManageTabState extends State<MemberManageTab> {
             demo.update(() {
               demo.missions[member] = text;
               demo.missionSentAt[member] = DateTime.now();
+              demo.missionDrafts.remove(member);
             });
-            missionController.clear();
+            setState(() => _sent++);
             toast(context, demo.sendsStayHere ? '앱에 저장했어요. 아직 회원 폰으로는 가지 않아요' : '미션을 보냈어요');
           }),
         ]),
@@ -284,6 +290,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
           const SizedBox(height: AppSpace.s),
           TextField(
             controller: inviteMemoController,
+            onChanged: (v) => demo.inviteDraft = v,
             decoration: const InputDecoration(hintText: '예: 김지아 회원님'),
           ),
           AppButton('초대 코드 만들기', kind: ButtonKind.soft, onPressed: () {
@@ -294,6 +301,7 @@ class _MemberManageTabState extends State<MemberManageTab> {
             }
             demo.update(() => demo.inviteCodes.insert(0, InviteCode(memo, '${100000 + Random().nextInt(900000)}')));
             inviteMemoController.clear();
+            demo.inviteDraft = '';
             // 바로 아래에 코드 카드가 나타난다. 키보드가 가리지 않게 내린다
             FocusScope.of(context).unfocus();
           }),

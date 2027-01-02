@@ -277,6 +277,10 @@ class DemoState extends ChangeNotifier {
         _ => '선생님이 준 이번 주 미션',
       };
 
+  /// 쓰다 만 미션(회원별)과 초대 메모. 탭을 옮겨도 남고, 보내면 비운다 (리뷰 01/02-2 #4)
+  final Map<String, String> missionDrafts = {};
+  String inviteDraft = '';
+
   /// 회원 관리의 미션 칸에 미리 고를 회원 (리뷰 11/07 #6)
   String? missionMember;
 
@@ -1068,6 +1072,8 @@ class DemoState extends ChangeNotifier {
     aiUsed = 2;
     missions.clear();
     missionSentAt.clear();
+    missionDrafts.clear();
+    inviteDraft = '';
     sentLogs.clear();
     resetRoutines();
     inviteCodes.clear();
