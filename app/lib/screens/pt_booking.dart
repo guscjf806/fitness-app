@@ -91,7 +91,7 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
     // 신청 종류를 한 번 정하고 제목·안내를 함께 고른다 (디자인 리뷰 11/24 #3)
     final kind = from != null ? _RequestKind.change : (forMakeup != null ? _RequestKind.makeup : _RequestKind.normal);
     final title = switch (kind) {
-      _RequestKind.change => '${ptWhen(start)}(으)로 바꿔 달라고 신청할까요?',
+      _RequestKind.change => '${ptWhen(start)}로 바꿔 달라고 신청할까요?',
       _RequestKind.makeup => '${ptWhen(start)}에 보강을 신청할까요?',
       _RequestKind.normal => '${ptWhen(start)} 수업을 신청할까요?',
     };
