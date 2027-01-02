@@ -36,6 +36,8 @@ class SessionExercise {
     // 직접 적은 칸을 만나면 거기서 멈춘다 (그 아래는 그 칸의 무게를 따른다)
     for (final s in sets.skip(i + 1)) {
       if (s.kg.isNotEmpty && !s.kgCopied) break;
+      // 이미 끝낸 세트는 실제로 든 무게라 건드리지 않는다 (리뷰 01/02 #1)
+      if (s.done) continue;
       s
         ..kg = kg
         ..kgCopied = kg.isNotEmpty
