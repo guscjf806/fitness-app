@@ -841,8 +841,12 @@ class DemoState extends ChangeNotifier {
   /// 가장 길었던 연속 기록
   int get longestStreak {
     if (!usesRealRecords) return math.max(pastLongestStreak, streak);
+    return math.max(_longestBeforeToday, streak);
+  }
+
+  int get _longestBeforeToday {
     final days = extraWorkoutDays.union(mealRecordDays).map(_parseDay).toList()..sort();
-    if (days.isEmpty) return streak;
+    if (days.isEmpty) return 0;
     final plan = week;
     var best = 0, run = 0, rests = 0;
     for (var d = days.first; d.isBefore(today); d = DateTime(d.year, d.month, d.day + 1)) {
@@ -856,8 +860,37 @@ class DemoState extends ChangeNotifier {
         run = rests = 0;
       }
     }
-    return math.max(best, streak);
+    return best;
   }
+
+  /// 한 번 받은 배지. 달이 바뀌거나 루틴의 쉬는 날이 바뀌어도 사라지지 않게 폰에 남긴다 (리뷰 01/02 #2)
+  final Set<String> earnedBadges = {};
+
+  /// 오늘 것은 완료를 취소할 수 있으니 지난 날의 기록으로 정해진 것만 남긴다
+  void _keepBadges() {
+    if (!usesRealRecords) return;
+    earnedBadges.addAll([
+      if (mealRecordDays.isNotEmpty) firstMealBadge,
+      if (_longestBeforeToday >= 7) weekStreakBadge,
+      if (firstLogSeen) firstLogBadge,
+      if (_bestMonthBeforeToday >= 20) monthBadge,
+    ]);
+  }
+
+  /// 운동을 가장 많이 한 달의 횟수
+  int get _bestMonthBeforeToday {
+    final months = <String, int>{};
+    for (final d in extraWorkoutDays) {
+      months.update(_month(_parseDay(d)), (n) => n + 1, ifAbsent: () => 1);
+    }
+    return months.values.fold(0, math.max);
+  }
+
+  /// 전에 받은 배지인지. 오늘 막 채운 것은 화면에서 지금 숫자로 본다
+  bool hasBadge(String name) =>
+      earnedBadges.contains(name) || (name == weekStreakBadge && longestStreak >= 7) || (name == monthBadge && _bestMonthBeforeToday >= 20);
+
+  static const firstMealBadge = '첫 식단', weekStreakBadge = '7일 연속', firstLogBadge = '첫 PT 일지 확인', monthBadge = '한 달 운동 20회';
 
   static DateTime _parseDay(String s) {
     final [y, m, d] = s.split('-');
@@ -952,6 +985,7 @@ class DemoState extends ChangeNotifier {
     dataOwner = null;
     mealRecordDays.clear();
     restModeDays.clear();
+    earnedBadges.clear();
     consented = false;
     trainerSeesMember = false;
     consentedAt = null;
@@ -1127,6 +1161,9 @@ class DemoState extends ChangeNotifier {
     await p.setStringList('extraWorkoutDays', extraWorkoutDays.toList());
     await p.setStringList('mealRecordDays', mealRecordDays.toList());
     await p.setStringList('restModeDays', restModeDays.toList());
+    _keepBadges();
+    await p.setStringList('earnedBadges', earnedBadges.toList());
+    await p.setBool('firstLogSeen', firstLogSeen);
     if (dataOwner == null) {
       await p.remove('dataOwner');
     } else {
@@ -1457,6 +1494,10 @@ class DemoState extends ChangeNotifier {
       ..addAll(p.getStringList('mealRecordDays') ?? const []);
     // 바로 위에서 쉬기 모드가 끝나며 더한 날이 있을 수 있어 비우지 않는다
     restModeDays.addAll(p.getStringList('restModeDays') ?? const []);
+    earnedBadges
+      ..clear()
+      ..addAll(p.getStringList('earnedBadges') ?? const []);
+    firstLogSeen = p.getBool('firstLogSeen') ?? firstLogSeen;
     dataOwner = p.getString('dataOwner');
     _loadLogs(p);
     _loadRoutines(p);

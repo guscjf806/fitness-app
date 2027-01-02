@@ -44,11 +44,11 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final longest = demo.longestStreak;
     final badges = [
       // 사진을 올리지 않고 동그라미로만 기록해도 받는다
-      ('첫 식단', demo.mealPosts.isEmpty && demo.eatenMeals.isEmpty && demo.mealRecordDays.isEmpty ? 0 : 1, 1),
-      ('7일 연속', demo.streak, 7),
+      (DemoState.firstMealBadge, demo.mealPosts.isEmpty && demo.eatenMeals.isEmpty && demo.mealRecordDays.isEmpty ? 0 : 1, 1),
+      (DemoState.weekStreakBadge, demo.streak, 7),
       // 1차 일반 회원은 받을 수 없는 배지라 숨긴다. 데모의 PT 회원 화면에는 그대로 (리뷰 12/01 #1)
-      if (AppConfig.trainerFeatures || demo.role == 'member') ('첫 PT 일지 확인', demo.firstLogSeen ? 1 : 0, 1),
-      ('한 달 운동 20회', monthCount, 20),
+      if (AppConfig.trainerFeatures || demo.role == 'member') (DemoState.firstLogBadge, demo.firstLogSeen ? 1 : 0, 1),
+      (DemoState.monthBadge, monthCount, 20),
     ];
     return [
       AppCard(
@@ -194,7 +194,7 @@ class _BadgeGrid extends StatelessWidget {
 
   Widget _cell(BuildContext context, (String, int, int) badge) {
     final (name, now, goal) = badge;
-    final earned = now >= goal;
+    final earned = now >= goal || demo.hasBadge(name);
     return Semantics(
       // 세 배지가 한 덩어리로 읽히지 않게
       container: true,
@@ -204,7 +204,7 @@ class _BadgeGrid extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
         child: Column(children: [
           ProgressRing(
-            now / goal,
+            earned ? 1 : now / goal,
             size: scaledIcon(context, 64, max: 96),
             stroke: 5,
             child: PopIn(
