@@ -429,14 +429,17 @@ class DayChips extends StatelessWidget {
             for (var i = 0; i < labels.length; i++)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpace.s),
-                child: ChoiceChip(
-                  label: _label(i),
-                  selected: i == selected,
-                  showCheckmark: false,
-                  // 앱 전체의 '선택됨'과 같은 연한 청록 (결정 dd1107-selected)
-                  selectedColor: AppColors.primarySoft,
-                  shape: const StadiumBorder(),
-                  onSelected: (_) => onSelect(i),
+                child: _KeepInView(
+                  i == selected,
+                  child: ChoiceChip(
+                    label: _label(i),
+                    selected: i == selected,
+                    showCheckmark: false,
+                    // 앱 전체의 '선택됨'과 같은 연한 청록 (결정 dd1107-selected)
+                    selectedColor: AppColors.primarySoft,
+                    shape: const StadiumBorder(),
+                    onSelected: (_) => onSelect(i),
+                  ),
                 ),
               ),
           ],
@@ -444,6 +447,40 @@ class DayChips extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 가로로 미는 줄에서 고른 칩이 늘 보이게 한다. 처음 그릴 때와 [on]이 켜질 때 그 칩을 가운데로 데려온다 (디자인 리뷰 01/01 #1)
+class _KeepInView extends StatefulWidget {
+  const _KeepInView(this.on, {required this.child});
+  final bool on;
+  final Widget child;
+
+  @override
+  State<_KeepInView> createState() => _KeepInViewState();
+}
+
+class _KeepInViewState extends State<_KeepInView> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.on) _show(Duration.zero);
+  }
+
+  @override
+  void didUpdateWidget(_KeepInView old) {
+    super.didUpdateWidget(old);
+    if (widget.on && !old.on) _show(MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200));
+  }
+
+  /// Scrollable.ensureVisible은 바깥 세로 화면까지 움직여서, 가장 가까운 가로 줄만 직접 움직인다
+  void _show(Duration duration) => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final chip = mounted ? context.findRenderObject() : null;
+        if (chip == null || !chip.attached) return;
+        Scrollable.of(context).position.ensureVisible(chip, alignment: .5, duration: duration, curve: Curves.easeOutCubic);
+      });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// [value]가 커지면 오른쪽에서, 작아지면 왼쪽에서 내용이 미끄러져 들어온다. 요일이나 종목을 넘긴 방향이 보이게
