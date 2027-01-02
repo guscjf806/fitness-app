@@ -103,7 +103,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
             ),
           ),
           // 뜻 중간에서 줄이 바뀌지 않게 짧게 (디자인 리뷰 12/19 #4)
-          const Muted('불꽃 = 운동한 날 · 연한 색 = 쉬는 날', top: AppSpace.s, bottom: 0),
+          const Muted('불꽃\u00A0=\u00A0운동한\u00A0날 · 연한\u00A0색\u00A0=\u00A0쉬는\u00A0날', top: AppSpace.s, bottom: 0),
         ]),
       ),
       AppCard(

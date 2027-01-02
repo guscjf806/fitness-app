@@ -271,7 +271,7 @@ class _TodayMealRows extends StatelessWidget {
 
 /// 홈에서는 두 가지만 적어 한 줄로. 나머지는 식단 탭에 있다
 String _foodsShort(Meal m) =>
-    m.foods.take(2).map((f) => f.name).join(' · ') + (m.foods.length > 2 ? ' 외 ${m.foods.length - 2}' : '');
+    m.foods.take(2).map((f) => f.name).join(' · ') + (m.foods.length > 2 ? ' 외\u00A0${m.foods.length - 2}' : '');
 
 /// 오늘 운동 카드. 누르면 운동 탭으로 간다
 class _TodayWorkoutCard extends StatelessWidget {
