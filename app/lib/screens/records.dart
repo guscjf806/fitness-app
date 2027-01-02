@@ -53,10 +53,15 @@ class _RecordsScreenState extends State<RecordsScreen> {
     return [
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(child: BigNumber('연속 ${demo.streak}일')),
-            Muted('최장 $longest일', bottom: AppSpace.xxs),
-          ]),
+          // 큰 글씨에서는 '최장'에 밀려 '연속 6일'이 갈라지지 않게 아래로 (디자인 리뷰 01/01 #6)
+          if (isLargeText(context)) ...[
+            BigNumber('연속 ${demo.streak}일'),
+            Muted('최장 $longest일', bottom: 0),
+          ] else
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(child: BigNumber('연속 ${demo.streak}일')),
+              Muted('최장 $longest일', bottom: AppSpace.xxs),
+            ]),
           if (demo.restMode) const Muted('쉬기 모드 중', bottom: 0),
           const SizedBox(height: AppSpace.m),
           // 홈과 같은 동그라미를 그대로 쓴다. 계산도 그림도 한 곳 (디자인 리뷰 12/14 #1)
