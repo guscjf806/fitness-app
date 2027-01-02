@@ -534,7 +534,7 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
           : (hasOwnDraft ? '고친 내용만 사라지고 임시 저장은 남아요.' : '나가면 적은 내용과 영상이 사라져요.'),
       keepLabel: '계속 쓰기',
       okLabel: '버리고 나가기',
-      child: AppPage(title: '일지 작성', controller: _scroll, children: [
+      child: AppPage(title: editing != null ? '일지 고치기' : '일지 작성', controller: _scroll, children: [
       DropdownButtonFormField<String>(
         initialValue: member,
         decoration: const InputDecoration(labelText: '회원'),
@@ -550,7 +550,8 @@ class _LogWriteScreenState extends State<LogWriteScreen> {
         onTap: _pickDate,
         child: Text('$dateLabel (${dayLabels[date.weekday - 1]})${date == todayDate ? ' · 오늘' : ''}'),
       ),
-      const Muted('이 날짜에 출석 도장이 찍혀요', top: AppSpace.xs, bottom: AppSpace.m),
+      // 고칠 때 새 일지를 쓰는 것처럼 보이지 않게 (디자인 리뷰 01/02 #3)
+      Muted(editing != null ? '날짜를 바꾸면 출석 도장도 옮겨져요' : '이 날짜에 출석 도장이 찍혀요', top: AppSpace.xs, bottom: AppSpace.m),
       // 보낸 일지를 고칠 때는 종목이 이미 있어서 메모 칸을 보이지 않는다
       if (editing == null)
         KeyedSubtree(
