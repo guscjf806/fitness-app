@@ -149,7 +149,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 padding: const EdgeInsets.all(AppSpace.s),
                 child: Row(children: [
                   // 큰 글씨에서는 이름 칸이 좁아지지 않게 그림을 찾아보기·비슷한 운동 줄과 같은 40px로 (디자인 리뷰 12/09 #3)
-                  MediaQuery.textScalerOf(context).scale(1) >= 1.3
+                  isBiggerText(context)
                       ? ExerciseFigureView(e.id, size: 40, radius: AppRadius.small)
                       : ExerciseFigureView(e.id),
                   const SizedBox(width: AppSpace.m),

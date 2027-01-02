@@ -376,7 +376,7 @@ class DayChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // 큰 글씨 기준은 LineRow와 같은 1.3배
-    if (labels.length == 7 && MediaQuery.textScalerOf(context).scale(1) < 1.3) {
+    if (labels.length == 7 && !isBiggerText(context)) {
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpace.s),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

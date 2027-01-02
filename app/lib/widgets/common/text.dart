@@ -16,6 +16,9 @@ String keepWords(String text) =>
 /// 아주 큰 글씨(1.6배 이상)인지. 칸을 위아래로 쌓는 기준을 한곳에서 정한다 (디자인 리뷰 11/30 #5)
 bool isLargeText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) >= 1.6;
 
+/// 글씨를 조금 키웠는지(1.3배 이상). 오른쪽 글을 아래로 내리는 기준 (디자인 리뷰 01/02 #7)
+bool isBiggerText(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+
 /// 글씨 크기를 따라 커지는 아이콘 크기. [max]가 있으면 그 크기까지만 (디자인 리뷰 11/28 #2)
 double scaledIcon(BuildContext context, double base, {double? max}) {
   final size = MediaQuery.textScalerOf(context).scale(base);

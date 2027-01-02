@@ -55,7 +55,7 @@ class NameNoteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (note.isEmpty) return name;
-    if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
+    if (isBiggerText(context)) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, Muted(note, bottom: 0)]);
     }
     return Row(children: [
@@ -137,7 +137,7 @@ class LineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final below = rightBelowOnLargeText && right != null && MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final below = rightBelowOnLargeText && right != null && isBiggerText(context);
     return InkWell(
       onTap: onTap,
       child: Container(

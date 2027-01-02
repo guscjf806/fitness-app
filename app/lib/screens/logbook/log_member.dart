@@ -115,7 +115,7 @@ class LogDetailScreen extends StatelessWidget {
     // 여러 줄이거나 '12개, 12개, 10개'처럼 길거나 설명이 있으면 이름 아래로
     final below = doses.length > 1 || doses.first.length > 20 || item.desc.isNotEmpty ||
         // 큰 글씨에서 어떤 줄은 그림 밑, 어떤 줄은 이름 밑이 되지 않게. LineRow와 같은 기준 (디자인 리뷰 12/29 #7)
-        MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+        isBiggerText(context);
     return LineRow(
         showArrow: known != null,
         onTap: known == null ? null : () => Navigator.pushNamed(context, Routes.exerciseDetail, arguments: known.name),
