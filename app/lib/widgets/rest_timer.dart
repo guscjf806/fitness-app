@@ -100,7 +100,7 @@ class _RestTimerState extends State<_RestTimer> {
             // 1초마다 끊기지 않고 부드럽게 줄어든다
             TweenAnimationBuilder<double>(
               tween: Tween(end: remaining / total),
-              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(seconds: 1),
+              duration: motionTime(context, 1000),
               builder: (_, v, _) => CircularProgressIndicator(
                 value: v,
                 strokeWidth: 8,

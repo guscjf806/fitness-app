@@ -4,6 +4,7 @@ library;
 export 'common/text.dart';
 export 'common/dialogs.dart';
 export 'common/layout.dart';
+export 'common/motion.dart';
 export 'common/buttons.dart';
 export 'common/rows.dart';
 export 'common/status.dart';

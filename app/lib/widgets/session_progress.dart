@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state/workout_session.dart';
 import '../theme/app_theme.dart';
+import 'common/motion.dart';
 
 /// 종목마다 한 칸인 진행 막대. 세트를 마칠 때마다 차오르고, 누르면 그 종목으로 간다
 class SessionProgress extends StatelessWidget {
@@ -31,7 +32,7 @@ class SessionProgress extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.bar),
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(end: x.sets.where((s) => s.done).length / x.sets.length),
-                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 300),
+                        duration: motionTime(context, 300),
                         curve: Curves.easeOutCubic,
                         // 지금 하는 종목은 굵게
                         builder: (_, v, _) => LinearProgressIndicator(

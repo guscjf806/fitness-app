@@ -56,7 +56,7 @@ class SetRow extends StatelessWidget {
       }),
     ];
     return AnimatedContainer(
-      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+      duration: motionTime(context, 200),
       margin: const EdgeInsets.only(bottom: AppSpace.s),
       // 체크 버튼에 이미 여백이 있어 오른쪽은 좁게. 그려진 모양은 양쪽이 같다
       padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.xs, AppSpace.s),

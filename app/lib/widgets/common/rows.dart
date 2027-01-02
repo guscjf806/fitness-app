@@ -236,7 +236,7 @@ class RollingNumber extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<int>(
         tween: IntTween(end: value),
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 500),
+        duration: motionTime(context, 500),
         curve: Curves.easeOutCubic,
         builder: (_, v, _) => builder(v),
       );
@@ -314,7 +314,7 @@ class ProgressRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
         tween: Tween(end: value.clamp(0, 1).toDouble()),
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 500),
+        duration: motionTime(context, 500),
         curve: Curves.easeOutCubic,
         builder: (_, v, inner) => SizedBox.square(
           dimension: size,
