@@ -59,8 +59,21 @@ class _WorkoutTabState extends State<WorkoutTab> {
   void _undoFinish() => demo.update(demo.unmarkWorkoutDone);
 
   /// 추가한 운동을 뺀다. 줄이 바로 사라지고 다시 추가하기 쉬워 알림은 띄우지 않는다
-  void _removeAdded(String name) {
+  /// 하던 운동이 있으면 거기서도 함께 뺀다. 이미 한 세트가 있으면 먼저 묻는다 (리뷰 01/02 #4)
+  Future<void> _removeAdded(String name) async {
+    final running = demo.staleSession ? null : demo.session;
+    final same = [for (final x in running?.items ?? const <SessionExercise>[]) if (x.originName == name) x];
+    // 오늘 루틴에도 있는 운동이면 루틴 것은 남긴다
+    final inPlan = demo.todayWorkout.items.any((x) => x.name == name);
+    final item = same.length > (inPlan ? 1 : 0) ? same.last : null;
+    final done = item?.sets.where((s) => s.done).length ?? 0;
+    if (done > 0) {
+      final ok = await confirmDialog(context, title: '기록한 $done세트가 사라져요. 뺄까요?', keepLabel: '그대로 두기', okLabel: '빼기', danger: true);
+      if (!ok || !mounted) return;
+    }
     demo.update(() {
+      running?.items.remove(item);
+      if (running != null && running.items.isEmpty) demo.session = null;
       demo.addedExercises.remove(name);
       demo.checkedAdded.remove(name);
     });
