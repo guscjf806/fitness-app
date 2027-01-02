@@ -67,43 +67,7 @@ void showMemberSheet(BuildContext context, String member) {
       // 목록의 '마지막 일지'가 예시 일지일 때 헷갈리지 않게 (리뷰 11/08 #6)
       if ((demo.sentLogs[member] ?? const []).isEmpty)
         Muted(demo.lastLogOf(member) == null ? '앱에서 보낸 일지가 아직 없어요.' : '예시 일지는 고치거나 지울 수 없어요. 앱에서 보낸 일지만 여기 보여요.'),
-      for (final log in demo.sentLogs[member] ?? const <WorkoutLog>[])
-        LineRow(
-          left: Row(children: [
-            Flexible(child: WordText('${log.date} · ${log.title}')),
-            if (log.edited) ...[
-              const SizedBox(width: AppSpace.s),
-              const LogStatusLabels(edited: true),
-            ],
-          ]),
-          right: Row(mainAxisSize: MainAxisSize.min, children: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(sheet);
-                Navigator.pushNamed(context, Routes.logWrite, arguments: LogEditArgs(member, log));
-              },
-              child: const Text('고치기'),
-            ),
-            DangerTextButton(
-              '지우기',
-              onPressed: () async {
-                final ok = await confirmDialog(sheet,
-                    title: '${log.date} 일지를 지울까요?',
-                    // 출석 도장은 일지를 따라간다 (결정 d1108-2)
-                    body: '회원님 화면에서도 사라지고 되돌릴 수 없어요. 그날 출석 도장도 함께 지워져요.',
-                    keepLabel: '그대로 두기',
-                    okLabel: '지우기',
-                    danger: true);
-                if (!ok || !sheet.mounted) return;
-                demo.update(() {
-                  demo.sentLogs[member]?.remove(log);
-                  demo.unseenLogs.remove(log);
-                });
-                Navigator.pop(sheet);
-              },
-            ),
-          ]),
-        ),
+      _SentLogs(member, sheet: sheet),
       // PT 회원의 식단 기록을 선생님도 본다 (결정 d1129-1). 목업은 데모 회원 것만 있다
       const H2('식단 기록'),
       if (member != demo.memberName || demo.mealPosts.isEmpty) const Muted('아직 올린 식단이 없어요.'),
@@ -142,6 +106,69 @@ void showMemberSheet(BuildContext context, String member) {
       ),
     ]),
   );
+}
+
+/// 보낸 일지 목록. 방금 보낸 것을 바로 고치게 회원 화면처럼 최신이 위, 처음에는 몇 개만 (디자인 리뷰 01/02 #1)
+class _SentLogs extends StatefulWidget {
+  const _SentLogs(this.member, {required this.sheet});
+  final String member;
+  final BuildContext sheet;
+
+  @override
+  State<_SentLogs> createState() => _SentLogsState();
+}
+
+class _SentLogsState extends State<_SentLogs> {
+  static const _first = 5;
+  bool all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final member = widget.member, sheet = widget.sheet;
+    // 같은 날이면 나중에 보낸 것이 위
+    final logs = [...(demo.sentLogs[member] ?? const <WorkoutLog>[]).reversed]..sort((a, b) => logDateOf(b.date).compareTo(logDateOf(a.date)));
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final log in all ? logs : logs.take(_first))
+        LineRow(
+          left: Row(children: [
+            Flexible(child: WordText('${log.date} · ${log.title}')),
+            if (log.edited) ...[
+              const SizedBox(width: AppSpace.s),
+              const LogStatusLabels(edited: true),
+            ],
+          ]),
+          right: Row(mainAxisSize: MainAxisSize.min, children: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(sheet);
+                Navigator.pushNamed(context, Routes.logWrite, arguments: LogEditArgs(member, log));
+              },
+              child: const Text('고치기'),
+            ),
+            DangerTextButton(
+              '지우기',
+              onPressed: () async {
+                final ok = await confirmDialog(sheet,
+                    title: '${log.date} 일지를 지울까요?',
+                    // 출석 도장은 일지를 따라간다 (결정 d1108-2)
+                    body: '회원님 화면에서도 사라지고 되돌릴 수 없어요. 그날 출석 도장도 함께 지워져요.',
+                    keepLabel: '그대로 두기',
+                    okLabel: '지우기',
+                    danger: true);
+                if (!ok || !sheet.mounted) return;
+                demo.update(() {
+                  demo.sentLogs[member]?.remove(log);
+                  demo.unseenLogs.remove(log);
+                });
+                Navigator.pop(sheet);
+              },
+            ),
+          ]),
+        ),
+      if (!all && logs.length > _first)
+        Align(alignment: Alignment.centerRight, child: EndTextButton('이전 일지 더 보기', onPressed: () => setState(() => all = true))),
+    ]);
+  }
 }
 
 /// S18 회원 관리 (선생님)
