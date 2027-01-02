@@ -259,6 +259,8 @@ class AppTheme {
       // 칩 모양은 여기서 정한다. 고르는 칩은 공용 SelectChip을 쓴다 (디자인 리뷰 11/05 #4)
       chipTheme: const ChipThemeData(selectedColor: AppColors.primarySoft, shape: StadiumBorder(), showCheckmark: false),
       dividerColor: AppColors.line,
+      // 접는 줄(FoldTile)과 운동 순서 창의 제목을 옆 줄의 본문과 같은 크기로. 정하지 않으면 플러터 기본 16이 나온다 (디자인 리뷰 01/01 #3)
+      listTileTheme: ListTileThemeData(titleTextStyle: AppText.body.copyWith(height: 1.5, color: AppColors.text)),
     );
   }
 }
