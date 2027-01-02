@@ -122,7 +122,10 @@ class _PtBookingScreenState extends State<PtBookingScreen> {
     final now = DateTime.now();
     final status = ptStatusAt(b, now);
     if (status == PtStatus.requested) {
-      demo.update(() => b.status = PtStatus.cancelled);
+      // 다시 신청하면 기다리는 시간이 처음부터라 한 번 묻는다 (리뷰 01/02-2 #5)
+      final ok = await confirmDialog(context, title: '${ptWhen(b.start)} 신청을 취소할까요?', keepLabel: '그대로 두기', okLabel: '신청 취소');
+      // 묻는 동안 답이 왔으면 건드리지 않는다
+      if (ok && ptStatusAt(b, DateTime.now()) == PtStatus.requested) demo.update(() => b.status = PtStatus.cancelled);
       return;
     }
     // 24시간 전까지는 무료, 지나면 1회 차감 (결정 d1117-pt2·pt3)
