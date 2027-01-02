@@ -32,7 +32,8 @@ class _WorkoutTabState extends State<WorkoutTab> {
     }
     // 자정이 지났으면 어제 루틴에서 체크한 것이라 오늘 루틴과 견주지 않는다
     if ((demo.dayChanged ? demo.checked : demo.checkedToday).isEmpty && demo.checkedAdded.isEmpty) {
-      toast(context, '체크한 종목이 없어요. 종목을 체크해 주세요');
+      // 세트를 기록하고 나온 사람에게는 그 기록이 있는 곳을 알린다 (리뷰 01/02 #6)
+      toast(context, (demo.session?.doneSets ?? 0) > 0 ? "하던 운동이 있어요. '이어서 하기'에서 끝내 주세요" : '체크한 종목이 없어요. 종목을 체크해 주세요');
       return;
     }
     // 12시 전에 체크해 두고 12시가 지나 눌렀으면 어제 운동이다 (리뷰 12/20 #3)
