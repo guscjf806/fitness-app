@@ -35,7 +35,7 @@ void main() {
       b.status = PtStatus.lateCancelled;
       expect(ptCharged(b), isTrue);
       b.waived = true;
-      expect(ptCharged(b), isFalse, reason: '이번만 빼 주기');
+      expect(ptCharged(b), isFalse, reason: '1회 돌려주기');
     });
   });
 
@@ -120,15 +120,15 @@ void main() {
       expect(urgent.status, PtStatus.approved);
     });
 
-    testWidgets('선생님이 안 왔어요를 누르면 차감, 이번만 빼 주기로 되돌린다', (tester) async {
+    testWidgets('선생님이 안 왔어요를 누르면 차감, 1회 돌려주기로 되돌린다', (tester) async {
       await open(tester, 'trainer', Routes.ptSchedule);
       final left = demo.ptLeft['박서연']!;
       await tester.ensureVisible(findText('안 왔어요'));
       await tester.tap(findText('안 왔어요'));
       await tester.pumpAndSettle();
       expect(demo.ptLeft['박서연'], left - 1);
-      await tester.ensureVisible(findText('이번만 빼 주기'));
-      await tester.tap(findText('이번만 빼 주기'));
+      await tester.ensureVisible(findText('1회 돌려주기'));
+      await tester.tap(findText('1회 돌려주기'));
       await tester.pumpAndSettle();
       expect(demo.ptLeft['박서연'], left);
     });

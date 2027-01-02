@@ -38,7 +38,7 @@ class PtBooking {
   final DateTime requestedAt;
   PtStatus status;
 
-  /// 선생님이 '이번만 빼 주기'를 눌러 차감을 되돌렸는지
+  /// 선생님이 '1회 돌려주기'를 눌러 차감을 되돌렸는지
   bool waived = false;
 
   /// 선생님이 '차감 그대로 두기'를 눌러 처리를 끝냈는지. 지난 수업 처리 목록에서 빠진다 (리뷰 11/19 #4)
@@ -82,7 +82,7 @@ bool ptHoldsSlot(PtStatus s) => s == PtStatus.requested || s == PtStatus.approve
 bool ptFreeCancel(PtBooking b, DateTime now) =>
     b.start.difference(now) >= const Duration(hours: AppConfig.ptFreeCancelHours);
 
-/// 횟수를 차감한 상태인지. '이번만 빼 주기'를 누른 건 빼지 않는다
+/// 횟수를 차감한 상태인지. '1회 돌려주기'를 누른 건 빼지 않는다
 bool ptCharged(PtBooking b) =>
     !b.waived && (b.status == PtStatus.done || b.status == PtStatus.lateCancelled || b.status == PtStatus.noShow);
 

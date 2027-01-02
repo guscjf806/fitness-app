@@ -197,7 +197,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
               WordText('${b.member} · ${ptWhen(b.start)}', style: AppText.bodyStrong),
               const Muted('어느 쪽이든 PT 1회가 차감돼요.', bottom: 0),
               ButtonPair(
-                left: AppButton('수업 했어요', onPressed: () => _finish(b, PtStatus.done)),
+                left: AppButton('수업했어요', onPressed: () => _finish(b, PtStatus.done)),
                 right: AppButton('안 왔어요', kind: ButtonKind.quiet, onPressed: () => _finish(b, PtStatus.noShow)),
               ),
             ]),
@@ -209,7 +209,7 @@ class _PtScheduleScreenState extends State<PtScheduleScreen> {
               WordText(ptStatusLabel(b.status), style: AppText.captionCaution),
               // 차감을 그대로 두면 목록에서 빼서 계속 쌓이지 않게 (리뷰 11/19 #4)
               ButtonPair(
-                left: AppButton('이번만 빼 주기', kind: ButtonKind.soft, onPressed: () => _waive(b)),
+                left: AppButton('1회 돌려주기', kind: ButtonKind.soft, onPressed: () => _waive(b)),
                 right: AppButton('차감 그대로 두기', kind: ButtonKind.quiet, onPressed: () => _settle(b)),
               ),
             ]),
