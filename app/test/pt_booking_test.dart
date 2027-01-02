@@ -189,7 +189,8 @@ void main() {
       expect(demo.ptLeft['김지아'], left + 9);
       await tester.tap(findText('횟수 추가').first);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), '8');
+      // 뒤 화면의 미션 칸 말고 창 안의 칸
+      await tester.enterText(find.byType(TextFormField).last, '8');
       await tester.pump();
       await tester.tap(findText('+8회 넣기'));
       await tester.pumpAndSettle();
