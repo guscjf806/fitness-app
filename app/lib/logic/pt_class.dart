@@ -191,7 +191,7 @@ class ClassRoutine {
 
 /// AI를 부르기 전에 앱이 정리한 재료
 class ClassInput {
-  ClassInput._(this.learned, this.pool, this.request, this.date, this.nth, this.stage, this.partName, this.autoPart, this._combos, this._last, this._weekly, this._prefs, this._pains);
+  ClassInput._(this.learned, this.pool, this.request, this.date, this.nth, this.stage, this.partName, this.autoPart, this._combos, this._last, this._weekly, this._prefs, this._pains, this.basis);
 
   /// [logs]는 최근이 앞. [weekly]는 수업이 있는 주의 개인운동 루틴
   factory ClassInput.of({required String member, required List<WorkoutLog> logs, required RoutinePrefs prefs, required ClassPrefs mine, required DateTime date, PtRoutine? weekly}) {
@@ -271,7 +271,15 @@ class ClassInput {
         for (final log in logs.take(2)) {'date': clean(log.date, 20), 'names': [for (final x in log.items.take(20)) clean(x.name, 60)]},
       ],
       'weekly': {for (final d in weekly?.days ?? const <RoutineDay>[]) for (final x in d.items) clean(x.name, 60)}.toList(),
-    }, date, nth, stage, _partName(parts), picked == null, {for (final c in learnedCombos(logs).keys) c}, last, weeklyKeys, mine, {...pains});
+    }, date, nth, stage, _partName(parts), picked == null, {for (final c in learnedCombos(logs).keys) c}, last, weeklyKeys, mine, {...pains}, {
+      basisPains: painsKey(pains),
+      '수업 날짜': date.toIso8601String(),
+      '수업 부위': _partName(parts),
+      '재활 여부': '${mine.rehab}',
+      '슈퍼세트 묶기': '${mine.tie}',
+      // 재활은 횟수와 상관없이 짠다
+      if (!mine.rehab) '수업 횟수': stage.name,
+    });
   }
 
   static bool _canTeach(ExerciseInfo e, {required int nth, required bool rehab}) =>
@@ -297,7 +305,9 @@ class ClassInput {
   final Set<String> _weekly;
   final ClassPrefs _prefs;
   final Set<String> _pains;
-  Map<String, String> get basis => {basisPains: painsKey(_pains)};
+
+  /// 짤 때 쓴 설정. 나중에 바뀌면 다시 짜라고 알린다 (리뷰 01/02 #3)
+  final Map<String, String> basis;
 
   /// 이름으로 종목을 만든다. 배운 종목이면 최고 기록을 채우고, 아니면 (신규)
   ClassItem itemOf(String name, {LogSet? best}) {

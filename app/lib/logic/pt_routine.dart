@@ -160,10 +160,16 @@ Map<DateTime, List<String>> splitDays(List<DateTime> dates, List<WorkoutLog> log
 
 /// 짤 때 쓴 설정과 지금 설정이 달라졌으면 알리는 말. 같으면 빈 글 (리뷰 12/30 #1)
 String changedNote(Map<String, String> made, Map<String, String> now) {
-  final names = [for (final e in made.entries) if (now[e.key] != e.value) e.key];
+  // 지금 설정에 없는 것은 견줄 수 없으니 넘어간다
+  final names = [for (final e in made.entries) if (now[e.key] case final v? when v != e.value) e.key];
   if (names.isEmpty) return '';
-  return '${names.join('와 ')}${names.last == basisPains ? '가' : '이'} 바뀌었어요. 다시 짜 주세요';
+  // 둘이면 '부위와 요일이', 더 많으면 쉼표로
+  final text = names.length == 2 ? '${names.first}${_endsOpen(names.first) ? '와' : '과'} ${names.last}' : names.join(', ');
+  return '$text${_endsOpen(names.last) ? '가' : '이'} 바뀌었어요. 다시 짜 주세요';
 }
+
+/// 받침 없이 끝나는 한글인지
+bool _endsOpen(String s) => (s.runes.last - 0xAC00) % 28 == 0;
 
 const basisPains = '불편한 부위';
 const basisDays = '수업 요일';
