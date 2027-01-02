@@ -58,7 +58,7 @@ class LogListTab extends StatelessWidget {
     return TabBody(children: [
       H1(demo.ptEnded ? '운동일지' : 'PT'),
       if (demo.ptEnded) ...[
-        const Muted('선생님과 연결이 끊겼어요. 받은 일지와 영상은 계속 볼 수 있어요.'),
+        const Muted('선생님과 연결이 끊겼어요. 받은 일지와 영상, 개인운동은 계속 볼 수 있어요.'),
         AppButton('PT 코드가 있어요', kind: ButtonKind.soft, top: 0, onPressed: () => Navigator.pushNamed(context, Routes.ptCode)),
         const SizedBox(height: AppSpace.m),
       ] else ...[
@@ -97,6 +97,8 @@ class LogListTab extends StatelessWidget {
             ]),
           ),
       ],
+      // 보낸 루틴은 회원의 것이라 끊긴 뒤에도 남는다 (리뷰 01/02-2 #3)
+      if (demo.ptEnded && (demo.sentRoutines[demo.memberName]?.isNotEmpty ?? false)) ...[const H2('받은 개인운동'), MemberRoutineView()],
     ]);
   }
 }
