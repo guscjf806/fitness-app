@@ -137,7 +137,9 @@ class _SentLogsState extends State<_SentLogs> {
               const LogStatusLabels(edited: true),
             ],
           ]),
-          right: Row(mainAxisSize: MainAxisSize.min, children: [
+          // 큰 글씨에서는 버튼을 제목 아래 오른쪽 끝으로 (디자인 리뷰 01/02 #2)
+          rightBelowOnLargeText: true,
+          right: Align(alignment: Alignment.centerRight, child: Row(mainAxisSize: MainAxisSize.min, children: [
             TextButton(
               onPressed: () {
                 Navigator.pop(sheet);
@@ -163,7 +165,7 @@ class _SentLogsState extends State<_SentLogs> {
                 Navigator.pop(sheet);
               },
             ),
-          ]),
+          ])),
         ),
       if (!all && logs.length > _first)
         Align(alignment: Alignment.centerRight, child: EndTextButton('이전 일지 더 보기', onPressed: () => setState(() => all = true))),
